@@ -548,7 +548,7 @@ def test_readme_package_runtime_versions_and_fork_links():
     root = Path(__file__).resolve().parents[1]
     readme = (root / "README.md").read_text()
     metadata = tomllib.loads((root / "pyproject.toml").read_text())
-    assert __version__ == metadata["project"]["version"] == "0.14.0"
+    assert __version__ == metadata["project"]["version"] == "0.15.0"
     assert "v0.12" not in readme and "v" + __version__ in readme
     assert "https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml/badge.svg" in readme
     assert "repo=https://github.com/adamElkasabi/openscope" in readme

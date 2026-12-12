@@ -38,6 +38,10 @@ test('workspace login, PCAF, XBRL, supplier portal and tenant isolation work in 
     page.getByText('esrs:GrossScope1GreenhouseGasEmissions', { exact: false }),
   ).toBeVisible();
   await page.getByLabel('Entity identifier', { exact: true }).fill('EXAMPLE-ENTITY');
+  await page.getByRole('button', { name: 'Validate supported subset' }).click();
+  await expect(page.getByRole('region', { name: 'XBRL validation result' })).toContainText(
+    'Supported-subset checks passed',
+  );
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download XBRL instance' }).click();
   const download = await downloadPromise;

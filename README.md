@@ -13,7 +13,7 @@
 Scope 1, 2 and 3 emissions, where every number can be traced back to its activity data,
 emission factor, unit conversion and GWP.
 
-> Status: **alpha (v0.14.0, this fork)**: core engine, official factor datasets (**UK DESNZ 2024, 2025 and
+> Status: **alpha (v0.15.0, this fork)**: core engine, official factor datasets (**UK DESNZ 2024, 2025 and
 > 2026**, about 2,670 factors each, matched to each activity's year, and **US EPA supply chain factors v1.3**, 1,016 spend-based factors) plus an
 > importer for **EU residual mixes (AIB)**, Scope 3 Category 3 derived from Scope 1 and 2, an
 > **AI-assisted Scope 3 spend classifier** with human review and an audit trail, a
@@ -23,7 +23,9 @@ emission factor, unit conversion and GWP.
 >
 > This fork adds closed-by-default identity with MFA/recovery and PostgreSQL RLS,
 > versioned PCAF estimation/valuation/FX controls, supplier evidence and controlled inventory
-> incorporation. Partial ESRS XBRL remains explicitly **not** complete filing compliance.
+> incorporation. XBRL now has explicit taxonomy selection, 35 reviewed E1-5/E1-6 metric
+> mappings, dimensional Scope 3 tagging, validation and evidence bundles. It remains
+> explicitly **not** complete filing compliance. See [XBRL controls](docs/XBRL_CONTROLS.md).
 > See [supplier operation](docs/SUPPLIER_ENGAGEMENT.md) and [verification](docs/SUPPLIER_VERIFICATION.md).
 >
 > New here? The **[case study](docs/case-study.md)** follows a fictional company from its
@@ -368,7 +370,9 @@ inputs, reported/physical/economic estimation, dated valuation and explicit FX, 
 Scope 3 quality, reconciled exclusions and immutable snapshots. The current standard has
 additional unsupported methods/classes, exposed in the coverage report. See
 [PCAF methodology and controls](docs/PCAF_METHODOLOGY.md). ESRS export provides version-pinned **partial**
-2024 E1-6 XBRL tagging with an explicit coverage report (not a complete filing package).
+2024 E1-5/E1-6 XBRL tagging with explicit version controls, 35 metric mappings,
+supported-subset validation, independent Arelle verification and evidence bundles
+(not a complete filing package).
 Supplier engagement now includes encrypted quarantined PDF/text uploads, controlled invitation
 email delivery, immutable submission/review history, and explicit preview/apply/reverse inventory
 allocation. See [supplier operations](docs/SUPPLIER_ENGAGEMENT.md) and
@@ -378,8 +382,9 @@ Authentication, verified email and MFA are **on by default**; public registratio
 Use trusted provisioning and a restricted PostgreSQL role before accepting private data.
 See [identity deployment](docs/IDENTITY_DEPLOYMENT.md) and the [coverage audit](docs/audit/AUDIT.md).
 **Legacy/demo mode is shared and must not contain confidential data**. The PCAF methodology/valuation/currency increment is delivered with explicit coverage limits.
-The supplier milestone is delivered with documented deployment/accounting limits. Next is
-broader XBRL with taxonomy-version controls and validation; no full-standard compliance is claimed.
+The supplier and broader inventory-XBRL milestones are delivered with documented limits.
+The revised 2026 draft taxonomy, narrative/target tagging, full formula completeness and
+iXBRL/ESEF filing packages remain unsupported; no full-standard compliance is claimed.
 
 See [setup, API contracts, methodology, security and limitations](docs/ENTERPRISE_FEATURES.md)
 and the [implementation plan](docs/IMPLEMENTATION_PLAN.md).

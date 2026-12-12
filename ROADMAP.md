@@ -70,7 +70,7 @@
 - EEA GHG intensity of electricity generation, 27 Member States and EU-27, 2015–2025
 
 ## Later
-- Partial ESRS Set 1 2024 E1-6 XBRL tagging ✅ (four core emissions facts; not full filing support)
+- Partial ESRS Set 1 2024 E1-5/E1-6 XBRL tagging ✅ (35 metric mappings, category dimensions, version controls, validation and evidence bundles; not full filing support)
 - Intensity targets and progress tracking for E1-4; energy content for vehicle-distance factors
 - PCAF versioned attribution/estimation module ✅ (original seven classes; explicit financial controls and unsupported-method coverage)
 - Supplier engagement milestone ✅ (encrypted quarantined evidence, manual/queued email invitations, immutable review history, explicit preview/apply/reverse inventory allocation; see [operations and limits](docs/SUPPLIER_ENGAGEMENT.md))
@@ -80,7 +80,8 @@
 2. Identity/isolation hardening — implemented controls with explicit residual risks; docs/IDENTITY_DEPLOYMENT.md.
 3. PCAF versioned methods and valuation/currency/coverage controls — delivered for the original seven classes; see docs/PCAF_METHODOLOGY.md for unsupported current-standard classes/options.
 4. Supplier evidence/delivery, immutable history and controlled incorporation — delivered in v0.14.0; see [operations and limits](docs/SUPPLIER_ENGAGEMENT.md) and [verification](docs/SUPPLIER_VERIFICATION.md).
-5. Broader versioned XBRL mapping/validation — NEXT; taxonomy-version controls, validation and honest mapping coverage; no filing-compliance claim.
+5. Broader versioned inventory-XBRL mapping/validation — delivered in v0.15.0; see [controls and limits](docs/XBRL_CONTROLS.md) and [verification](docs/XBRL_VERIFICATION.md).
+6. Open follow-up: revised-taxonomy mapping after applicability review, narrative/target coverage and full formula/filing-package requirements; no filing-compliance claim.
 
 “Delivered” refers to the implemented alpha workflow, not turnkey production operations or
 complete accounting coverage. Real SMTP/ClamAV configuration and worker scheduling remain

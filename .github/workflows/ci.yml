@@ -125,3 +125,32 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: pytest tests/test_postgres_isolation.py
       - run: python scripts/audit_factors.py --check
+
+  xbrl-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e '.[xbrl-validation]'
+      - name: Acquire reviewed UTR snapshot
+        run: |
+          mkdir -p .cache/xbrl
+          python -c "import urllib.request; urllib.request.urlretrieve('https://www.xbrl.org/utr/utr.xml', '.cache/xbrl/utr.xml')"
+          echo '0236426fa29a1c1bca4b6088f65dc75d01df7c3fa716e5c5ae3f0702d0ba9002  .cache/xbrl/utr.xml' | sha256sum -c -
+      - name: Verify pinned taxonomy and independent positive/negative instances
+        run: >-
+          python scripts/verify_xbrl.py
+          --package .cache/xbrl/ESRS-Set1-XBRL-Taxonomy.zip
+          --download-package --prepare-online
+          --arelle-cache .cache/xbrl/arelle-cache
+          --utr .cache/xbrl/utr.xml
+          --output .cache/xbrl/ci-validation.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xbrl-independent-validation
+          path: |
+            .cache/xbrl/ci-validation.json
+            .cache/xbrl-validation/*.xml

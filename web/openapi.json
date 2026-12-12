@@ -4621,7 +4621,7 @@
   "info": {
     "description": "Open-source, auditable carbon accounting: GHG Protocol Scope 1, 2 and 3.",
     "title": "openscope API",
-    "version": "0.14.0"
+    "version": "0.15.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6385,6 +6385,125 @@
               "title": "Inventory Id",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "taxonomy_id",
+            "required": false,
+            "schema": {
+              "default": "esrs-set1-2024",
+              "maxLength": 100,
+              "title": "Taxonomy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_identifier",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Entity Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_scheme",
+            "required": false,
+            "schema": {
+              "default": "https://standards.iso.org/iso/17442",
+              "maxLength": 500,
+              "title": "Entity Scheme",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prior_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prior Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "base_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Base Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "net_revenue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Net Revenue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revenue_currency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revenue Currency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ets_share",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ets Share"
+            }
           }
         ],
         "responses": {
@@ -6432,11 +6551,22 @@
           },
           {
             "in": "query",
-            "name": "entity_identifier",
-            "required": true,
+            "name": "taxonomy_id",
+            "required": false,
             "schema": {
+              "default": "esrs-set1-2024",
+              "maxLength": 100,
+              "title": "Taxonomy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_identifier",
+            "required": false,
+            "schema": {
+              "default": "",
               "maxLength": 200,
-              "minLength": 1,
               "title": "Entity Identifier",
               "type": "string"
             }
@@ -6444,11 +6574,10 @@
           {
             "in": "query",
             "name": "entity_scheme",
-            "required": true,
+            "required": false,
             "schema": {
+              "default": "https://standards.iso.org/iso/17442",
               "maxLength": 500,
-              "minLength": 1,
-              "pattern": "^https?://[^\\s]+$",
               "title": "Entity Scheme",
               "type": "string"
             }
@@ -6460,6 +6589,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "exclusiveMinimum": 0,
                   "type": "integer"
                 },
                 {
@@ -6476,6 +6606,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "exclusiveMinimum": 0,
                   "type": "integer"
                 },
                 {
@@ -6483,6 +6614,58 @@
                 }
               ],
               "title": "Base Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "net_revenue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Net Revenue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revenue_currency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revenue Currency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ets_share",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ets Share"
             }
           }
         ],
@@ -6507,6 +6690,328 @@
           }
         },
         "summary": "Export Xbrl",
+        "tags": [
+          "disclosure"
+        ]
+      }
+    },
+    "/api/inventories/{inventory_id}/disclosure/xbrl/bundle": {
+      "get": {
+        "operationId": "export_xbrl_api_inventories__inventory_id__disclosure_xbrl_bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inventory_id",
+            "required": true,
+            "schema": {
+              "title": "Inventory Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taxonomy_id",
+            "required": false,
+            "schema": {
+              "default": "esrs-set1-2024",
+              "maxLength": 100,
+              "title": "Taxonomy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_identifier",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Entity Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_scheme",
+            "required": false,
+            "schema": {
+              "default": "https://standards.iso.org/iso/17442",
+              "maxLength": 500,
+              "title": "Entity Scheme",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prior_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prior Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "base_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Base Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "net_revenue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Net Revenue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revenue_currency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revenue Currency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ets_share",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ets Share"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Xbrl",
+        "tags": [
+          "disclosure"
+        ]
+      }
+    },
+    "/api/inventories/{inventory_id}/disclosure/xbrl/validation": {
+      "get": {
+        "operationId": "validate_xbrl_api_inventories__inventory_id__disclosure_xbrl_validation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inventory_id",
+            "required": true,
+            "schema": {
+              "title": "Inventory Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taxonomy_id",
+            "required": false,
+            "schema": {
+              "default": "esrs-set1-2024",
+              "maxLength": 100,
+              "title": "Taxonomy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_identifier",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Entity Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entity_scheme",
+            "required": false,
+            "schema": {
+              "default": "https://standards.iso.org/iso/17442",
+              "maxLength": 500,
+              "title": "Entity Scheme",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "prior_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prior Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "base_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Base Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "net_revenue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Net Revenue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revenue_currency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{3}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revenue Currency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ets_share",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ets Share"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Validate Xbrl Api Inventories  Inventory Id  Disclosure Xbrl Validation Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Validate Xbrl",
         "tags": [
           "disclosure"
         ]
@@ -7765,6 +8270,29 @@
         "summary": "Revoke",
         "tags": [
           "supplier engagement"
+        ]
+      }
+    },
+    "/api/xbrl/taxonomies": {
+      "get": {
+        "operationId": "taxonomies_api_xbrl_taxonomies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Taxonomies Api Xbrl Taxonomies Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Taxonomies",
+        "tags": [
+          "disclosure"
         ]
       }
     }

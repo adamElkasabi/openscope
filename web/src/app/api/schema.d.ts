@@ -586,6 +586,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventories/{inventory_id}/disclosure/xbrl/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Xbrl */
+        get: operations["export_xbrl_api_inventories__inventory_id__disclosure_xbrl_bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventories/{inventory_id}/disclosure/xbrl/validation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Validate Xbrl */
+        get: operations["validate_xbrl_api_inventories__inventory_id__disclosure_xbrl_validation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/inventories/{inventory_id}/lines": {
         parameters: {
             query?: never;
@@ -994,6 +1028,23 @@ export interface paths {
         put?: never;
         /** Revoke */
         post: operations["revoke_api_supplier_requests__request_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/xbrl/taxonomies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Taxonomies */
+        get: operations["taxonomies_api_xbrl_taxonomies_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3684,7 +3735,16 @@ export interface operations {
     };
     tagging_api_inventories__inventory_id__disclosure_tagging_get: {
         parameters: {
-            query?: never;
+            query?: {
+                taxonomy_id?: string;
+                entity_identifier?: string;
+                entity_scheme?: string;
+                prior_id?: number | null;
+                base_id?: number | null;
+                net_revenue?: number | null;
+                revenue_currency?: string | null;
+                ets_share?: number | null;
+            };
             header?: never;
             path: {
                 inventory_id: number;
@@ -3717,11 +3777,15 @@ export interface operations {
     };
     export_xbrl_api_inventories__inventory_id__disclosure_xbrl_get: {
         parameters: {
-            query: {
-                entity_identifier: string;
-                entity_scheme: string;
+            query?: {
+                taxonomy_id?: string;
+                entity_identifier?: string;
+                entity_scheme?: string;
                 prior_id?: number | null;
                 base_id?: number | null;
+                net_revenue?: number | null;
+                revenue_currency?: string | null;
+                ets_share?: number | null;
             };
             header?: never;
             path: {
@@ -3738,6 +3802,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_xbrl_api_inventories__inventory_id__disclosure_xbrl_bundle_get: {
+        parameters: {
+            query?: {
+                taxonomy_id?: string;
+                entity_identifier?: string;
+                entity_scheme?: string;
+                prior_id?: number | null;
+                base_id?: number | null;
+                net_revenue?: number | null;
+                revenue_currency?: string | null;
+                ets_share?: number | null;
+            };
+            header?: never;
+            path: {
+                inventory_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_xbrl_api_inventories__inventory_id__disclosure_xbrl_validation_get: {
+        parameters: {
+            query?: {
+                taxonomy_id?: string;
+                entity_identifier?: string;
+                entity_scheme?: string;
+                prior_id?: number | null;
+                base_id?: number | null;
+                net_revenue?: number | null;
+                revenue_currency?: string | null;
+                ets_share?: number | null;
+            };
+            header?: never;
+            path: {
+                inventory_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -4609,6 +4755,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    taxonomies_api_xbrl_taxonomies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

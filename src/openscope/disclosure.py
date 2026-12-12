@@ -553,6 +553,7 @@ def build(
     cats = sorted(
         {int(c) for c in current.inventory.scope3_by_category_t()}
         | ({int(k.rsplit("_", 1)[1]) for k in pri if k.startswith("scope3_cat_")} if pri else set())
+        | ({int(k.rsplit("_", 1)[1]) for k in bas if k.startswith("scope3_cat_")} if bas else set())
     )
     cat_ref = "E1-6 §51, AR 46" if fw == Framework.ESRS else "IFRS S2 §29(a)(vi)"
     for c in cats:

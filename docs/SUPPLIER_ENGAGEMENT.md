@@ -86,4 +86,4 @@ Replacement is explicit and limited to matching supplier + Scope 3 category 1/2.
 - [GHG Protocol Scope 3 Calculation Guidance](https://ghgprotocol.org/scope-3-calculation-guidance-2), especially [Category 1](https://ghgprotocol.org/sites/default/files/2022-12/Chapter1.pdf): supplier-specific versus hybrid methods, cradle-to-gate boundaries and allocation uncertainty.
 - [Acceptance gates and reproducible verification](SUPPLIER_VERIFICATION.md).
 
-These references inform controls and honest boundaries; they are not certifications of this software. The next ordered milestone remains expanded XBRL taxonomy-version controls, validation and honest mapping coverage. Existing partial tagging is not filing compliance.
+These references inform controls and honest boundaries; they are not certifications of this software. The subsequent expanded inventory-XBRL milestone is documented in [XBRL controls](XBRL_CONTROLS.md), including taxonomy-version controls, validation and honest mapping coverage. Partial tagging is not filing compliance.

@@ -30,41 +30,30 @@ January 2026 document revision. There are seven calculated asset classes, not al
 in that edition; unsupported positions must be disclosed as exclusions with reasons.
 This is not certification or complete PCAF/filing compliance.
 
-## ESRS XBRL tagging
+## ESRS XBRL tagging — broader inventory milestone
 
-Dashboard: `/tagging`. API:
+Dashboard: `/tagging`. See [XBRL controls and mapping boundaries](XBRL_CONTROLS.md)
+and [current acceptance evidence](XBRL_VERIFICATION.md).
 
-- `GET /api/inventories/{id}/disclosure/tagging` reports mapped and unmapped rows.
-- `GET /api/inventories/{id}/disclosure/xbrl?entity_identifier=...&entity_scheme=...`
-  downloads an XBRL XML instance. Optional `prior_id` / `base_id` use the same tenant checks.
+- `GET /api/xbrl/taxonomies`: explicit allowlisted versions, reviewed mappings and package/UTR hashes.
+- `GET /api/inventories/{id}/disclosure/tagging`: mapped/populated/unmapped source-row coverage.
+- `GET /api/inventories/{id}/disclosure/xbrl/validation`: generated-supported-subset validation.
+- `GET /api/inventories/{id}/disclosure/xbrl`: gated XBRL XML download.
+- `GET /api/inventories/{id}/disclosure/xbrl/bundle`: instance, source disclosure, coverage,
+  validation and taxonomy manifest. Prior/base inventories use the same tenant checks.
 
-The exporter pins the published **2024 ESRS Set 1 taxonomy**, namespace
-`https://xbrl.efrag.org/taxonomy/esrs/2023-12-22`, entry point `esrs_all.xsd`.
-It does **not** silently switch to the revised 2026 draft.
+The selected `esrs-set1-2024` pin uses the 2023-12-22 namespace and official `esrs_all.xsd`.
+35 metric mappings cover selected E1-5/E1-6 data, including all 15 Scope 3 category
+members. No automatic revised-2026 substitution is allowed. Percentages become pure
+fractions; per-million intensity values become per-currency-unit divided units; base
+facts have a baseline dimension and do not disappear when prior and base share a year.
+Missing facts stay missing. Unsupported energy/narrative/target boundaries are reported.
 
-Four verified E1-6 concepts are mapped: GrossScope1GreenhouseGasEmissions,
-GrossLocationBasedScope2GreenhouseGasEmissions,
-GrossMarketBasedScope2GreenhouseGasEmissions, GrossScope3GreenhouseGasEmissions.
-Concept names/types were checked against the official `common/esrs_cor.xsd`. Values use
-`utr:tCO2e`, the XBRL Unit Type Registry's greenhouse-gas unit. Contexts use the provided
-entity identifier/scheme and calendar-year start/end dates; current, prior and base periods
-are supported, with duplicate same-year facts suppressed. Values are rounded to three
-decimal places; nulls are omitted and XML metacharacters are escaped. Conflicting
-same-year facts are rejected rather than silently discarded.
-
-**This is partial, voluntary numeric tagging, not an ESEF filing package**. Total emissions,
-Scope 3 category dimensions, energy, targets, intensity, narratives and all other unmapped
-rows are listed in the coverage report rather than assigned fabricated tags. Review
-existing disclosure readiness issues before exporting. Fiscal non-calendar years, iXBRL,
-full dimensional/formula validation, extension taxonomies, assurance and legal filing
-conformance are out of scope. The bundled example instance was also checked with Arelle
-2.48.1 against the complete official taxonomy: no XBRL/schema errors were reported;
-expected missing-disclosure formula messages confirm that the report is partial. See
-[XBRL validation evidence](XBRL_VALIDATION.json). Check the taxonomy and reporting rules applicable to your
-period with your reporting adviser.
-
-Official source: [EFRAG ESRS XBRL taxonomy]
-(https://www.efrag.org/en/projects/esrs-xbrl-taxonomy/exposure-draft-consultation).
+Built-in request validation does not run Arelle or certify full disclosure completeness.
+Independent offline Arelle 2.48.1 checks of the broad synthetic fixture validate the actual
+DTS, dimensions and UTR; formulas are disabled and that fact is explicit in the report.
+The taxonomy is partial voluntary tagging, **not an iXBRL/ESEF filing package**. Legal
+applicability, materiality, source completeness and assurance remain separate reviews.
 
 ## Supplier engagement — current milestone
 

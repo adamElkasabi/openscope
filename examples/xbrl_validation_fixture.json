@@ -1,0 +1,327 @@
+{
+  "framework": "esrs",
+  "title": "Synthetic all-mapping XBRL validation fixture; not reporting data",
+  "reporting_year": 2025,
+  "prior_year": 2024,
+  "base_year": 2020,
+  "revenue_currency": "EUR",
+  "basis": [],
+  "checks": [],
+  "rows": [
+    {
+      "key": "scope1",
+      "label": "scope1",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 100,
+      "prior": 100,
+      "base": 100
+    },
+    {
+      "key": "scope2_location",
+      "label": "scope2_location",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 20,
+      "prior": 20,
+      "base": 20
+    },
+    {
+      "key": "scope2_market",
+      "label": "scope2_market",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 10,
+      "prior": 10,
+      "base": 10
+    },
+    {
+      "key": "scope3",
+      "label": "scope3",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 120,
+      "prior": 120,
+      "base": 120
+    },
+    {
+      "key": "total_location",
+      "label": "total_location",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 240,
+      "prior": 240,
+      "base": 240
+    },
+    {
+      "key": "total_market",
+      "label": "total_market",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 230,
+      "prior": 230,
+      "base": 230
+    },
+    {
+      "key": "scope1_ets",
+      "label": "scope1_ets",
+      "reference": "Synthetic fixture",
+      "unit": "%",
+      "current": 25,
+      "prior": 25,
+      "base": 25
+    },
+    {
+      "key": "energy_fossil",
+      "label": "energy_fossil",
+      "reference": "Synthetic fixture",
+      "unit": "MWh",
+      "current": 60,
+      "prior": 60,
+      "base": 60
+    },
+    {
+      "key": "energy_nuclear",
+      "label": "energy_nuclear",
+      "reference": "Synthetic fixture",
+      "unit": "MWh",
+      "current": 10,
+      "prior": 10,
+      "base": 10
+    },
+    {
+      "key": "energy_renewable",
+      "label": "energy_renewable",
+      "reference": "Synthetic fixture",
+      "unit": "MWh",
+      "current": 30,
+      "prior": 30,
+      "base": 30
+    },
+    {
+      "key": "energy_renewable_fuels",
+      "label": "energy_renewable_fuels",
+      "reference": "Synthetic fixture",
+      "unit": "MWh",
+      "current": 5,
+      "prior": 5,
+      "base": 5
+    },
+    {
+      "key": "energy_renewable_purchased",
+      "label": "energy_renewable_purchased",
+      "reference": "Synthetic fixture",
+      "unit": "MWh",
+      "current": 20,
+      "prior": 20,
+      "base": 20
+    },
+    {
+      "key": "energy_self_generated",
+      "label": "energy_self_generated",
+      "reference": "Synthetic fixture",
+      "unit": "MWh",
+      "current": 5,
+      "prior": 5,
+      "base": 5
+    },
+    {
+      "key": "energy_total",
+      "label": "energy_total",
+      "reference": "Synthetic fixture",
+      "unit": "MWh",
+      "current": 100,
+      "prior": 100,
+      "base": 100
+    },
+    {
+      "key": "energy_renewable_share",
+      "label": "energy_renewable_share",
+      "reference": "Synthetic fixture",
+      "unit": "%",
+      "current": 30,
+      "prior": 30,
+      "base": 30
+    },
+    {
+      "key": "intensity_location",
+      "label": "intensity_location",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e per million EUR net revenue",
+      "current": 240,
+      "prior": 240,
+      "base": 240
+    },
+    {
+      "key": "intensity_market",
+      "label": "intensity_market",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e per million EUR net revenue",
+      "current": 230,
+      "prior": 230,
+      "base": 230
+    },
+    {
+      "key": "biogenic_scope1",
+      "label": "biogenic_scope1",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2",
+      "current": 1,
+      "prior": 1,
+      "base": 1
+    },
+    {
+      "key": "biogenic_scope2",
+      "label": "biogenic_scope2",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2",
+      "current": 2,
+      "prior": 2,
+      "base": 2
+    },
+    {
+      "key": "biogenic_scope3",
+      "label": "biogenic_scope3",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2",
+      "current": 3,
+      "prior": 3,
+      "base": 3
+    },
+    {
+      "key": "scope3_cat_1",
+      "label": "scope3_cat_1",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 1,
+      "prior": 1,
+      "base": 1
+    },
+    {
+      "key": "scope3_cat_2",
+      "label": "scope3_cat_2",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 2,
+      "prior": 2,
+      "base": 2
+    },
+    {
+      "key": "scope3_cat_3",
+      "label": "scope3_cat_3",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 3,
+      "prior": 3,
+      "base": 3
+    },
+    {
+      "key": "scope3_cat_4",
+      "label": "scope3_cat_4",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 4,
+      "prior": 4,
+      "base": 4
+    },
+    {
+      "key": "scope3_cat_5",
+      "label": "scope3_cat_5",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 5,
+      "prior": 5,
+      "base": 5
+    },
+    {
+      "key": "scope3_cat_6",
+      "label": "scope3_cat_6",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 6,
+      "prior": 6,
+      "base": 6
+    },
+    {
+      "key": "scope3_cat_7",
+      "label": "scope3_cat_7",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 7,
+      "prior": 7,
+      "base": 7
+    },
+    {
+      "key": "scope3_cat_8",
+      "label": "scope3_cat_8",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 8,
+      "prior": 8,
+      "base": 8
+    },
+    {
+      "key": "scope3_cat_9",
+      "label": "scope3_cat_9",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 9,
+      "prior": 9,
+      "base": 9
+    },
+    {
+      "key": "scope3_cat_10",
+      "label": "scope3_cat_10",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 10,
+      "prior": 10,
+      "base": 10
+    },
+    {
+      "key": "scope3_cat_11",
+      "label": "scope3_cat_11",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 11,
+      "prior": 11,
+      "base": 11
+    },
+    {
+      "key": "scope3_cat_12",
+      "label": "scope3_cat_12",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 12,
+      "prior": 12,
+      "base": 12
+    },
+    {
+      "key": "scope3_cat_13",
+      "label": "scope3_cat_13",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 13,
+      "prior": 13,
+      "base": 13
+    },
+    {
+      "key": "scope3_cat_14",
+      "label": "scope3_cat_14",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 14,
+      "prior": 14,
+      "base": 14
+    },
+    {
+      "key": "scope3_cat_15",
+      "label": "scope3_cat_15",
+      "reference": "Synthetic fixture",
+      "unit": "tCO2e",
+      "current": 15,
+      "prior": 15,
+      "base": 15
+    }
+  ]
+}

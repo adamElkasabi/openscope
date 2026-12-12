@@ -5,16 +5,29 @@ import json
 from collections.abc import Callable, Iterator
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from openscope import pcaf, pcaf_v2, xbrl
+from openscope import pcaf, pcaf_v2, xbrl, xbrl_catalog
 from openscope.api import db
 from openscope.api.service import Service
 from openscope.api.settings import Settings
+
+
+class XbrlOptions(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    taxonomy_id: str = Field(default=xbrl_catalog.TAXONOMY_ID, max_length=100)
+    entity_identifier: str = Field(default="", max_length=200)
+    entity_scheme: str = Field(default="https://standards.iso.org/iso/17442", max_length=500)
+    prior_id: int | None = Field(default=None, gt=0)
+    base_id: int | None = Field(default=None, gt=0)
+    net_revenue: float | None = Field(default=None, gt=0)
+    revenue_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
+    ets_share: float | None = Field(default=None, ge=0, le=1)
 
 
 def router(
@@ -67,39 +80,69 @@ def router(
             raise HTTPException(404, "Portfolio not found")
         return {"id": row.id, "data": row.data, "result": row.result}
 
-    @api.get("/inventories/{inventory_id}/disclosure/tagging", tags=["disclosure"])
-    def tagging(inventory_id: int, session: SessionDep) -> dict[str, Any]:
-        d = service.disclosure(
-            session, service.get_inventory(session, inventory_id), framework="esrs"
-        )
-        return xbrl.tagging_report(d)
+    @api.get("/xbrl/taxonomies", tags=["disclosure"])
+    def taxonomies() -> dict[str, Any]:
+        return xbrl_catalog.catalog()
 
-    @api.get("/inventories/{inventory_id}/disclosure/xbrl", tags=["disclosure"])
-    def export_xbrl(
-        inventory_id: int,
-        session: SessionDep,
-        entity_identifier: Annotated[str, Query(min_length=1, max_length=200)],
-        entity_scheme: Annotated[
-            str, Query(min_length=1, max_length=500, pattern=r"^https?://[^\s]+$")
-        ],
-        prior_id: int | None = None,
-        base_id: int | None = None,
-    ) -> Response:
-        d = service.disclosure(
+    def xbrl_disclosure(inventory_id: int, options: XbrlOptions, session: Session) -> Any:
+        try:
+            xbrl_catalog.require_taxonomy(options.taxonomy_id)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return service.disclosure(
             session,
             service.get_inventory(session, inventory_id),
             framework="esrs",
-            prior_id=prior_id,
-            base_id=base_id,
+            prior_id=options.prior_id,
+            base_id=options.base_id,
+            net_revenue=options.net_revenue,
+            revenue_currency=options.revenue_currency,
+            ets_share=options.ets_share,
         )
+
+    @api.get("/inventories/{inventory_id}/disclosure/tagging", tags=["disclosure"])
+    def tagging(
+        inventory_id: int, options: Annotated[XbrlOptions, Query()], session: SessionDep
+    ) -> dict[str, Any]:
+        return xbrl.tagging_report(
+            xbrl_disclosure(inventory_id, options, session), options.taxonomy_id
+        )
+
+    @api.get("/inventories/{inventory_id}/disclosure/xbrl/validation", tags=["disclosure"])
+    def validate_xbrl(
+        inventory_id: int, options: Annotated[XbrlOptions, Query()], session: SessionDep
+    ) -> dict[str, Any]:
+        d = xbrl_disclosure(inventory_id, options, session)
+        return xbrl.validation_report(
+            d, options.entity_identifier, options.entity_scheme, options.taxonomy_id
+        )
+
+    @api.get("/inventories/{inventory_id}/disclosure/xbrl", tags=["disclosure"])
+    @api.get("/inventories/{inventory_id}/disclosure/xbrl/bundle", tags=["disclosure"])
+    def export_xbrl(
+        inventory_id: int,
+        options: Annotated[XbrlOptions, Query()],
+        session: SessionDep,
+        request: Request,
+    ) -> Response:
+        d = xbrl_disclosure(inventory_id, options, session)
+        bundle = request.url.path.endswith("/bundle")
         try:
-            body = xbrl.to_xbrl(d, entity_identifier, entity_scheme)
+            body = (xbrl.export_bundle if bundle else xbrl.to_xbrl)(
+                d, options.entity_identifier, options.entity_scheme, options.taxonomy_id
+            )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         return Response(
             body,
-            media_type="application/xbrl+xml",
-            headers={"Content-Disposition": 'attachment; filename="openscope-esrs.xbrl"'},
+            media_type="application/zip" if bundle else "application/xbrl+xml",
+            headers={
+                "Content-Disposition": 'attachment; filename="openscope-esrs.'
+                + ("zip" if bundle else "xbrl")
+                + '"',
+                "Cache-Control": "no-store",
+                "X-OpenScope-Validation": "generated-supported-subset",
+            },
         )
 
     from openscope.api.supplier_engagement import router as supplier_router

@@ -257,8 +257,9 @@ def test_xbrl_export_and_tagging(app):
     inv_id = current["id"]
     tagged = a.get(f"/api/inventories/{inv_id}/disclosure/tagging")
     assert tagged.status_code == 200, tagged.text
-    assert len(tagged.json()["mapped"]) == 4
-    assert "energy_total" in tagged.json()["unmapped"]
+    assert len(tagged.json()["mapped"]) == 26
+    assert "energy_total" in {m["key"] for m in tagged.json()["mapped"]}
+    assert "energy_intensity" in tagged.json()["unmapped"]
     r = a.get(
         f"/api/inventories/{inv_id}/disclosure/xbrl",
         params={
@@ -272,11 +273,18 @@ def test_xbrl_export_and_tagging(app):
     xml = ET.fromstring(r.text)
     assert xml.find(".//xbrli:identifier", NS).text == "Example & Sons"
     facts = [x for x in xml if x.tag.startswith("{" + NS["esrs"] + "}")]
-    assert len(facts) == 8  # no duplicate base/prior facts
-    assert set(x.tag.split("}")[1] for x in facts) == set(CONCEPTS.values())
+    coverage = a.get(
+        f"/api/inventories/{inv_id}/disclosure/tagging",
+        params={"prior_id": prior["id"], "base_id": prior["id"]},
+    ).json()
+    assert len(facts) == sum(len(m["populated_periods"]) for m in coverage["mapped"])
+    assert xml.findall(
+        ".//{http://xbrl.org/2006/xbrldi}explicitMember"
+    )  # baseline/category dimensions
     disclosure = a.get(f"/api/inventories/{inv_id}/disclosure").json()
     expected = {row["key"]: row["current"] for row in disclosure["rows"]}
-    for key, concept in CONCEPTS.items():
+    for key in ("scope1", "scope2_location", "scope2_market", "scope3"):
+        concept = CONCEPTS[key]
         fact = xml.find(f'esrs:{concept}[@contextRef="current"]', NS)
         assert float(fact.text) == pytest.approx(expected[key], abs=0.0005)
         assert fact.get("unitRef") == "tCO2e"
