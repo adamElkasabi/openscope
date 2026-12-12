@@ -189,7 +189,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
                         request.state.user = identity(user, s)
                         request.state.tenant_id = user.tenant_id
                         request.state.mfa_authenticated = login.mfa_authenticated
-        public = path in PUBLIC or path in {"/api/supplier-portal/request"}
+        public = path in PUBLIC or path.startswith("/api/supplier-portal/")
         if not public:
             if request.state.user is None:
                 return JSONResponse({"detail": "Authentication required"}, status_code=401)

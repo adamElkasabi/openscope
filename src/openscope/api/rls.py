@@ -18,6 +18,11 @@ TENANT_TABLES = (
     "pcaf_portfolios",
     "pcaf_valuation_locks",
     "supplier_requests",
+    "supplier_events",
+    "supplier_evidence",
+    "supplier_quotas",
+    "supplier_inventory_states",
+    "supplier_inventory_links",
     "security_events",
 )
 
@@ -44,15 +49,16 @@ def install(engine: Engine) -> None:
                     "FOR ALL USING (true) WITH CHECK (true)"
                 )
             )
-        for operation in ("UPDATE", "DELETE"):
-            policy = f"immutable_{operation.lower()}"
-            conn.execute(text(f"DROP POLICY IF EXISTS {policy} ON pcaf_valuation_locks"))
-            conn.execute(
-                text(
-                    f"CREATE POLICY {policy} ON pcaf_valuation_locks AS RESTRICTIVE "
-                    f"FOR {operation} USING (false)"
+        for table in ("pcaf_valuation_locks", "supplier_events", "supplier_inventory_links"):
+            for operation in ("UPDATE", "DELETE"):
+                policy = f"immutable_{operation.lower()}"
+                conn.execute(text(f"DROP POLICY IF EXISTS {policy} ON {table}"))
+                conn.execute(
+                    text(
+                        f"CREATE POLICY {policy} ON {table} AS RESTRICTIVE "
+                        f"FOR {operation} USING (false)"
+                    )
                 )
-            )
         # Global capability resolver is populated by the schema owner before normal service.
         conn.execute(
             text(
@@ -63,7 +69,12 @@ def install(engine: Engine) -> None:
         )
         # The old single-column FK permits a child owned by A to point to B. Add tenant FKs.
         inspector = inspect(conn)
-        for parent in ("inventories", "classification_runs"):
+        for parent in (
+            "inventories",
+            "classification_runs",
+            "supplier_requests",
+            "supplier_events",
+        ):
             constraint = f"{parent}_tenant_identity"
             if constraint not in {c["name"] for c in inspector.get_unique_constraints(parent)}:
                 conn.execute(
@@ -76,14 +87,31 @@ def install(engine: Engine) -> None:
             ("result_lines", "inventories", "inventory_id"),
             ("run_lines", "classification_runs", "run_id"),
             ("audit_entries", "classification_runs", "run_id"),
+            ("supplier_events", "supplier_requests", "request_id"),
+            ("supplier_evidence", "supplier_requests", "request_id"),
+            ("supplier_inventory_states", "inventories", "root_id"),
+            ("supplier_inventory_states", "inventories", "head_id"),
+            ("supplier_inventory_links", "inventories", "inventory_id"),
+            ("supplier_inventory_links", "inventories", "root_id"),
+            ("supplier_inventory_links", "inventories", "parent_id"),
+            ("supplier_inventory_links", "supplier_events", "event_id"),
         ):
-            constraint = f"{child}_tenant_parent"
+            constraint = (
+                f"{child}_tenant_parent"
+                if child in {"result_lines", "run_lines", "audit_entries"}
+                else f"{child}_{column}_tenant"
+            )
             if constraint not in {c["name"] for c in inspector.get_foreign_keys(child)}:
                 conn.execute(
                     text(
                         f'ALTER TABLE "{child}" ADD CONSTRAINT "{constraint}" '
                         f"FOREIGN KEY (tenant_id, {column}) "
-                        f'REFERENCES "{parent}" (tenant_id, id) ON DELETE CASCADE'
+                        f'REFERENCES "{parent}" (tenant_id, id) '
+                        + (
+                            "ON DELETE CASCADE"
+                            if child in {"result_lines", "run_lines", "audit_entries"}
+                            else "ON DELETE RESTRICT"
+                        )
                     )
                 )
 

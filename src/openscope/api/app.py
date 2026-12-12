@@ -22,7 +22,8 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
-from sqlalchemy import select
+from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
@@ -69,6 +70,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.service = service
     app.state.database = database
 
+    from openscope.api.supplier_evidence import EvidenceBodyLimit
+
+    app.add_middleware(EvidenceBodyLimit)
     app.add_middleware(AuthMiddleware, database=database, settings=settings)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(SecurityHeadersMiddleware, frame_ancestors=settings.frame_ancestors)
@@ -94,10 +98,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def _bad_input(_: Request, exc: OpenScopeError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": str(exc)})
 
+    @app.exception_handler(IntegrityError)
+    async def _conflict(_: Request, _exc: IntegrityError) -> JSONResponse:
+        return JSONResponse(
+            status_code=409,
+            content={"detail": "Conflicting or referenced record; refresh and retry"},
+        )
+
     @app.exception_handler(StaleDataError)
     async def _identity_race(_: Request, _exc: StaleDataError) -> JSONResponse:
         return JSONResponse(
-            status_code=409, content={"detail": "Concurrent identity action; retry"}
+            status_code=409, content={"detail": "Concurrent action; refresh and retry"}
         )
 
     def get_session(request: Request) -> Iterator[Session]:
@@ -180,6 +191,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def delete_inventory(inventory_id: int, session: SessionDep) -> None:
         if settings.public_demo:
             raise HTTPException(403, "Deleting is disabled in the public demo")
+        if session.scalar(
+            select(db.SupplierInventoryState).where(
+                or_(
+                    db.SupplierInventoryState.root_id == inventory_id,
+                    db.SupplierInventoryState.head_id == inventory_id,
+                )
+            )
+        ) or session.get(db.SupplierInventoryLink, inventory_id):
+            raise HTTPException(
+                409, "Supplier incorporation history protects this inventory; use reversal"
+            )
         session.delete(service.get_inventory(session, inventory_id))
         session.commit()
 

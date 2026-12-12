@@ -49,6 +49,7 @@ class Settings:
     smtp_password: str | None = None
     smtp_starttls: bool = True
     mail_from: str | None = None
+    evidence_scanner: str | None = None
     db_auto_migrate: bool = False
     session_hours: int = 12
     db_url: str = "sqlite:///./openscope.db"
@@ -89,6 +90,7 @@ class Settings:
             smtp_password=env.get("OPENSCOPE_SMTP_PASSWORD"),
             smtp_starttls=env.get("OPENSCOPE_SMTP_STARTTLS", "1") == "1",
             mail_from=env.get("OPENSCOPE_MAIL_FROM"),
+            evidence_scanner=env.get("OPENSCOPE_EVIDENCE_SCANNER"),
             db_auto_migrate=env.get("OPENSCOPE_DB_AUTO_MIGRATE") == "1",
             cookie_secure=env.get("OPENSCOPE_COOKIE_SECURE", "1") == "1",
             registration_enabled=env.get("OPENSCOPE_REGISTRATION_ENABLED", "0") == "1",

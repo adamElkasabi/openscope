@@ -11,7 +11,17 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, ForeignKey, String, create_engine, event, inspect, text
+from sqlalchemy import (
+    JSON,
+    ForeignKey,
+    LargeBinary,
+    String,
+    create_engine,
+    event,
+    inspect,
+    select,
+    text,
+)
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -187,6 +197,64 @@ class SupplierRequest(TenantOwned, Base):
     status: Mapped[str] = mapped_column(String(20), default="invited")
     submission: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     review: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    version: Mapped[int] = mapped_column(default=1)
+    current_submission_id: Mapped[int | None] = mapped_column(nullable=True)
+    delivery_mail_id: Mapped[int | None] = mapped_column(nullable=True)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class SupplierEvent(TenantOwned, Base):
+    __tablename__ = "supplier_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("supplier_requests.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(48))
+    actor: Mapped[str] = mapped_column(String(254))
+    occurred_at: Mapped[datetime] = mapped_column(default=_now)
+    data: Mapped[dict[str, Any]]
+
+
+class SupplierEvidence(TenantOwned, Base):
+    __tablename__ = "supplier_evidence"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("supplier_requests.id"), index=True)
+    filename: Mapped[str] = mapped_column(String(180))
+    media_type: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int]
+    sha256: Mapped[str] = mapped_column(String(64))
+    ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
+    status: Mapped[str] = mapped_column(String(24), default="quarantined")
+    scan_result: Mapped[str] = mapped_column(String(200), default="Not scanned")
+    scan_attempts: Mapped[int] = mapped_column(default=0)
+    claimed_until: Mapped[float] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class SupplierQuota(TenantOwned, Base):
+    __tablename__ = "supplier_quotas"
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True, default="legacy")
+    size_bytes: Mapped[int] = mapped_column(default=0)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class SupplierInventoryState(TenantOwned, Base):
+    __tablename__ = "supplier_inventory_states"
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True, default="legacy")
+    root_id: Mapped[int] = mapped_column(ForeignKey("inventories.id"), primary_key=True)
+    head_id: Mapped[int] = mapped_column(ForeignKey("inventories.id"))
+    allocations: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class SupplierInventoryLink(TenantOwned, Base):
+    __tablename__ = "supplier_inventory_links"
+    inventory_id: Mapped[int] = mapped_column(ForeignKey("inventories.id"), primary_key=True)
+    root_id: Mapped[int] = mapped_column(ForeignKey("inventories.id"))
+    parent_id: Mapped[int] = mapped_column(ForeignKey("inventories.id"))
+    event_id: Mapped[int] = mapped_column(ForeignKey("supplier_events.id"))
 
 
 class ActionToken(Base):
@@ -224,6 +292,8 @@ class MailOutbox(Base):
     claimed_until: Mapped[float] = mapped_column(default=0)
     attempts: Mapped[int] = mapped_column(default=0)
     delivered_at: Mapped[float | None]
+    supplier_tenant_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    supplier_request_id: Mapped[int | None] = mapped_column(nullable=True)
 
 
 class SecurityEvent(TenantOwned, Base):
@@ -265,6 +335,8 @@ def _tenant_filter(state: Any) -> None:
 def _tenant_write(session: Session, *_: Any) -> None:
     tenant = session.info.get("tenant_id", "legacy")
     for obj in session.new | session.dirty | session.deleted:
+        if isinstance(obj, (SupplierEvent, SupplierInventoryLink)) and obj not in session.new:
+            raise ValueError("Supplier history and lineage are immutable")
         if isinstance(obj, PcafValuationLock) and obj not in session.new:
             raise ValueError("Frozen PCAF valuations cannot be mutated or deleted")
         if isinstance(obj, TenantOwned):
@@ -333,6 +405,15 @@ class Database:
                     "version": "INTEGER NOT NULL DEFAULT 1",
                 },
                 "login_sessions": {"mfa_authenticated": "BOOLEAN NOT NULL DEFAULT false"},
+                "mail_outbox": {
+                    "supplier_tenant_id": "VARCHAR(64)",
+                    "supplier_request_id": "INTEGER",
+                },
+                "supplier_requests": {
+                    "version": "INTEGER NOT NULL DEFAULT 1",
+                    "current_submission_id": "INTEGER",
+                    "delivery_mail_id": "INTEGER",
+                },
             }.items():
                 if table not in inspector.get_table_names():
                     continue
@@ -361,6 +442,46 @@ class Database:
                     "WHERE c.token_hash=r.token_hash)"
                 )
             )
+
+        if url.startswith("sqlite"):
+            self.backfill_supplier_history()
+
+    def backfill_supplier_history(self) -> None:
+        """Transcribe legacy current state once; never invent earlier overwritten revisions.
+
+        Called by controlled migration (and additive SQLite initialization). Original
+        timestamps/claims remain in payloads; event actor explicitly identifies import.
+        """
+        with self.sessions() as identities:
+            tenants = {"legacy", *identities.scalars(select(Workspace.id))}
+        for tenant in tenants:
+            with self.sessions() as session:
+                bind_tenant(session, tenant)
+                for row in session.scalars(
+                    select(SupplierRequest).where(
+                        SupplierRequest.current_submission_id.is_(None),
+                        SupplierRequest.submission.is_not(None),
+                    )
+                ):
+                    data = dict(row.submission or {})
+                    data["period_basis"] = "request-year-legacy"
+                    data["history_import"] = "Only the surviving legacy snapshot was available"
+                    record = SupplierEvent(
+                        request_id=row.id, kind="submission", actor="legacy-import", data=data
+                    )
+                    session.add(record)
+                    session.flush()
+                    row.current_submission_id = record.id
+                    if row.review:
+                        session.add(
+                            SupplierEvent(
+                                request_id=row.id,
+                                kind="review.imported",
+                                actor="legacy-import",
+                                data=dict(row.review),
+                            )
+                        )
+                session.commit()
 
     def session(self) -> Iterator[Session]:
         with self.sessions() as s:

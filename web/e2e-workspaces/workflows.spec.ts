@@ -60,14 +60,17 @@ test('workspace login, PCAF, XBRL, supplier portal and tenant isolation work in 
   await supplier
     .getByLabel('Methodology and reporting boundary')
     .fill('GHG Protocol corporate standard, all operating sites');
+  await supplier
+    .getByLabel('Organizational / operational boundary')
+    .fill('All company operating sites and production facilities');
   await supplier.getByLabel('Your name').fill('Supplier representative');
   await supplier.getByRole('button', { name: 'Submit emissions data' }).click();
   await expect(supplier.getByRole('status')).toContainText('submitted for review');
   await page.reload();
   await page.getByLabel('Review note').fill('Verified report, accepted.');
   await page.getByRole('button', { name: 'Accept data' }).click();
-  await expect(page.locator('article')).toContainText('accepted');
-  await supplier.reload();
+  await expect(page.locator('article').getByText('accepted', { exact: true })).toBeVisible();
+  await supplier.getByRole('button', { name: 'Refresh scan status' }).click();
   await expect(supplier.getByRole('status')).toContainText('accepted');
 
   // A separately authenticated workspace must never see the first workspace's records.

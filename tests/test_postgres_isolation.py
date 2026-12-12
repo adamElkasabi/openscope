@@ -260,3 +260,120 @@ def test_pcaf_frozen_valuation_concurrency_and_rls(postgres):
             ).all()
             == []
         )
+
+
+def test_supplier_evidence_history_and_concurrent_incorporation(postgres, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from test_supplier_milestone import accepted, allocation, build_setup, inventory
+
+    runtime, _, url = postgres
+    setup = build_setup(tmp_path, url, prefix="pgsupplier")
+    settings, app, a, b, portal, ua, ub = setup
+    invitation, h, file, row = accepted(setup)
+    rid, fid = row["id"], file["id"]
+    assert portal.get(f"/api/supplier-portal/evidence/{fid}/download", headers=h).status_code == 200
+    assert b.get(f"/api/supplier-requests/{rid}/history").status_code == 404
+    inv = inventory(a)
+    body = allocation(inv["id"], row["current_submission_id"])
+    preview = a.post(f"/api/supplier-requests/{rid}/incorporation/preview", json=body)
+    assert preview.status_code == 200, preview.text
+    payload = {**body, "preview_token": preview.json()["preview_token"]}
+    barrier = Barrier(2)
+
+    def apply(_):
+        client = TestClient(app)
+        client.cookies.update(a.cookies)
+        barrier.wait()
+        return client.post(f"/api/supplier-requests/{rid}/incorporation", json=payload)
+
+    with ThreadPoolExecutor(2) as workers:
+        results = list(workers.map(apply, range(2)))
+    assert sorted(r.status_code for r in results) == [201, 409]
+    result = next(r.json() for r in results if r.status_code == 201)
+    assert a.get(f"/api/inventories/{result['inventory_id']}").json()["total_tco2e"] == 12
+    # Even correctly tenant-labelled children cannot reference another tenant's request.
+    with (
+        pytest.raises(DBAPIError, match="supplier_events_request_id_tenant"),
+        runtime.engine.begin() as c,
+    ):
+        c.execute(
+            text("SELECT set_config('openscope.tenant_id', :t, true)"),
+            {"t": ub["workspace_id"]},
+        )
+        c.execute(
+            text(
+                "INSERT INTO supplier_events "
+                "(tenant_id,request_id,kind,actor,occurred_at,data) "
+                "VALUES (:t,:r,'forged','attacker',CURRENT_TIMESTAMP,'{}')"
+            ),
+            {"t": ub["workspace_id"], "r": rid},
+        )
+    events = a.get(f"/api/supplier-requests/{rid}/history").json()
+    assert sum(e["kind"] == "inventory.incorporated" for e in events) == 1
+    with runtime.engine.begin() as c:
+        c.execute(
+            text("SELECT set_config('openscope.tenant_id', :t, true)"), {"t": ua["workspace_id"]}
+        )
+        assert c.execute(text("UPDATE supplier_events SET data='{}'")).rowcount == 0
+        assert c.execute(text("DELETE FROM supplier_events")).rowcount == 0
+        assert c.execute(text("DELETE FROM supplier_inventory_links")).rowcount == 0
+        for table in (
+            "supplier_evidence",
+            "supplier_events",
+            "supplier_inventory_links",
+            "supplier_inventory_states",
+            "supplier_quotas",
+        ):
+            assert c.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() > 0
+        c.execute(
+            text("SELECT set_config('openscope.tenant_id', :t, true)"), {"t": ub["workspace_id"]}
+        )
+        for table in (
+            "supplier_evidence",
+            "supplier_events",
+            "supplier_inventory_links",
+            "supplier_inventory_states",
+            "supplier_quotas",
+        ):
+            assert c.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() == 0
+
+
+def test_supplier_concurrent_cross_request_upload_quota_is_atomic(postgres, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from sqlalchemy import event
+    from test_supplier_milestone import build_setup, headers, invite, upload
+
+    _, _, url = postgres
+    settings, app, a, b, portal, ua, ub = build_setup(tmp_path, url, prefix="pgquota")
+    one, two = invite(a), invite(a)
+    # Initialize the shared quota and then force both transactions to read the same version.
+    assert upload(portal, headers(one), b"initial quota").status_code == 201
+    barrier = Barrier(2)
+
+    def synchronize(session, *args):
+        if any(isinstance(obj, db.SupplierEvidence) for obj in session.new):
+            barrier.wait(timeout=15)
+
+    event.listen(db.TenantSession, "before_flush", synchronize)
+    try:
+
+        def send(invitation):
+            return upload(TestClient(app), headers(invitation), b"concurrent document").status_code
+
+        with ThreadPoolExecutor(2) as workers:
+            results = list(workers.map(send, (one, two)))
+    finally:
+        event.remove(db.TenantSession, "before_flush", synchronize)
+    assert sorted(results) == [201, 409]
+    with app.state.database.sessions() as s:
+        db.bind_tenant(s, ua["workspace_id"])
+        from sqlalchemy import func, select
+
+        assert s.scalar(select(func.count()).select_from(db.SupplierEvidence)) == 2
+        assert s.get(db.SupplierQuota, ua["workspace_id"]).size_bytes == len(
+            b"initial quota"
+        ) + len(b"concurrent document")

@@ -58,6 +58,9 @@ def main() -> None:
     sub.add_parser("keygen")
     sub.add_parser("migrate")
     sub.add_parser("deliver-mail")
+    scan = sub.add_parser("scan-evidence")
+    scan.add_argument("--tenant", required=True, help="Trusted operator-selected workspace ID")
+    scan.add_argument("--maximum", type=int, default=20, choices=range(1, 101))
     p = sub.add_parser("provision")
     p.add_argument("--email", required=True)
     p.add_argument("--workspace", required=True)
@@ -73,6 +76,7 @@ def main() -> None:
     if args.command == "migrate":
         if database.engine.dialect.name == "postgresql":
             install(database.engine)
+        database.backfill_supplier_history()
         print("Schema migrated. Use a separate non-owner, NOBYPASSRLS application role.")
     elif args.command == "provision":
         first = getpass.getpass("Initial administrator password: ")
@@ -83,6 +87,10 @@ def main() -> None:
             provision(database, email=args.email, workspace=args.workspace, password=first),
         )
         print("Operator attests email ownership was verified out of band. Enroll MFA on sign-in.")
+    elif args.command == "scan-evidence":
+        from openscope.api.supplier_evidence import scan_evidence
+
+        print(json.dumps(scan_evidence(database, settings, args.tenant, maximum=args.maximum)))
     elif args.command == "deliver-mail":
         print(json.dumps(deliver_mail(database, settings)))
 

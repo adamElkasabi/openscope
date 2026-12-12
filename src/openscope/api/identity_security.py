@@ -15,9 +15,10 @@ from urllib.parse import urlparse
 import pyotp
 from cryptography.fernet import Fernet, InvalidToken
 from fastapi import HTTPException
-from sqlalchemy import Table, delete, select, update
+from sqlalchemy import Table, delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Session
 
 from openscope.api import db
@@ -168,6 +169,27 @@ def revoke_sessions(session: Session, user_id: str) -> None:
         session.delete(row)
 
 
+def supplier_mail_event(conn: Connection, row: Any, kind: str) -> None:
+    if not row["supplier_tenant_id"] or row["supplier_request_id"] is None:
+        return
+    if conn.dialect.name == "postgresql":
+        conn.execute(
+            text("SELECT set_config('openscope.tenant_id', :tenant, true)"),
+            {"tenant": row["supplier_tenant_id"]},
+        )
+    conn.execute(
+        cast(Table, db.SupplierEvent.__table__)
+        .insert()
+        .values(
+            tenant_id=row["supplier_tenant_id"],
+            request_id=row["supplier_request_id"],
+            kind=kind,
+            actor="mail-worker",
+            data={"mail_id": row["id"], "attempt": row["attempts"]},
+        )
+    )
+
+
 def deliver_mail(database: db.Database, settings: Settings, *, maximum: int = 50) -> dict[str, int]:
     """Outbox worker; CAS leases avoid parallel delivery. SMTP may be at-least-once.
 
@@ -200,6 +222,7 @@ def deliver_mail(database: db.Database, settings: Settings, *, maximum: int = 50
                     table.c.claimed_until < time.time(),
                     table.c.delivered_at.is_(None),
                     table.c.expires_at > time.time(),
+                    table.c.attempts < 5,
                 )
                 .values(claimed_until=time.time() + 120, attempts=table.c.attempts + 1)
             ).rowcount
@@ -226,6 +249,7 @@ def deliver_mail(database: db.Database, settings: Settings, *, maximum: int = 50
                 conn.execute(
                     update(table).where(table.c.id == row_id).values(claimed_until=time.time() + 60)
                 )
+                supplier_mail_event(conn, row, "invitation.delivery_failed")
         else:
             sent += 1
             with database.engine.begin() as conn:
@@ -234,6 +258,7 @@ def deliver_mail(database: db.Database, settings: Settings, *, maximum: int = 50
                     .where(table.c.id == row_id)
                     .values(delivered_at=time.time(), ciphertext="", claimed_until=0)
                 )
+                supplier_mail_event(conn, row, "invitation.delivered")
     with database.engine.begin() as conn:
         conn.execute(update(table).where(table.c.expires_at <= time.time()).values(ciphertext=""))
     return {"sent": sent, "failed": failed}

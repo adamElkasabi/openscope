@@ -66,28 +66,29 @@ period with your reporting adviser.
 Official source: [EFRAG ESRS XBRL taxonomy]
 (https://www.efrag.org/en/projects/esrs-xbrl-taxonomy/exposure-draft-consultation).
 
-## Supplier engagement
+## Supplier engagement — current milestone
 
 Internal dashboard: `/suppliers`. External form: `/supplier-portal#token=...`.
+See [supplier operations](SUPPLIER_ENGAGEMENT.md) for the current API/workflow and
+[acceptance verification](SUPPLIER_VERIFICATION.md) for tests and deployment gates.
 
-1. Create a request with supplier, contact email, reporting year and 1–90 day expiry.
-2. Copy the one-time-displayed link and deliver it through a trusted channel. No email
-   is sent. Tokens are 256-bit random, hashed at rest and placed in a URL fragment so
-   they are not sent in HTTP URLs/access logs. The portal uses an Authorization header.
-3. Suppliers see only their request, submit annual gross Scope 1 and location-based
-   Scope 2, optional market-based Scope 2/Scope 3, methodology, contact, assurance flag
-   and optional HTTPS evidence reference. Evidence links are not fetched by the server.
-4. Submission locks the form. Internal reviewers accept or request changes with a note.
-   Suppliers see feedback and may resubmit only when changes are requested. Review
-   identity/time is recorded; authenticated reviewers cannot impersonate another email.
-5. Revocation/expiry invalidates the link. Invalid, expired and revoked tokens give the
-   same 404; unauthenticated missing tokens give 401. Lists never expose tokens.
+- Invitations explicitly choose a manual capability link or encrypted queued email.
+  Operator `deliver-mail` performs delivery; rotation/revocation invalidates prior links.
+- Supplier PDF/text evidence is encrypted, quota-bound and quarantined until an operator
+  `scan-evidence --tenant ...` worker records a clean result. Private downloads are
+  request/tenant-scoped, attachment-only and never publicly addressable.
+- Submission revisions, review, scan, delivery and inventory events are append-only.
+  Modern review binds submission ID and request version; supplier assurance is only a claim.
+- Acceptance never changes inventory totals. Explicit allocation requires current accepted
+  annual/GWP-compatible data, clean attached evidence, allocation and boundary notes,
+  preview, approval and selected replacement IDs. Apply/reverse create new snapshots.
+- Annual company allocation is tagged **estimated**, not a product-level supplier-specific
+  footprint or complete hybrid model. Upstream gaps, allocation suitability and double
+  counting require a reviewer. Fixed application quality score 3 is not a PCAF grade.
 
-Acceptance records evidence only; it does not automatically replace inventory totals or
-improve data-quality scores. There is no email automation or evidence-file upload. The
-minimal capability resolver identifies a tenant/request, then reads supplier data through
-tenant ORM filters and PostgreSQL RLS. The portal returns one request only, and does not
-expose internal tenant IDs/contact emails or review metadata.
+The capability resolver identifies exactly one tenant/request; supplier data then uses
+ORM filters and PostgreSQL RLS. No SMTP/antivirus installation, background scheduler,
+independent assurance or production-readiness certification is bundled with this release.
 
 ## Verification
 

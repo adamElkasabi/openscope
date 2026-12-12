@@ -1,9 +1,8 @@
 # openscope
 
-**[▶ Live demo](https://openscope-xi6p.onrender.com/overview)** · [Case study](docs/case-study.md) · [Documentation](docs/methodology.md) · [Roadmap](ROADMAP.md)
+**[Fork repository](https://github.com/adamElkasabi/openscope)** · [Case study](docs/case-study.md) · [Documentation](docs/methodology.md) · [Roadmap](ROADMAP.md)
 
-[![Live demo](https://img.shields.io/badge/live%20demo-onrender.com-46e3b7)](https://openscope-xi6p.onrender.com/overview)
-[![CI](https://github.com/SabawoonDaqiq8/openscope/actions/workflows/ci.yml/badge.svg)](https://github.com/SabawoonDaqiq8/openscope/actions/workflows/ci.yml)
+[![CI](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml/badge.svg)](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![GHG Protocol](https://img.shields.io/badge/GHG%20Protocol-Scope%201%20%7C%202%20%7C%203-2e7d32)
@@ -14,13 +13,18 @@
 Scope 1, 2 and 3 emissions, where every number can be traced back to its activity data,
 emission factor, unit conversion and GWP.
 
-> Status: **alpha (v0.12)**: core engine, official factor datasets (**UK DESNZ 2024, 2025 and
+> Status: **alpha (v0.14.0, this fork)**: core engine, official factor datasets (**UK DESNZ 2024, 2025 and
 > 2026**, about 2,670 factors each, matched to each activity's year, and **US EPA supply chain factors v1.3**, 1,016 spend-based factors) plus an
 > importer for **EU residual mixes (AIB)**, Scope 3 Category 3 derived from Scope 1 and 2, an
 > **AI-assisted Scope 3 spend classifier** with human review and an audit trail, a
 > **decarbonisation pathway simulator** (MACC, science-based targets, Monte Carlo), **ESRS E1-4,
 > E1-5 and E1-6 and IFRS S2 disclosures** (targets, energy mix, biogenic CO2) with readiness
 > checks, and a **web dashboard** (FastAPI + Angular).
+>
+> This fork adds closed-by-default identity with MFA/recovery and PostgreSQL RLS,
+> versioned PCAF estimation/valuation/FX controls, supplier evidence and controlled inventory
+> incorporation. Partial ESRS XBRL remains explicitly **not** complete filing compliance.
+> See [supplier operation](docs/SUPPLIER_ENGAGEMENT.md) and [verification](docs/SUPPLIER_VERIFICATION.md).
 >
 > New here? The **[case study](docs/case-study.md)** follows a fictional company from its
 > purchase ledger to an ESRS climate disclosure.
@@ -29,17 +33,18 @@ emission factor, unit conversion and GWP.
 
 ## Dashboard
 
-**Try it: [openscope-xi6p.onrender.com](https://openscope-xi6p.onrender.com/overview)**. The public
-demo loads sample data automatically. It runs on Render's free plan, so the first visit after a
-quiet period can take up to a minute while the service wakes up.
+**No live deployment of this fork is advertised.** Run it locally or deploy your own private
+instance; never upload confidential supplier evidence to a public/shared demo.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SabawoonDaqiq8/openscope)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/adamElkasabi/openscope)
 &nbsp;See [docs/deployment.md](docs/deployment.md) for hosting notes.
 
 ```bash
 docker build -t openscope .
 docker run -p 8000:8000 -v openscope-data:/data openscope
-# open http://localhost:8000 → "Load demo data"; API docs at /docs
+# Private by default: follow docs/IDENTITY_DEPLOYMENT.md to migrate/provision; API docs at /docs
+# Shared samples only (never confidential):
+# docker run -p 8000:8000 -e OPENSCOPE_PUBLIC_DEMO=1 openscope
 ```
 
 | | |
@@ -344,15 +349,16 @@ cd web && npx ng test --watch=false       # Angular unit tests (Vitest)
 cd web && npx ng build && npx playwright test   # end-to-end tests in a real browser
 ```
 
-The end-to-end suite runs against the production build in public-demo mode, the same setup as
-the live demo. It covers the main flows (overview, audit trail, Scope 3 review and export,
+The standard end-to-end suite runs against the production build in public-demo mode. It covers the main flows (overview, audit trail, Scope 3 review and export,
 pathways, disclosure, factor search), fails on any console error or Content-Security-Policy
 violation, checks the demo protections and security headers, runs axe-core accessibility
 checks on every page in light and dark mode, and checks that every page fits a phone screen.
 
 ## License
 
-MIT © Sabawoon Daqiq
+MIT © Sabawoon Daqiq (original project; copyright retained).
+This fork is maintained at [adamElkasabi/openscope](https://github.com/adamElkasabi/openscope).
+Original work: [upstream OpenScope](https://github.com/SabawoonDaqiq8/openscope).
 
 ## Financed emissions, XBRL, private workspaces and supplier engagement
 
@@ -363,13 +369,17 @@ Scope 3 quality, reconciled exclusions and immutable snapshots. The current stan
 additional unsupported methods/classes, exposed in the coverage report. See
 [PCAF methodology and controls](docs/PCAF_METHODOLOGY.md). ESRS export provides version-pinned **partial**
 2024 E1-6 XBRL tagging with an explicit coverage report (not a complete filing package).
-Supplier invitations support expiring private links, submissions and internal review.
+Supplier engagement now includes encrypted quarantined PDF/text uploads, controlled invitation
+email delivery, immutable submission/review history, and explicit preview/apply/reverse inventory
+allocation. See [supplier operations](docs/SUPPLIER_ENGAGEMENT.md) and
+[acceptance evidence](docs/SUPPLIER_VERIFICATION.md).
 
 Authentication, verified email and MFA are **on by default**; public registration is **off**.
 Use trusted provisioning and a restricted PostgreSQL role before accepting private data.
 See [identity deployment](docs/IDENTITY_DEPLOYMENT.md) and the [coverage audit](docs/audit/AUDIT.md).
 **Legacy/demo mode is shared and must not contain confidential data**. The PCAF methodology/valuation/currency increment is delivered with explicit coverage limits.
-Richer supplier workflows come next, then broader XBRL; no full-standard compliance is claimed.
+The supplier milestone is delivered with documented deployment/accounting limits. Next is
+broader XBRL with taxonomy-version controls and validation; no full-standard compliance is claimed.
 
 See [setup, API contracts, methodology, security and limitations](docs/ENTERPRISE_FEATURES.md)
 and the [implementation plan](docs/IMPLEMENTATION_PLAN.md).

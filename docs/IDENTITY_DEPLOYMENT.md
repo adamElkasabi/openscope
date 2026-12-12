@@ -62,7 +62,8 @@ migration is off by default. Never serve requests as the migration owner.
 
 ### RLS threat boundary
 
-RLS covers ten tenant-data tables: inventories, results, classification runs/lines/audits,
+RLS now covers fifteen tenant-data tables (including the PCAF valuation ledger and the five
+supplier evidence/history/inventory-lineage tables; see [supplier operations](SUPPLIER_ENGAGEMENT.md)): inventories, results, classification runs/lines/audits,
 supplier memory, portfolios, frozen PCAF valuation baselines, supplier requests and security
 events. Tenant identity is set transaction-locally after authenticated user or supplier-capability resolution. Pool reuse
 cannot inherit the prior transaction's tenant. An extra permissive policy cannot override

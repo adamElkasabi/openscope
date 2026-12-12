@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openscope"
-version = "0.13.0"
+version = "0.14.0"
 description = "Open-source carbon accounting engine: GHG Protocol Scope 1, 2 and 3 calculations with transparent, auditable emission factors."
 readme = "README.md"
 license = { text = "MIT" }
@@ -20,6 +20,10 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Atmospheric Science",
 ]
 dependencies = ["pydantic>=2.6"]
+
+[project.urls]
+Repository = "https://github.com/adamElkasabi/openscope"
+Issues = "https://github.com/adamElkasabi/openscope/issues"
 
 [project.optional-dependencies]
 importers = ["openpyxl>=3.1"]

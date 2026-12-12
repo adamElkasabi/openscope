@@ -91,6 +91,105 @@
         "title": "Activity",
         "type": "object"
       },
+      "Allocation": {
+        "additionalProperties": false,
+        "properties": {
+          "allocation_basis": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Allocation Basis",
+            "type": "string"
+          },
+          "allocation_share": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Allocation Share",
+            "type": "number"
+          },
+          "approval_note": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Approval Note",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Category",
+            "type": "integer"
+          },
+          "goods_boundary": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Goods Boundary",
+            "type": "string"
+          },
+          "include_supplier_scope3": {
+            "default": false,
+            "title": "Include Supplier Scope3",
+            "type": "boolean"
+          },
+          "inventory_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inventory Id",
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "replace_activity_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "title": "Replace Activity Ids",
+            "type": "array"
+          },
+          "scope2_basis": {
+            "enum": [
+              "location_based",
+              "market_based"
+            ],
+            "title": "Scope2 Basis",
+            "type": "string"
+          },
+          "submission_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Submission Id",
+            "type": "integer"
+          },
+          "upstream_boundary_note": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Upstream Boundary Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventory_id",
+          "submission_id",
+          "category",
+          "allocation_share",
+          "allocation_basis",
+          "goods_boundary",
+          "period_start",
+          "period_end",
+          "scope2_basis",
+          "upstream_boundary_note",
+          "approval_note"
+        ],
+        "title": "Allocation",
+        "type": "object"
+      },
       "Analytics": {
         "properties": {
           "by_method": {
@@ -133,6 +232,111 @@
           "errors"
         ],
         "title": "Analytics",
+        "type": "object"
+      },
+      "Apply": {
+        "additionalProperties": false,
+        "properties": {
+          "allocation_basis": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Allocation Basis",
+            "type": "string"
+          },
+          "allocation_share": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Allocation Share",
+            "type": "number"
+          },
+          "approval_note": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Approval Note",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Category",
+            "type": "integer"
+          },
+          "goods_boundary": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Goods Boundary",
+            "type": "string"
+          },
+          "include_supplier_scope3": {
+            "default": false,
+            "title": "Include Supplier Scope3",
+            "type": "boolean"
+          },
+          "inventory_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inventory Id",
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "preview_token": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Preview Token",
+            "type": "string"
+          },
+          "replace_activity_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "title": "Replace Activity Ids",
+            "type": "array"
+          },
+          "scope2_basis": {
+            "enum": [
+              "location_based",
+              "market_based"
+            ],
+            "title": "Scope2 Basis",
+            "type": "string"
+          },
+          "submission_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Submission Id",
+            "type": "integer"
+          },
+          "upstream_boundary_note": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Upstream Boundary Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventory_id",
+          "submission_id",
+          "category",
+          "allocation_share",
+          "allocation_basis",
+          "goods_boundary",
+          "period_start",
+          "period_end",
+          "scope2_basis",
+          "upstream_boundary_note",
+          "approval_note",
+          "preview_token"
+        ],
+        "title": "Apply",
         "type": "object"
       },
       "AssetClass": {
@@ -291,6 +495,21 @@
           "name"
         ],
         "title": "Body_create_run_api_classification_runs_post",
+        "type": "object"
+      },
+      "Body_upload_api_supplier_portal_evidence_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_api_supplier_portal_evidence_post",
         "type": "object"
       },
       "Building": {
@@ -608,6 +827,31 @@
           "password"
         ],
         "title": "Credentials",
+        "type": "object"
+      },
+      "Delivery": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery": {
+            "enum": [
+              "manual",
+              "email"
+            ],
+            "title": "Delivery",
+            "type": "string"
+          },
+          "expires_in_days": {
+            "default": 30,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delivery"
+        ],
+        "title": "Delivery",
         "type": "object"
       },
       "DemoOut": {
@@ -2799,6 +3043,34 @@
         "title": "ResetIn",
         "type": "object"
       },
+      "Reverse": {
+        "additionalProperties": false,
+        "properties": {
+          "incorporation_event_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Incorporation Event Id",
+            "type": "integer"
+          },
+          "inventory_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inventory Id",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inventory_id",
+          "incorporation_event_id",
+          "reason"
+        ],
+        "title": "Reverse",
+        "type": "object"
+      },
       "ReviewIn": {
         "properties": {
           "action": {
@@ -3318,7 +3590,17 @@
         "type": "object"
       },
       "SupplierInvite": {
+        "additionalProperties": false,
         "properties": {
+          "delivery": {
+            "default": "manual",
+            "enum": [
+              "manual",
+              "email"
+            ],
+            "title": "Delivery",
+            "type": "string"
+          },
           "email": {
             "maxLength": 254,
             "minLength": 3,
@@ -3355,6 +3637,7 @@
         "type": "object"
       },
       "SupplierReview": {
+        "additionalProperties": false,
         "properties": {
           "decision": {
             "enum": [
@@ -3364,11 +3647,35 @@
             "title": "Decision",
             "type": "string"
           },
+          "expected_version": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
           "note": {
             "maxLength": 2000,
             "minLength": 1,
             "title": "Note",
             "type": "string"
+          },
+          "submission_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submission Id"
           }
         },
         "required": [
@@ -3386,11 +3693,32 @@
             "title": "Assured",
             "type": "boolean"
           },
+          "boundary_description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Description"
+          },
           "contact_name": {
             "maxLength": 200,
             "minLength": 1,
             "title": "Contact Name",
             "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Evidence Ids",
+            "type": "array"
           },
           "evidence_url": {
             "anyOf": [
@@ -3410,6 +3738,45 @@
             "minLength": 10,
             "title": "Methodology",
             "type": "string"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "reported_gwp_set": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AR5",
+                  "AR6"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Gwp Set"
           },
           "scope1_tco2e": {
             "maximum": 1e+30,
@@ -4254,7 +4621,7 @@
   "info": {
     "description": "Open-source, auditable carbon accounting: GHG Protocol Scope 1, 2 and 3.",
     "title": "openscope API",
-    "version": "0.13.0"
+    "version": "0.14.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -6585,6 +6952,186 @@
         ]
       }
     },
+    "/api/supplier-portal/evidence": {
+      "post": {
+        "operationId": "upload_api_supplier_portal_evidence_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_api_supplier_portal_evidence_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upload Api Supplier Portal Evidence Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload",
+        "tags": [
+          "supplier engagement",
+          "supplier portal"
+        ]
+      }
+    },
+    "/api/supplier-portal/evidence/{file_id}/download": {
+      "get": {
+        "operationId": "portal_download_api_supplier_portal_evidence__file_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "title": "File Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Portal Download",
+        "tags": [
+          "supplier engagement",
+          "supplier portal"
+        ]
+      }
+    },
+    "/api/supplier-portal/evidence/{file_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_api_supplier_portal_evidence__file_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "title": "File Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Withdraw Api Supplier Portal Evidence  File Id  Withdraw Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw",
+        "tags": [
+          "supplier engagement",
+          "supplier portal"
+        ]
+      }
+    },
     "/api/supplier-portal/request": {
       "get": {
         "operationId": "portal_get_api_supplier_portal_request_get",
@@ -6632,6 +7179,7 @@
         },
         "summary": "Portal Get",
         "tags": [
+          "supplier engagement",
           "supplier portal"
         ]
       },
@@ -6691,6 +7239,7 @@
         },
         "summary": "Portal Submit",
         "tags": [
+          "supplier engagement",
           "supplier portal"
         ]
       }
@@ -6757,6 +7306,365 @@
           }
         },
         "summary": "Invite",
+        "tags": [
+          "supplier engagement"
+        ]
+      }
+    },
+    "/api/supplier-requests/{request_id}/delivery": {
+      "post": {
+        "operationId": "redeliver_api_supplier_requests__request_id__delivery_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Delivery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Redeliver Api Supplier Requests  Request Id  Delivery Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Redeliver",
+        "tags": [
+          "supplier engagement"
+        ]
+      }
+    },
+    "/api/supplier-requests/{request_id}/evidence": {
+      "get": {
+        "operationId": "files_api_supplier_requests__request_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Files Api Supplier Requests  Request Id  Evidence Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Files",
+        "tags": [
+          "supplier engagement"
+        ]
+      }
+    },
+    "/api/supplier-requests/{request_id}/evidence/{file_id}/download": {
+      "get": {
+        "operationId": "internal_download_api_supplier_requests__request_id__evidence__file_id__download_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "title": "File Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Internal Download",
+        "tags": [
+          "supplier engagement"
+        ]
+      }
+    },
+    "/api/supplier-requests/{request_id}/history": {
+      "get": {
+        "operationId": "history_api_supplier_requests__request_id__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response History Api Supplier Requests  Request Id  History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "History",
+        "tags": [
+          "supplier engagement"
+        ]
+      }
+    },
+    "/api/supplier-requests/{request_id}/incorporation": {
+      "post": {
+        "operationId": "incorporate_api_supplier_requests__request_id__incorporation_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Apply"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Incorporate Api Supplier Requests  Request Id  Incorporation Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Incorporate",
+        "tags": [
+          "supplier engagement"
+        ]
+      }
+    },
+    "/api/supplier-requests/{request_id}/incorporation/preview": {
+      "post": {
+        "operationId": "preview_api_supplier_requests__request_id__incorporation_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Allocation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Preview Api Supplier Requests  Request Id  Incorporation Preview Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "supplier engagement"
+        ]
+      }
+    },
+    "/api/supplier-requests/{request_id}/incorporation/reverse": {
+      "post": {
+        "operationId": "reverse_api_supplier_requests__request_id__incorporation_reverse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reverse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Reverse Api Supplier Requests  Request Id  Incorporation Reverse Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reverse",
         "tags": [
           "supplier engagement"
         ]
