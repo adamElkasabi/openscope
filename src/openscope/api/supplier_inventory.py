@@ -16,8 +16,8 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.orm import Session
 
-from openscope import Inventory
 from openscope.accounting.domain.calculator import BatchResult
+from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db
 from openscope.api.service import Service

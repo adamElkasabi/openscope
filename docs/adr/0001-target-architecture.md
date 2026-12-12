@@ -1,6 +1,6 @@
 # ADR-001 — Domain packages, inward dependencies and staged migration
 
-**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites passed; shared-kernel leaves 1a–1d, domain-model ownership (step 2), factor-registry separation (step 3) and accounting quality/calculator (steps 4a–4b) are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md) and [QUALITY.md](../refactoring/QUALITY.md) and [CALCULATOR.md](../refactoring/CALCULATOR.md). Other target packages remain staged work.**
+**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites passed; shared-kernel leaves 1a–1d, domain-model ownership (step 2), factor-registry separation (step 3) and accounting quality/calculator/inventory (steps 4a–4c) are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md) and [QUALITY.md](../refactoring/QUALITY.md) [CALCULATOR.md](../refactoring/CALCULATOR.md) and [INVENTORY.md](../refactoring/INVENTORY.md). Other target packages remain staged work.**
 
 Audited worktree: `/home/user/openscope-docs-fix`, commit
 `dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in

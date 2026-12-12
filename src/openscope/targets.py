@@ -26,8 +26,8 @@ import io
 import json
 from dataclasses import asdict, dataclass, field
 
+from openscope.accounting.domain.inventory import Inventory
 from openscope.disclosure import Check, Level
-from openscope.inventory import Inventory
 from openscope.pathway import SBTI_NEAR_TERM_RATES, PathwayResult, Scenario
 from openscope.shared.reporting import Scope2Method
 

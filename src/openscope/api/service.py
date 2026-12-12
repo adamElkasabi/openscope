@@ -15,9 +15,10 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openscope import Inventory, __version__, disclosure, targets, units
+from openscope import __version__, disclosure, targets, units
 from openscope import classify as cl
 from openscope.accounting.domain.calculator import BatchResult, Calculator
+from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db, schemas
 from openscope.api.settings import Settings

@@ -15,6 +15,7 @@ from pathlib import Path
 
 from openscope import __version__
 from openscope.accounting.domain.calculator import Calculator
+from openscope.accounting.domain.inventory import Inventory
 from openscope.energy import GridMix
 from openscope.factors.domain.models import EmissionFactor
 from openscope.factors.domain.registry import FactorRegistry
@@ -25,7 +26,6 @@ from openscope.infrastructure.datasets.factors import (
 )
 from openscope.infrastructure.files.factors import load_factor_csv, write_factor_csv
 from openscope.infrastructure.files.money import load_fx_csv, load_price_index_csv
-from openscope.inventory import Inventory
 from openscope.io import dumps_json, read_activities, write_results
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.money import FXTable, PriceIndex, SpendNormaliser

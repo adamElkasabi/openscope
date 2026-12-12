@@ -22,7 +22,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from math import isclose
 
-from openscope.inventory import Inventory
+from openscope.accounting.domain.inventory import Inventory
 from openscope.shared.reporting import EnergySource, Scope, Scope2Method
 
 

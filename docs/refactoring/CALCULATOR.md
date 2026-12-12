@@ -99,3 +99,11 @@ organization-wide activity-evidence lineage and immutable snapshot contracts rem
 pending. No ESRS/PCAF coverage, assurance, filing-compliance or production-readiness
 expansion is claimed. Hosted CI, deployment, Docker and external Arelle runs were
 not performed. The genuine live demo on port 8000 was not modified or restarted.
+
+
+## Subsequent inventory leaf
+
+Inventory migration (4c) has completed separately: [INVENTORY.md](INVENTORY.md).
+Its final normal session passed **1,043 tests**, including 8 real PostgreSQL cases.
+The original aggregation class now has exact canonical/public/legacy aliases; no
+wrapper or additional port was needed. Calculator-only results above are historical.
