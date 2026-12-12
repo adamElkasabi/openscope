@@ -383,8 +383,14 @@ Use trusted provisioning and a restricted PostgreSQL role before accepting priva
 See [identity deployment](docs/IDENTITY_DEPLOYMENT.md) and the [coverage audit](docs/audit/AUDIT.md).
 **Legacy/demo mode is shared and must not contain confidential data**. The PCAF methodology/valuation/currency increment is delivered with explicit coverage limits.
 The supplier and broader inventory-XBRL milestones are delivered with documented limits.
-The revised 2026 draft taxonomy, narrative/target tagging, full formula completeness and
-iXBRL/ESEF filing packages remain unsupported; no full-standard compliance is claimed.
+The revised ESRS **entered into force on 10 November 2026**; this implementation still
+supports **2024 Set 1 only**, not the revised standards/profile. The September 2026 revised
+taxonomy draft, final digital taxonomy and ESEF tagging framework are separate from the
+standards' entry into force. Revised-taxonomy support, narrative/target tagging, full
+formula completeness and iXBRL/ESEF filing packages remain unsupported; no full-standard
+compliance is claimed. See [version and completeness controls](docs/XBRL_CONTROLS.md).
+Incomplete energy-source totals and renewable share are withheld rather than tagged as
+complete E1-5 facts, independently for current, prior and base periods.
 
 See [setup, API contracts, methodology, security and limitations](docs/ENTERPRISE_FEATURES.md)
 and the [implementation plan](docs/IMPLEMENTATION_PLAN.md).

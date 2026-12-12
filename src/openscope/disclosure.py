@@ -170,13 +170,21 @@ def _metrics(
         "energy_self_generated": None,
         "energy_undetermined": m.undetermined,
         "energy_total": m.total,
-        "energy_renewable_share": m.renewable / m.total * 100 if m.total else None,
+        "energy_renewable_share": (
+            m.renewable / m.total * 100 if m.total and m.renewable is not None else None
+        ),
     }
     if net_revenue:
         # per million currency units, for readability
         out["intensity_location"] = total_l / net_revenue * 1e6
         out["intensity_market"] = total_m / net_revenue * 1e6
         out["energy_intensity"] = m.total / net_revenue * 1e6
+    if m.lines_without_energy:
+        # Unknown quantities can affect any source component and the denominator.
+        # Keep only the explicitly labelled known undetermined-MWh diagnostic.
+        for key in out:
+            if key.startswith("energy_") and key != "energy_undetermined":
+                out[key] = None
     return out
 
 
@@ -375,56 +383,67 @@ def _checks(
         )
     )
     if framework == Framework.ESRS:
-        m = energy_mix(inv, grid_mix)
-        if m.electricity_undetermined > 0.0005:
-            checks.append(
-                Check(
-                    Level.WARNING,
-                    "energy-mix",
-                    f"{m.electricity_undetermined:,.0f} MWh of purchased electricity is not "
-                    "covered by renewable certificates and has no fossil / nuclear / renewable "
-                    "split, which E1-5 §37 requires. Use electricity factors that publish their "
-                    "generation mix (e.g. AIB residual mixes) or enter the supplier or grid mix.",
-                )
+        checks.extend(_energy_checks(period, grid_mix))
+    order = {Level.BLOCKER: 0, Level.WARNING: 1, Level.INFO: 2}
+    return sorted(checks, key=lambda c: order[c.level])
+
+
+def _energy_checks(period: Period, grid_mix: GridMix | None = None) -> list[Check]:
+    checks: list[Check] = []
+    m = energy_mix(period.inventory, grid_mix)
+    if m.electricity_undetermined > 0:
+        checks.append(
+            Check(
+                Level.WARNING,
+                "energy-mix",
+                f"{m.electricity_undetermined:,.0f} MWh of purchased electricity is not "
+                "covered by renewable certificates and has no fossil / nuclear / renewable "
+                "split, which E1-5 §37 requires. Use electricity factors that publish their "
+                "generation mix (e.g. AIB residual mixes) or enter the supplier or grid mix. "
+                "Source totals and renewable share are withheld, including from XBRL.",
             )
-        if m.mix_basis:
-            used = "; ".join(f"{b}: {v:,.0f} MWh" for b, v in m.mix_basis.items())
-            checks.append(
-                Check(
-                    Level.INFO,
-                    "energy-mix-basis",
-                    f"Purchased electricity without certificates is split into fossil, nuclear "
-                    f"and renewable using {used}.",
-                )
-            )
-        if m.heat:
-            checks.append(
-                Check(
-                    Level.WARNING,
-                    "energy-heat-mix",
-                    f"{m.heat:,.0f} MWh of purchased heat, steam or cooling has an undetermined "
-                    "source mix; obtain it from the supplier.",
-                )
-            )
-        if m.lines_without_energy:
-            checks.append(
-                Check(
-                    Level.WARNING,
-                    "energy-incomplete",
-                    f"{m.lines_without_energy} Scope 1/2 energy lines use factors without an "
-                    "energy content, so E1-5 totals are incomplete.",
-                )
-            )
+        )
+    if m.mix_basis:
+        used = "; ".join(f"{b}: {v:,.0f} MWh" for b, v in m.mix_basis.items())
         checks.append(
             Check(
                 Level.INFO,
-                "self-generated-renewables",
-                "Self-generated non-fuel renewable energy (E1-5 §37(c)(iii), e.g. on-site solar) "
-                "is not tracked; add it if applicable.",
+                "energy-mix-basis",
+                f"Purchased electricity without certificates is split into fossil, nuclear "
+                f"and renewable using {used}.",
             )
         )
-    order = {Level.BLOCKER: 0, Level.WARNING: 1, Level.INFO: 2}
-    return sorted(checks, key=lambda c: order[c.level])
+    if m.heat:
+        checks.append(
+            Check(
+                Level.WARNING,
+                "energy-heat-mix",
+                f"{m.heat:,.0f} MWh of purchased heat, steam or cooling has an undetermined "
+                "source mix; obtain it from the supplier. Source totals and renewable share "
+                "are withheld, including from XBRL.",
+            )
+        )
+    if m.lines_without_energy:
+        checks.append(
+            Check(
+                Level.WARNING,
+                "energy-incomplete",
+                f"{m.lines_without_energy} Scope 1/2 energy lines use factors without an "
+                "energy content. E1-5 source components, totals, share and intensity are "
+                "withheld, including from XBRL; known undetermined MWh remain diagnostic only.",
+            )
+        )
+    checks.append(
+        Check(
+            Level.INFO,
+            "self-generated-renewables",
+            "Self-generated non-fuel renewable energy (E1-5 §37(c)(iii), e.g. on-site solar) "
+            "is not tracked; add it if applicable.",
+        )
+    )
+    return [
+        Check(c.level, c.code, f"{period.year or 'Undated period'}: {c.message}") for c in checks
+    ]
 
 
 def _basis(period: Period, framework: Framework, period_grid: bool = False) -> list[str]:
@@ -719,7 +738,12 @@ def build(
             ets_share=ets_share,
             prior=prior,
             grid_mix=grid_mix,
-        ),  # fmt: skip
+        )
+        + (
+            [c for p in (prior, base) if p is not None for c in _energy_checks(p, grid_mix)]
+            if fw == Framework.ESRS
+            else []
+        ),
         basis=_basis(current, fw, period_grid=grid_mix is not None),
         revenue_currency=revenue_currency,
     )

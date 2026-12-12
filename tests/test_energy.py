@@ -160,7 +160,9 @@ def test_esrs_disclosure_has_energy_section_and_biogenic_rows() -> None:
     assert rows["energy_total"].current == pytest.approx(3500)
     assert rows["energy_fossil"].current is None  # undetermined without a grid mix
     assert rows["energy_fossil_fuels"].current == pytest.approx(2000)
-    assert rows["energy_renewable_share"].current == pytest.approx(1000 / 3500 * 100)
+    assert rows["energy_renewable_share"].current is None
+    assert rows["energy_renewable"].current is None
+    assert rows["energy_renewable_purchased"].current is None
     assert rows["energy_intensity"].current == pytest.approx(350)
     assert rows["biogenic"].current == pytest.approx(150)
     assert {c.code for c in d.checks} >= {"energy-mix", "biogenic-co2", "self-generated-renewables"}

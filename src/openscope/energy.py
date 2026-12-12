@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from math import isclose
 
 from openscope.inventory import Inventory
 from openscope.models import EnergySource, Scope, Scope2Method
@@ -40,7 +41,11 @@ class GridMix:
 
 @dataclass
 class EnergyMix:
-    """All values in MWh."""
+    """All values in MWh, within the recorded own-operations boundary.
+
+    Raw components and ``total`` are known amounts, not completeness assertions.
+    Source totals are unavailable if any energy content or source mix is unknown.
+    """
 
     fossil_fuels: float
     renewable_fuels: float
@@ -59,12 +64,15 @@ class EnergyMix:
 
     @property
     def electricity_undetermined(self) -> float:
-        known = self.electricity_fossil + self.electricity_nuclear + self.electricity_renewable_mix
-        return max(self.electricity_other - known, 0.0)
+        # Coverage is the physical MWh classified, not the sum of rounded source shares.
+        covered = sum(self.mix_basis.values())
+        if isclose(self.electricity_other, covered, rel_tol=1e-12, abs_tol=1e-12):
+            return 0.0
+        return max(self.electricity_other - covered, 0.0)
 
     @property
     def _split_known(self) -> bool:
-        return self.electricity_other == 0 or bool(self.mix_basis)
+        return self.undetermined == 0 and self.lines_without_energy == 0
 
     @property
     def total(self) -> float:
@@ -79,12 +87,22 @@ class EnergyMix:
         return self.electricity_nuclear if self._split_known else None
 
     @property
-    def renewable_purchased(self) -> float:
+    def renewable_purchased_known(self) -> float:
+        """Known renewable purchased subtotal; not a complete E1-5 fact."""
         return self.electricity_renewable_certificates + self.electricity_renewable_mix
 
     @property
-    def renewable(self) -> float:
-        return self.renewable_fuels + self.renewable_purchased
+    def renewable_known(self) -> float:
+        """Known renewable subtotal; not a complete E1-5 fact."""
+        return self.renewable_fuels + self.renewable_purchased_known
+
+    @property
+    def renewable_purchased(self) -> float | None:
+        return self.renewable_purchased_known if self._split_known else None
+
+    @property
+    def renewable(self) -> float | None:
+        return self.renewable_known if self._split_known else None
 
     @property
     def undetermined(self) -> float:

@@ -18,6 +18,34 @@
 
 EFRAG distinguishes its August 2024 Set 1 taxonomy from the September 2026 revised **draft**. This application does not implement the revised draft, infer legal applicability from reporting year, or fetch arbitrary taxonomy URLs. Explicitly requesting an unsupported ID fails with 422; it never silently falls back. The legacy default remains the original published Set 1 profile for API compatibility, and the dashboard displays the selection.
 
+**Standards applicability is separate from taxonomy support.** The revised ESRS entered
+into force on **10 November 2026** under [Delegated Regulation (EU) 2026/1563,
+Article 3](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202601563).
+They apply to financial years beginning on or after 1 January 2027; Article 2 provides
+2026 transitional choices and requires disclosure of the version used. Calling the
+September 2026 *taxonomy* a draft does not mean the revised *standards* are still a
+draft or not in force. OpenScope implements neither the revised standards profile nor
+the revised taxonomy. Final digital taxonomy availability and the ESEF tagging framework
+are separate questions; support for 2024 Set 1 must not be read as coverage of either.
+
+## Energy completeness gate
+
+[Corrective verification](ENERGY_COMPLETENESS_VERIFICATION.md) documents the regression.
+Source totals (fossil, nuclear, renewable and renewable purchased energy) and renewable
+share are absent when any purchased electricity or heat has an unknown source mix.
+Having a mix for only one site or part of one site does not satisfy coverage. Known
+fuel components and a complete physical energy total/intensity can remain populated
+when only the source split is missing. If energy content is missing, source components,
+total, share and intensity are absent too. The known undetermined-MWh diagnostic is
+not a complete energy total and has no XBRL mapping.
+
+The gate runs separately on current, prior and base inventories before formatting or
+tagging. Warnings identify the affected year; they do not stand in for the gate. Null
+facts are omitted by the exporter, while supported complete facts (including genuine
+zero values and unaffected periods) remain exportable. This does not certify inventory
+coverage, self-generated non-fuel renewables, or filing completeness.
+
+
 Each taxonomy/mapping change requires a reviewed profile/version update, official concept/type/period/dimension evidence, independent validation and new tests. Source hashes for the official core schema and E1-5/E1-6 definition linkbases are recorded in [the independent report](audit/xbrl_external_validation.json). No fabricated extension concepts are used to disguise missing mappings.
 
 ## Coverage: 35 source-metric mappings, not 35 separate taxonomy concepts

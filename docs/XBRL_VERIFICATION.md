@@ -1,6 +1,8 @@
 # Broader inventory-XBRL acceptance — v0.15.0
 
-This increment implements the scoped [plan and pass/fail gates](XBRL_PLAN.md). Published baseline: supplier milestone [`1ca96de92d091685df0dc3632dba4a26a8c0d9ba`](https://github.com/adamElkasabi/openscope/commit/1ca96de92d091685df0dc3632dba4a26a8c0d9ba); the subsequent supplier documentation correction is retained. Implementation/verification described here is local. It is not covered by the older supplier CI run, nor a claim that this new milestone has been pushed or its new hosted workflow has run.
+This increment implements the scoped [plan and pass/fail gates](XBRL_PLAN.md). Published baseline: supplier milestone [`1ca96de92d091685df0dc3632dba4a26a8c0d9ba`](https://github.com/adamElkasabi/openscope/commit/1ca96de92d091685df0dc3632dba4a26a8c0d9ba); the subsequent supplier documentation correction is retained. These are the original milestone verification results, not the older supplier CI result. A subsequent fetch confirmed published main `2991fc7` has the same tree as local milestone `75cba79`; hosted CI for that XBRL commit was not inspected here.
+
+**Corrective follow-up:** this original 105-fact synthetic gate did not cover incomplete energy-source mixes. See [energy completeness correction and verification](ENERGY_COMPLETENESS_VERIFICATION.md) for the defect, source-value withholding policy and newer regressions. The original results below do not establish correctness of that previously untested boundary.
 
 ## Recorded results
 
