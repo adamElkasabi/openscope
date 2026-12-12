@@ -1,27 +1,30 @@
 """Independent synthetic references and strict rejection cases for every claimed v2 method."""
 
+from __future__ import annotations
+
 import copy
 import json
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
+from support_types import JsonObject
 
 from openscope import pcaf_v2 as pcaf
 
 CASES = json.loads((Path(__file__).parent / "reference/pcaf_v2_cases.json").read_text())
 
 
-def case(name="business_loans_unlisted_equity/reported"):
+def case(name: str = "business_loans_unlisted_equity/reported") -> JsonObject:
     return copy.deepcopy(next(c["portfolio"] for c in CASES if c["id"] == name))
 
 
-def calc(p):
+def calc(p: JsonObject) -> JsonObject:
     return pcaf.calculate(pcaf.Portfolio.model_validate(p))
 
 
 @pytest.mark.parametrize("reference", CASES, ids=lambda c: c["id"])
-def test_independent_method_reference(reference):
+def test_independent_method_reference(reference: JsonObject) -> None:
     r = calc(reference["portfolio"])
     line = r["lines"][0]
     ref = reference["expected"]
@@ -40,14 +43,14 @@ def test_independent_method_reference(reference):
     json.dumps(r, allow_nan=False)
 
 
-def test_templates_have_independent_references_and_validate():
+def test_templates_have_independent_references_and_validate() -> None:
     assert set(pcaf.templates()) == {c["id"] for c in CASES}
     for key, value in pcaf.templates().items():
         assert value == case(key)
         pcaf.Portfolio.model_validate(value)
 
 
-def test_listing_status_changes_denominator_not_just_label():
+def test_listing_status_changes_denominator_not_just_label() -> None:
     p = case()
     e = p["exposures"][0]
     e["asset"]["listed"] = True
@@ -62,7 +65,7 @@ def test_listing_status_changes_denominator_not_just_label():
     assert calc(p)["total_financed_tco2e"] == 420
 
 
-def test_negative_equity_is_zero_not_deducted_and_equity_gets_no_allocation():
+def test_negative_equity_is_zero_not_deducted_and_equity_gets_no_allocation() -> None:
     p = case()
     e = p["exposures"][0]
     e["valuation"].update(equity=-500, debt=1000)
@@ -74,7 +77,7 @@ def test_negative_equity_is_zero_not_deducted_and_equity_gets_no_allocation():
         pcaf.Portfolio.model_validate(p)
 
 
-def test_fx_normalizes_ratio_quality_and_exclusion_coverage():
+def test_fx_normalizes_ratio_quality_and_exclusion_coverage() -> None:
     p = case()
     e = p["exposures"][0]
     e["outstanding"].update(amount=100, currency="USD")
@@ -112,7 +115,7 @@ def test_fx_normalizes_ratio_quality_and_exclusion_coverage():
     assert r["by_asset_class"]["use_of_proceeds"]["weighted_data_quality_score"] is None
 
 
-def test_different_currencies_in_revenue_and_factor_have_explicit_conversion():
+def test_different_currencies_in_revenue_and_factor_have_explicit_conversion() -> None:
     p = case("business_loans_unlisted_equity/economic_revenue")
     e = p["exposures"][0]
     e["emissions"]["revenue"].update(amount=10000, currency="USD")
@@ -141,7 +144,7 @@ def test_different_currencies_in_revenue_and_factor_have_explicit_conversion():
     assert r["weighted_scope3_data_quality_score"] == 4
 
 
-def test_vehicle_unknown_value_is_conservative_but_repaid_is_zero():
+def test_vehicle_unknown_value_is_conservative_but_repaid_is_zero() -> None:
     p = case("vehicle/fuel")
     e = p["exposures"][0]
     e.update(valuation=None, missing_valuation_reason="Vehicle origination price unavailable")
@@ -154,7 +157,7 @@ def test_vehicle_unknown_value_is_conservative_but_repaid_is_zero():
     assert r["coverage"] is None and r["weighted_data_quality_score"] is None
 
 
-def test_origination_values_are_not_forced_to_reporting_date_or_silently_capped():
+def test_origination_values_are_not_forced_to_reporting_date_or_silently_capped() -> None:
     p = case("mortgages/building_energy_label")
     e = p["exposures"][0]
     assert e["valuation"]["as_of"] == "2020-01-01"
@@ -166,7 +169,7 @@ def test_origination_values_are_not_forced_to_reporting_date_or_silently_capped(
     assert r["financed_scope1_tco2e"] == pytest.approx(0.2)
 
 
-def test_missing_scope3_is_not_zero_and_is_a_coverage_issue_for_corporates():
+def test_missing_scope3_is_not_zero_and_is_a_coverage_issue_for_corporates() -> None:
     p = case()
     p["exposures"][0]["scope3"] = None
     r = calc(p)
@@ -179,7 +182,7 @@ def test_missing_scope3_is_not_zero_and_is_a_coverage_issue_for_corporates():
     assert calc(p)["calculation_complete"] is True
 
 
-def test_sovereign_gross_and_lulucf_not_netted_into_core_total():
+def test_sovereign_gross_and_lulucf_not_netted_into_core_total() -> None:
     r = calc(case("sovereign/verified"))
     s = r["lines"][0]["sovereign"]
     assert r["financed_scope1_tco2e"] == 100
@@ -192,7 +195,7 @@ def test_sovereign_gross_and_lulucf_not_netted_into_core_total():
     assert any(i["code"] == "sovereign-lulucf-missing" for i in calc(p)["issues"])
 
 
-def test_separate_quality_weights_known_scope3_only():
+def test_separate_quality_weights_known_scope3_only() -> None:
     p = case()
     e = copy.deepcopy(p["exposures"][0])
     e["id"] = "second"
@@ -238,7 +241,7 @@ def test_separate_quality_weights_known_scope3_only():
         ("exposures.0.asset_class", "sub_sovereign_debt"),
     ],
 )
-def test_strict_finance_and_evidence_rejections(path, value):
+def test_strict_finance_and_evidence_rejections(path: str, value: object) -> None:
     p = case()
     target = p
     parts = path.split(".")
@@ -253,7 +256,7 @@ def test_strict_finance_and_evidence_rejections(path, value):
 @pytest.mark.parametrize(
     "change", ["missing", "duplicate", "wrong_date", "base_rate", "extra", "zero", "unknown"]
 )
-def test_fx_rejections(change):
+def test_fx_rejections(change: str) -> None:
     p = case()
     p["exposures"][0]["outstanding"]["currency"] = "USD"
     f = dict(
@@ -316,7 +319,7 @@ def test_fx_rejections(change):
         ("sovereign/verified", "asset.gdp_year", 2024),
     ],
 )
-def test_asset_specific_rejections(name, field, value):
+def test_asset_specific_rejections(name: str, field: str, value: object) -> None:
     p = case(name)
     target = p["exposures"][0]
     parts = field.split(".")
@@ -327,7 +330,7 @@ def test_asset_specific_rejections(name, field, value):
         pcaf.Portfolio.model_validate(p)
 
 
-def test_extreme_but_finite_values_never_overflow():
+def test_extreme_but_finite_values_never_overflow() -> None:
     p = case()
     e = p["exposures"][0]
     e["outstanding"]["amount"] = 1e30
@@ -341,7 +344,7 @@ def test_extreme_but_finite_values_never_overflow():
         pcaf.Portfolio.model_validate(p)
 
 
-def test_supported_fallback_valuations_have_explicit_provenance():
+def test_supported_fallback_valuations_have_explicit_provenance() -> None:
     p = case()
     v = p["exposures"][0]["valuation"]
     p["exposures"][0]["valuation"] = dict(
@@ -368,7 +371,7 @@ def test_supported_fallback_valuations_have_explicit_provenance():
         pcaf.Portfolio.model_validate(p)
 
 
-def test_all_excluded_and_duplicate_id_controls():
+def test_all_excluded_and_duplicate_id_controls() -> None:
     p = case()
     e = p["exposures"][0]
     excluded = dict(
@@ -389,7 +392,7 @@ def test_all_excluded_and_duplicate_id_controls():
         pcaf.Portfolio.model_validate(p)
 
 
-def test_corporate_verified_and_frozen_value_dates():
+def test_corporate_verified_and_frozen_value_dates() -> None:
     p = case()
     e = p["exposures"][0]
     e["emissions"].update(verified=True, verification_reference="Synthetic independent assurance")
@@ -408,7 +411,7 @@ def test_corporate_verified_and_frozen_value_dates():
         pcaf.Portfolio.model_validate(p)
 
 
-def test_stale_emissions_and_factor_vintages_are_visible_not_silently_rebased():
+def test_stale_emissions_and_factor_vintages_are_visible_not_silently_rebased() -> None:
     p = case("business_loans_unlisted_equity/physical_energy")
     e = p["exposures"][0]
     e["emissions_year"] = 2024
@@ -421,7 +424,7 @@ def test_stale_emissions_and_factor_vintages_are_visible_not_silently_rebased():
     assert r["financed_scope1_tco2e"] == pytest.approx(0.3)
 
 
-def test_reconciliation_rounding_never_invents_negative_exclusions_or_overcoverage():
+def test_reconciliation_rounding_never_invents_negative_exclusions_or_overcoverage() -> None:
     p = case()
     p["total_portfolio_outstanding"] = 99.999
     r = calc(p)
@@ -438,7 +441,7 @@ def test_reconciliation_rounding_never_invents_negative_exclusions_or_overcovera
         ("emissions_year", 2024),
     ],
 )
-def test_explicit_annual_period_boundaries(field, value):
+def test_explicit_annual_period_boundaries(field: str, value: object) -> None:
     p = case()
     p["exposures"][0][field] = value
     with pytest.raises(ValidationError):

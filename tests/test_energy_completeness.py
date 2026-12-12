@@ -1,11 +1,16 @@
 """Coverage boundaries must survive disclosure, comparative periods and actual XBRL bytes."""
 
+from __future__ import annotations
+
 import io
 import json
 import zipfile
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
+from fastapi.testclient import TestClient
+from support_assertions import required_element, required_text
 
 from openscope import ActivityRecord, Calculator, EmissionFactor, FactorRegistry, Inventory, Scope
 from openscope.disclosure import Period, build, to_csv, to_json, to_markdown
@@ -22,7 +27,7 @@ SOURCE_TOTALS = (
 )
 
 
-def inventory(mode="complete", same_site=False):
+def inventory(mode: str = "complete", same_site: bool = False) -> Inventory:
     factors = [
         EmissionFactor(
             factor_id="known",
@@ -110,7 +115,7 @@ def inventory(mode="complete", same_site=False):
 
 
 @pytest.mark.parametrize("same_site", [False, True])
-def test_some_mix_evidence_is_not_complete_coverage(same_site):
+def test_some_mix_evidence_is_not_complete_coverage(same_site: bool) -> None:
     m = energy_mix(inventory("partial", same_site))
     assert m.mix_basis and sum(m.mix_basis.values()) == pytest.approx(500)
     assert m.electricity_undetermined == pytest.approx(500)
@@ -136,8 +141,8 @@ def test_some_mix_evidence_is_not_complete_coverage(same_site):
 )
 @pytest.mark.parametrize("affected", ["current", "prior", "base"])
 def test_incomplete_period_omitted_from_xml_and_bundle_but_other_periods_survive(
-    mode, code, affected
-):
+    mode: str, code: str, affected: str
+) -> None:
     periods = {
         label: Period(inventory(mode if label == affected else "complete"), year, "AR6")
         for label, year in (("current", 2026), ("prior", 2025), ("base", 2024))
@@ -176,7 +181,7 @@ def test_incomplete_period_omitted_from_xml_and_bundle_but_other_periods_survive
         if key not in MAPPINGS:
             continue
         facts = root.findall("esrs:" + MAPPINGS[key].concept, NS)
-        assert not any(f.get("contextRef").split("-")[0] == affected for f in facts)
+        assert not any(f.attrib["contextRef"].split("-")[0] == affected for f in facts)
         assert len(facts) == 2  # Complete comparative periods are not lost.
     assert len(root.findall("esrs:" + MAPPINGS["scope1"].concept, NS)) == 3
     archive = zipfile.ZipFile(
@@ -190,23 +195,30 @@ def test_incomplete_period_omitted_from_xml_and_bundle_but_other_periods_survive
     assert "energy_renewable" in to_csv(d) and "Energy" in to_markdown(d)
 
 
-def test_complete_mix_restores_totals_share_and_true_zero():
+def test_complete_mix_restores_totals_share_and_true_zero() -> None:
     d = build(Period(inventory("partial"), 2026, "AR6"), grid_mix=GridMix(0.6, 0.1, 0.3))
     rows = {r.key: r for r in d.rows}
     assert rows["energy_fossil"].current == pytest.approx(2600)
     assert rows["energy_nuclear"].current == pytest.approx(100)
     assert rows["energy_renewable"].current == pytest.approx(300)
     assert rows["energy_renewable_share"].current == pytest.approx(10)
-    assert (
-        sum(rows[k].current for k in ("energy_fossil", "energy_nuclear", "energy_renewable"))
-        == rows["energy_total"].current
-    )
+    components: list[float] = []
+    for key in ("energy_fossil", "energy_nuclear", "energy_renewable"):
+        value = rows[key].current
+        assert value is not None
+        components.append(value)
+    assert sum(components) == rows["energy_total"].current
     assert not any(c.code == "energy-mix" for c in d.checks)
     root = ET.fromstring(to_xbrl(d, "test-entity", "https://example.org/entities"))
-    assert root.find("esrs:" + MAPPINGS["energy_renewable_fuels"].concept, NS).text == "0.000"
+    assert (
+        required_text(
+            required_element(root, "esrs:" + MAPPINGS["energy_renewable_fuels"].concept, NS)
+        )
+        == "0.000"
+    )
 
 
-def test_even_sub_rounding_unknown_energy_withholds_totals():
+def test_even_sub_rounding_unknown_energy_withholds_totals() -> None:
     inv = inventory("partial")
     inv = Inventory(
         [
@@ -221,8 +233,7 @@ def test_even_sub_rounding_unknown_energy_withholds_totals():
     assert any(c.code == "energy-mix" for c in d.checks)
 
 
-def test_http_disclosure_tagging_xml_and_bundle_apply_same_coverage_gate(tmp_path):
-    from fastapi.testclient import TestClient
+def test_http_disclosure_tagging_xml_and_bundle_apply_same_coverage_gate(tmp_path: Path) -> None:
     from test_workspaces import register
 
     from openscope.api.app import create_app
@@ -303,7 +314,7 @@ def test_http_disclosure_tagging_xml_and_bundle_apply_same_coverage_gate(tmp_pat
     assert share["current"] == share["prior"] == share["base"] == pytest.approx(30)
 
 
-def test_fully_certified_electricity_needs_no_residual_mix_and_preserves_zero_facts():
+def test_fully_certified_electricity_needs_no_residual_mix_and_preserves_zero_facts() -> None:
     from openscope.models import EnergySource, Scope2Method
 
     inv = inventory("unknown")
@@ -329,4 +340,7 @@ def test_fully_certified_electricity_needs_no_residual_mix_and_preserves_zero_fa
     rows = {r.key: r for r in d.rows}
     assert rows["energy_renewable_share"].current == pytest.approx(100 / 3)
     root = ET.fromstring(to_xbrl(d, "test-entity", "https://example.org/entities"))
-    assert root.find("esrs:" + MAPPINGS["energy_nuclear"].concept, NS).text == "0.000"
+    assert (
+        required_text(required_element(root, "esrs:" + MAPPINGS["energy_nuclear"].concept, NS))
+        == "0.000"
+    )

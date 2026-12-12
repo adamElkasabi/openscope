@@ -1,0 +1,310 @@
+# ADR-001 — Domain packages, inward dependencies and staged migration
+
+**Status: ACCEPTED by the user. Implementation begins with baseline repairs; no production modules moved yet.**
+
+Audited worktree: `/home/user/openscope-docs-fix`, commit
+`dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in
+`/home/user/openscope-refactoring-audit/`; this is the accepted decision record.
+The live demo is left running.
+
+## 1. Findings grounded in the current code
+
+- **51 Python modules; 19 root-level Python files.** The main coupling hubs are
+  `models.py` (22 importing modules in the conservative AST graph), `api/service.py`
+  (643 lines), `api/auth.py` (597), `api/supplier_engagement.py` (637), and the
+  `cli.py` command multiplexer (543). Size is a triage signal, not proof of bad design.
+- `FactorRegistry` combines in-memory lookup/edition selection with CSV/resource I/O.
+  `Calculator` depends on that concrete registry. `money.py` mixes conversion/index
+  arithmetic and file loading. `pcaf_v2.py` combines validation, methodology,
+  calculation, coverage and filesystem-loaded templates in 1,159 lines.
+- Classification has a provider-client Protocol already, but it lives in the Claude
+  adapter and returns `Any`; the pipeline imports the concrete `LLMClassifier`.
+  Rules, supplier memory and review modules also mix pure policies with file I/O.
+- Supplier incorporation policies import FastAPI `HTTPException` and SQLAlchemy
+  `Session`. Authentication and supplier routes perform state transitions, timestamps,
+  queries and commits. Calling a class `Service` has not produced an independent
+  application boundary: it imports ORM objects, HTTP schemas and runtime settings.
+- `disclosure.py` combines report models, metric construction, readiness policies and
+  renderers (827 lines). `xbrl.py` combines mapping use, serialization, preflight,
+  XML checks and bundle generation. These are separable, not duplicate engines.
+- There is **one conservative static import SCC**: package facade `openscope`,
+  `openscope.engine`, `openscope.inventory`. Root re-exports and `from openscope import
+  quality, units` create facade feedback. This is **not an observed failing runtime
+  circular import**: fresh baseline test processes import successfully. The graph
+  includes deferred/conditional imports and package namespace edges; do not equate
+  its SCC count with a proven runtime deadlock. Lightweight package initializers and
+  explicit internal imports should remove the feedback.
+- Root `errors.py` has three domain subclasses, but missing-resource and spend errors
+  live elsewhere. AST counts find 129 `raise ValueError(...)` sites across all layers.
+  Some are legitimate Pydantic field validators; do not mechanically rewrite those
+  or leak infrastructure failures as business errors.
+- AST inspection finds 268 of 320 public-named functions/methods lack docstrings
+  (includes route closures and validator methods). This is a style-debt inventory,
+  not a declaration that all 320 symbols are intended public API.
+- Tests mix core math, files, HTTP and DB checks. Six test modules directly import
+  helpers from other test modules; additional function-local imports also exist.
+  Strict production typing passes, but **`mypy src tests` has 421 errors in 17 test
+  files**: 158 untyped definitions, 243 untyped calls, and 20 other typing errors.
+- Angular already uses standalone components/signals and generated types in places.
+  However, PCAF, tagging and supplier pages inject `HttpClient` directly and maintain
+  handwritten response interfaces. `pathways.ts` is 707 lines, `suppliers.ts` 585.
+  Signals alone do not separate transport, workflow state and presentation.
+- CI already checks generated API types, Python lint/format/production typing,
+  Angular unit/build, both browser suites, PostgreSQL isolation and independent XBRL
+  validation. Gaps: tests are not type-checked; no import-boundary gate; no ESLint
+  configuration/script; TypeScript `strict` and Angular `strictTemplates` are not
+  enabled. Do not describe those as existing passing lint/strict-template gates.
+
+See `dependencies.json`, `dependencies.txt`, `repository-tree.txt`, `typing-debt.json`
+and `BASELINE.md` in the original audit directory for the detailed inventory and fresh results.
+
+## 2. Decision: cohesive domains with explicit application and adapter layers
+
+```text
+src/openscope/
+  __init__.py                    # Small documented library facade, explicit __all__
+  _version.py
+  shared/                        # Small pure kernel, not a miscellaneous utility dump
+    errors.py                    # Structured error codes + domain/application hierarchy
+    reporting.py                 # Scope/method/category identifiers shared by domains
+    validation.py                # Typed issue/severity values, no HTTP semantics
+    units.py
+    money.py                     # Pure rates/index arithmetic; no CSV loaders
+    gwp.py
+  factors/
+    domain/{models,registry,edition}.py
+    ports.py                     # FactorReader/FactorLoader contracts
+  accounting/
+    domain/{models,calculator,inventory,energy,quality}.py
+    application/{calculate_inventory,ports}.py
+  classify/
+    domain/{models,rules,memory,review,evaluation}.py
+    application/{classify_ledger,ports}.py
+  planning/
+    domain/{models,pathways,targets}.py
+    application/{simulate,ports}.py
+  pcaf/
+    domain/{models,valuation,attribution,estimation,quality,coverage}.py
+    domain/methods/               # Cohesive class-specific policies, not one huge module
+    application/{calculate_portfolio,save_snapshot,ports}.py
+    schemas/{v1,v2}.py           # Explicit historical input contracts, not duplicate APIs
+    legacy/v1.py                 # Isolated legacy policy if results cannot be losslessly unified
+  disclosure/
+    domain/{models,metrics,readiness,coverage,targets}.py
+    domain/xbrl/{profiles,mappings,validation}.py
+    application/{build_disclosure,export_xbrl,ports}.py
+  identity/
+    domain/{models,policies}.py
+    application/{sessions,enrollment,recovery,provisioning,ports}.py
+  suppliers/
+    domain/{models,review,allocation,evidence_policy}.py
+    application/{requests,submissions,incorporation,evidence,ports}.py
+  infrastructure/
+    persistence/sqlalchemy/      # ORM models, repositories, UoW, RLS, lock/reservation logic
+    datasets/                   # Bundled loaders, versioned assets and template readers
+    files/                      # CSV/JSON/Excel import/export adapters, review/audit file I/O
+    ai/anthropic.py
+    validation/arelle.py         # Optional independent validator, never imported by domain
+    serialization/              # Report renderers, XML instances, ZIP evidence bundles
+    security/                   # Crypto, password hashing, TOTP and capability adapters
+    mail/smtp.py
+    scanning/clamav.py
+    system/                     # Clock and ID implementations, environment configuration
+  interfaces/
+    api/{app,dependencies,error_mapping}.py
+    api/routes/                 # One thin router per feature; no SQL/commits/policies
+    api/schemas/                # Transport DTOs, explicit domain conversion
+    cli/{main,commands}.py       # Commands call application use cases
+    workers/{mail,evidence}.py
+  bootstrap.py                  # Composition root: settings -> adapters -> use cases
+```
+
+Each package gets a documented `__init__.py` and intentionally small `__all__` where it
+has public exports. Brace groups above denote individual modules, not literal filenames.
+Do not create empty layers: direct pure-function calls remain appropriate when there
+is no external dependency or orchestration to abstract.
+
+### Dependency direction
+
+```text
+interfaces -> application use cases -> pure domain -> shared
+bootstrap  -> interfaces + application + infrastructure (wiring only)
+infrastructure -> application/domain ports (implements them)
+```
+
+- Domain cannot import FastAPI, SQLAlchemy, Anthropic, Arelle, OpenPyXL, filesystem
+  loaders, CLI, infrastructure or application services. Loading and serialization I/O
+  happen outside domain; pure in-memory transformations may remain pure functions.
+- Cross-domain calls use published models/contracts, not another domain's private
+  modules. `shared` never imports a feature. Accounting can consume factor models and
+  a factor-reader Protocol; factors never import the accounting calculator.
+- Planning target math must not import disclosure presentation checks. A report builder
+  consumes planning outputs; shared typed issues avoid a planning/disclosure cycle.
+- Protocols are owned by the consuming application/domain boundary: typed repositories,
+  transaction/UoW, classifier, validator, factor loader, clock and ID generator. No
+  `Session`, `Request`, `Path`, provider SDK clients or unstructured `Any` in those ports.
+- Repositories alone are insufficient: tenant scoping, atomic frozen valuations,
+  concurrent supplier incorporation, history immutability and outbox claims remain
+  transaction-scoped application requirements enforced by adapters and integration tests.
+- Immutable value objects use frozen dataclasses/Pydantic models with immutable nested
+  collections or defensive copies. `frozen=True` alone does not freeze nested dictionaries.
+  Mutable workflow/ORM state is not mislabeled as an immutable value object.
+- Central errors distinguish validation, missing resource, unsupported methodology,
+  coverage/precondition, authorization and conflict failures. HTTP/CLI mappings happen
+  at the edge; provider/database errors are translated without leaking secrets.
+
+### Tests
+
+```text
+tests/
+  unit/
+    shared/  factors/  accounting/  classify/  planning/  pcaf/  disclosure/
+    identity/  suppliers/         # Mirrors domain and application paths within each
+  integration/
+    infrastructure/{files,datasets,persistence,validation,security,mail,scanning}/
+    interfaces/{api,cli,workers}/
+  reference/
+    accounting/carbon_cases.json
+    pcaf/pcaf_v2_cases.json
+    disclosure/                  # Versioned XBRL/coverage/correctness fixtures
+  support/{builders,fakes,contracts}/
+  conftest.py                    # Small, typed fixture composition, no sibling-test imports
+```
+
+Split mixed test files by dependency, not by filename alone. Preserve test IDs/counts
+where possible; record intentional splits with an assertion manifest. Core unit tests
+use in-memory factors, typed repository fakes, deterministic clocks/IDs and fixed random
+seeds: no DB, network, HTTP client, filesystem or provider imports. Reference tests read
+fixtures at their harness boundary, then exercise pure functions. Use contract tests
+for fakes and SQL adapters; retain real PostgreSQL/RLS/concurrency and Arelle gates.
+
+### Frontend
+
+```text
+web/src/app/
+  core/{auth,theme,config,api/generated}/
+  shared/{ui,format,charts}/
+  features/
+    inventories/  classification/  factors/  planning/  disclosure/
+    pcaf/  suppliers/  tagging/  workspace/
+      pages/                     # Route containers: bind state, handle navigation
+      components/                # Presentational inputs/outputs, no HTTP
+      data-access/               # Typed feature API services, generated API contracts
+      state/                     # Feature-scoped signal state when justified
+  app.{ts,config.ts,routes.ts}
+web/e2e/
+  public-demo/  workspace/  support/
+web/playwright.config.ts         # Separate projects/web servers/DBs/auth policies
+```
+
+Unify Playwright configuration and common helpers, **not test security modes**. Keep
+public-demo desktop/mobile and authenticated-workspace projects separate; retain
+accessibility, CSP, stale-export and negative-access assertions. Move generated types
+only with matching deterministic generator/CI updates. Where OpenAPI currently exposes
+`dict[str, Any]`, generated types cannot invent a typed contract: introducing precise
+response DTOs is a separately reviewed API-contract step, with schema-diff tests.
+
+## 3. Migration order — one bounded, verified step at a time
+
+**Prerequisite requiring explicit approval:** the requested after-every-step gate
+`mypy src tests` is already red. Angular unit execution also failed twice while
+starting its Vitest worker (zero assertions executed), despite successful build and
+browser suites. First diagnose/repair that runner baseline and establish green strict
+test typing with non-moving baseline-repair increments. Do not add ignores/relax strict mode or call
+an existing failure a pass. This touches multiple tests but changes no accounting
+policies. If that increment is too broad, agree a prerequisite test-typing workstream
+before beginning Phase 2; no migration starts against a silently waived gate.
+
+| Order | Current modules/assets | Destination and bounded extraction |
+|---|---|---|
+| 0a–0b | Angular unit runner baseline; test helpers/annotations and `tests/conftest.py` | Diagnose the repeated Vitest worker-start timeout without bypassing assertions; then resolve all 421 typing errors without relaxing strict mode; establish every required gate green before moves |
+| 1a–1d | `errors.py`; `units.py`; `gwp.py`; `money.py` | One leaf at a time into `shared`; move money CSV readers to file adapters; preserve numerical/rounding behavior |
+| 2 | `models.py` | Split shared reporting enums, factor value types and accounting records; no arithmetic changes; immutable values deliberately scoped |
+| 3 | `factors/registry.py`, `factors/__init__.py`, `factors/data/*` | Separate in-memory registry/edition policy and loader Protocol from bundled/CSV adapters; verify packaged asset hashes |
+| 4a–4d | `quality.py`; `engine.py`; `inventory.py`; `energy.py` | One accounting module at a time, calculator consumes factor-reader port; preserve Category 3 and energy regressions |
+| 5a–5d | `classify/models.py`, `rules.py`, `memory.py`, `pipeline.py`, `llm.py`, `ledger.py`, `review.py`, `evaluate.py`, facade/data | First models/pure rules; then memory/review; then pipeline+ports; then AI/file adapters. No live-model call required |
+| 6a–6b | `pathway.py`; `targets.py` | Planning models/math first, then target policy and report composition; remove planning -> disclosure model coupling |
+| 7a–7d | `pcaf.py`, `pcaf_v2.py`, `pcaf_templates.json` | Explicit v1/v2 schemas/dispatcher; valuation; class-specific attribution/estimation; snapshot use cases+template adapter, each independently gated |
+| 8a–8d | `disclosure.py`, `xbrl_catalog.py`, `xbrl.py` | Report models/metrics; readiness; profile/mapping catalog; export/validation/bundle use cases and adapters |
+| 9a–9c | `api/identity_security.py`, `api/auth.py`, `api/manage.py` | Domain policies+clock/crypto/mail ports, then application use cases, then concrete security/mail adapters; handlers remain temporarily wired |
+| 10a–10c | `api/supplier_inventory.py`, `supplier_engagement.py`, `supplier_evidence.py` | Allocation policy; submission/review use cases; evidence/outbox/scanner adapters with transaction contracts |
+| 11a–11c | `api/db.py`, `rls.py`, `service.py` | ORM/repositories+UoW; RLS/transaction binding; replace monolithic service orchestration. Preserve DB identifiers and policies; no schema migration hidden in moves |
+| 12a–12c | `api/schemas.py`, `settings.py`, `protection.py`, `extensions.py`, `app.py`, `api/__init__.py` | Transport DTOs; configuration/middleware; thin feature routers and composition root. These are the last backend transports rewired |
+| 13 | `cli.py`, package facade, console/ASGI/worker entry points | Thin CLI commands; update scripts/Docker/docs/demo launcher/import consumers; remove temporary old-module re-exports only after callers migrate |
+| 14a–14i | `web/src/app/pages/*`, `api/*`, `charts/*`, `core/*`, `shared/*` | Shared API/auth/format/chart boundaries, then inventory -> factors -> classification -> planning -> disclosure -> PCAF -> suppliers -> tagging -> workspace, one feature per gate |
+| 15 | Both E2E folders/configs, generator scripts, CI, docs | Consolidate harness without dropping projects; finalize boundary/style/typing/contract gates and contributor guide |
+
+A row with substeps is **not** permission to batch several domains into one unchecked
+commit. Each substep gets its own tests and acceptance record. Existing package
+`__init__.py` modules migrate with their owned feature. Test moves follow each feature
+only after common fixture dependencies are extracted.
+
+Unify PCAF behind one version-dispatching public facade, but **do not silently reinterpret
+legacy snapshots** as v2. Keep the smallest explicit legacy strategy needed to reproduce
+historical calculations; remove duplicate top-level modules, not audit history. Similarly,
+unify XBRL catalog/export behind `disclosure` without merging taxonomy edition, mapping
+version and legal applicability into one inferred reporting-year flag.
+
+## 4. Gates and preservation rules
+
+After every approved migration substep, before starting the next:
+
+1. `ruff check .`; `ruff format --check .`; **`mypy src tests`**; all `pytest` cases.
+2. Import-boundary tests and unit-test isolation checks; no forbidden domain imports.
+3. For API/web changes: byte/semantic OpenAPI comparison, deterministic TypeScript
+   regeneration, TypeScript/Angular checks, build, unit tests and all Playwright projects.
+4. PostgreSQL cases must run with a real restricted role; no skipped isolation gates.
+   Re-run independent pinned-DTS/UTR positive and negative validation for XBRL changes.
+5. Preserve numbers, null-vs-zero semantics, all reporting periods, currencies/scales,
+   evidence hashes, source provenance and explicit unsupported states. Preserve RLS,
+   secret redaction, quarantine, immutable snapshots and concurrent-use controls.
+6. Keep baseline reference fixtures untouched during behavior-preserving moves. Any
+   necessary accounting fix or changed schema needs a separate rationale and regression.
+7. Update a migration ledger with old/new paths, check results, public compatibility
+   impact and a bounded commit/revert point. Never progress on a red gate.
+
+Local memory-limited backend runs currently use the existing runner, invoking pytest
+per file; CI should additionally retain its normal full pytest invocation. They do not
+have identical session-sharing semantics. Audit results must name which mode ran.
+
+Introduce Ruff Google-docstring (`D`, Google convention), annotation (`ANN`) and complexity
+rules deliberately: enforce them on migrated/new public surfaces, then expand to the
+whole target tree before completion. Do not flip hundreds of existing violations into
+hidden ignores. Validators, Protocol methods and private helpers need intentional style
+policy. Add ESLint as a real frontend gate; Prettier is formatting, not semantic lint.
+Enable TS strict/template checks in separately verified increments, not as an untested
+side effect of moving components.
+
+Final cleanup removes old-module compatibility shims/dead paths; the intentional small
+root library facade remains a public API, not an accidental shim. Document any planned
+import-path break/version change. Publish `docs/architecture.md`, a dependency diagram,
+package APIs, port ownership and a concise feature checklist. Add CI gates for test typing,
+import contracts, public docs/style, generated API sync, frontend lint/types/build/tests,
+all browser modes, PostgreSQL and independent XBRL validation. Verify wheel resource
+packaging after asset moves; no hidden schema/data migration is permitted.
+
+## 5. Accounting coverage: separate workstream, not a refactoring claim
+
+This architecture work does **not** turn 35 application mappings / 20 numeric concepts
+into full ESRS coverage, enable formula completeness, or change `filing_compliant=false`.
+Nor does it implement the missing PCAF classes. After the architecture is agreed, scope
+new methods as separate correctness-first increments with primary-standard references,
+positive/negative independent reference cases, provenance, dimensional/currency/date
+controls, coverage reconciliation and human accounting review:
+
+- PCAF: use-of-proceeds structures; securitizations/structured products; sub-sovereign debt.
+  Each needs its own contract and valuation/attribution rules, not a generic denominator.
+- ESRS/XBRL: requirements-level coverage matrix and legally applicable profile decision;
+  revised-standard support distinct from taxonomy/ESEF availability; then bounded facts,
+  dimensions and validation/formula scope. No claim of complete regulatory reporting merely
+  because additional numeric tags are emitted.
+
+Default proposal: finish green architecture foundations, then schedule these as separately
+approved feature milestones. Do not interleave novel accounting math with mechanical moves.
+
+## Approval recorded
+
+The user approved the target tree, dependency rules, baseline repairs and bounded migration
+order. The read-only audit made no source changes. Baseline repair is tracked separately
+in [the implementation ledger](../refactoring/BASELINE_REPAIR.md); production file moves
+must not start until all required checks pass.

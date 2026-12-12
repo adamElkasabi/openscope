@@ -1,9 +1,14 @@
 """PCAF v2 HTTP validation, immutable snapshots and tenant isolation."""
 
+from __future__ import annotations
+
 import copy
+from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from support_types import JsonObject
 from test_pcaf_v2 import case
 from test_workspaces import register
 
@@ -13,7 +18,7 @@ from openscope.api.settings import Settings
 
 
 @pytest.fixture
-def app(tmp_path):
+def app(tmp_path: Path) -> FastAPI:
     return create_app(
         Settings(
             db_url=f"sqlite:///{tmp_path}/pcaf.db",
@@ -26,7 +31,7 @@ def app(tmp_path):
     )
 
 
-def test_v2_routes_persistence_legacy_and_tenant_isolation(app):
+def test_v2_routes_persistence_legacy_and_tenant_isolation(app: FastAPI) -> None:
     a, b = TestClient(app), TestClient(app)
     assert a.get("/api/pcaf/methodology").status_code == 401
     assert a.post("/api/pcaf/calculate", json=case()).status_code == 401
@@ -62,7 +67,7 @@ def test_v2_routes_persistence_legacy_and_tenant_isolation(app):
     assert legacy.json()["result"]["calculation_complete"] is False
 
 
-def frozen():
+def frozen() -> JsonObject:
     p = case("mortgages/building_energy_label")
     p["exposures"][0]["valuation"].update(
         basis="latest_property_value_frozen",
@@ -73,7 +78,7 @@ def frozen():
     return p
 
 
-def test_property_fallback_freeze_is_enforced_across_snapshots_and_tenants(app):
+def test_property_fallback_freeze_is_enforced_across_snapshots_and_tenants(app: FastAPI) -> None:
     a, b = TestClient(app), TestClient(app)
     register(a, "freeze-a@example.org")
     register(b, "freeze-b@example.org")

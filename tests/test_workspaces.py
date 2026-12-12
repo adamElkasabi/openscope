@@ -1,11 +1,17 @@
+from __future__ import annotations
+
 import sqlite3
 import time
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from sqlalchemy.orm import Session
+from support_assertions import json_object, required_element, required_text
+from support_types import JsonObject
 from test_pcaf import portfolio
 
 from openscope.api import db
@@ -18,7 +24,7 @@ EX = Path(__file__).parent.parent / "examples"
 
 
 @pytest.fixture
-def app(tmp_path):
+def app(tmp_path: Path) -> FastAPI:
     settings = Settings(
         db_url=f"sqlite:///{tmp_path / 'auth.db'}",
         auth_enabled=True,
@@ -32,7 +38,7 @@ def app(tmp_path):
     return create_app(settings)
 
 
-def register(client, email="one@example.com"):
+def register(client: TestClient, email: str = "one@example.com") -> JsonObject:
     r = client.post(
         "/api/auth/register",
         json={
@@ -42,10 +48,10 @@ def register(client, email="one@example.com"):
         },
     )
     assert r.status_code == 201, r.text
-    return r.json()
+    return json_object(r)
 
 
-def test_auth_sessions_and_roles(app):
+def test_auth_sessions_and_roles(app: FastAPI) -> None:
     a = TestClient(app)
     assert a.get("/api/inventories").status_code == 401
     user = register(a)
@@ -98,7 +104,7 @@ def test_auth_sessions_and_roles(app):
     assert a.get("/api/inventories").status_code == 401
 
 
-def test_tenant_isolation_existing_and_new_routes(app):
+def test_tenant_isolation_existing_and_new_routes(app: FastAPI) -> None:
     a, b = TestClient(app), TestClient(app)
     ua, ub = register(a), register(b, "two@example.com")
     demo_a = a.post("/api/demo").json()
@@ -146,7 +152,7 @@ def test_tenant_isolation_existing_and_new_routes(app):
             assert len(rows) == 1 and rows[0].data["owner"] == user["email"]
 
 
-def test_supplier_roundtrip_expiry_and_revoke(app):
+def test_supplier_roundtrip_expiry_and_revoke(app: FastAPI) -> None:
     a, b, supplier = TestClient(app), TestClient(app), TestClient(app)
     register(a)
     register(b, "two@example.com")
@@ -230,6 +236,7 @@ def test_supplier_roundtrip_expiry_and_revoke(app):
     ).json()
     with Session_for(app) as s:
         row = s.get(db.SupplierRequest, r["id"])
+        assert row is not None
         row.expires_at = time.time() - 1
         s.commit()
     assert (
@@ -241,14 +248,14 @@ def test_supplier_roundtrip_expiry_and_revoke(app):
     )
 
 
-def Session_for(app):
+def Session_for(app: FastAPI) -> Session:
     # Test-only maintenance access.
     from sqlalchemy.orm import Session
 
     return Session(app.state.database.engine)
 
 
-def test_xbrl_export_and_tagging(app):
+def test_xbrl_export_and_tagging(app: FastAPI) -> None:
     a = TestClient(app)
     register(a)
     a.post("/api/demo")
@@ -271,7 +278,7 @@ def test_xbrl_export_and_tagging(app):
     )
     assert r.status_code == 200, r.text
     xml = ET.fromstring(r.text)
-    assert xml.find(".//xbrli:identifier", NS).text == "Example & Sons"
+    assert required_text(required_element(xml, ".//xbrli:identifier", NS)) == "Example & Sons"
     facts = [x for x in xml if x.tag.startswith("{" + NS["esrs"] + "}")]
     coverage = a.get(
         f"/api/inventories/{inv_id}/disclosure/tagging",
@@ -285,12 +292,12 @@ def test_xbrl_export_and_tagging(app):
     expected = {row["key"]: row["current"] for row in disclosure["rows"]}
     for key in ("scope1", "scope2_location", "scope2_market", "scope3"):
         concept = CONCEPTS[key]
-        fact = xml.find(f'esrs:{concept}[@contextRef="current"]', NS)
-        assert float(fact.text) == pytest.approx(expected[key], abs=0.0005)
+        fact = required_element(xml, f'esrs:{concept}[@contextRef="current"]', NS)
+        assert float(required_text(fact)) == pytest.approx(expected[key], abs=0.0005)
         assert fact.get("unitRef") == "tCO2e"
 
 
-def test_additive_migration(tmp_path):
+def test_additive_migration(tmp_path: Path) -> None:
     path = tmp_path / "legacy.db"
     c = sqlite3.connect(path)
     c.execute("CREATE TABLE inventories (id INTEGER PRIMARY KEY, name TEXT)")
@@ -308,7 +315,7 @@ def test_additive_migration(tmp_path):
     ]
 
 
-def test_secure_defaults_closed_registration_and_demo_conflict(tmp_path):
+def test_secure_defaults_closed_registration_and_demo_conflict(tmp_path: Path) -> None:
     settings = Settings(
         db_url=f"sqlite:///{tmp_path / 'secure.db'}",
         auth_enabled=True,
@@ -346,7 +353,7 @@ def test_secure_defaults_closed_registration_and_demo_conflict(tmp_path):
         create_app(Settings(auth_enabled=True, public_demo=True))
 
 
-def test_authenticated_reviewer_identity_cannot_be_spoofed(app):
+def test_authenticated_reviewer_identity_cannot_be_spoofed(app: FastAPI) -> None:
     c = TestClient(app)
     user = register(c)
     demo = c.post("/api/demo").json()
@@ -365,7 +372,7 @@ def test_authenticated_reviewer_identity_cannot_be_spoofed(app):
     assert c.get(f"/api/classification-runs/{rid}/audit").json()[0]["reviewer"] == user["email"]
 
 
-def test_configurable_embedding_is_explicit_opt_in(tmp_path):
+def test_configurable_embedding_is_explicit_opt_in(tmp_path: Path) -> None:
     c = TestClient(
         create_app(
             Settings(

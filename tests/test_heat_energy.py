@@ -1,8 +1,11 @@
 """Purchased heat is one physical flow, not the sum of two Scope 2 reports."""
 
+from __future__ import annotations
+
 from xml.etree import ElementTree as ET
 
 import pytest
+from support_assertions import required_text
 
 from openscope import ActivityRecord, Calculator, EmissionFactor, FactorRegistry, Inventory, Scope
 from openscope.disclosure import Period, build
@@ -12,7 +15,7 @@ from openscope.xbrl import NS, to_xbrl
 from openscope.xbrl_catalog import MAPPINGS
 
 
-def heat_inventory(rows):
+def heat_inventory(rows: list[tuple[str | None, str, Scope2Method, float]]) -> Inventory:
     factors = [
         EmissionFactor(
             factor_id=key,
@@ -70,7 +73,9 @@ MB = Scope2Method.MARKET_BASED
         ([("A", "heat", LB, 0), ("A", "heat", MB, 100)], 0, 0),
     ],
 )
-def test_heat_physical_consumption_is_not_summed_across_methods(rows, heat, electricity):
+def test_heat_physical_consumption_is_not_summed_across_methods(
+    rows: list[tuple[str | None, str, Scope2Method, float]], heat: float, electricity: float
+) -> None:
     m = energy_mix(heat_inventory(rows))
     assert m.heat == pytest.approx(heat)
     assert m.electricity_total == pytest.approx(electricity)
@@ -78,8 +83,8 @@ def test_heat_physical_consumption_is_not_summed_across_methods(rows, heat, elec
     assert m.undetermined == pytest.approx(heat + electricity)
 
 
-def test_dual_heat_disclosure_intensity_and_actual_xbrl_for_all_periods():
-    def period(year, amount):
+def test_dual_heat_disclosure_intensity_and_actual_xbrl_for_all_periods() -> None:
+    def period(year: int, amount: float) -> Period:
         return Period(
             heat_inventory([("A", "heat", LB, amount), ("A", "heat", MB, amount)]), year, "AR6"
         )
@@ -110,10 +115,10 @@ def test_dual_heat_disclosure_intensity_and_actual_xbrl_for_all_periods():
     assert rows["scope2_location"].current == rows["scope2_market"].current == 20
     root = ET.fromstring(to_xbrl(d, "SYNTHETIC", "https://example.org/entities"))
     facts = root.findall("esrs:" + MAPPINGS["energy_total"].concept, NS)
-    assert sorted(float(f.text) for f in facts) == [60, 80, 100]
+    assert sorted(float(required_text(f)) for f in facts) == [60, 80, 100]
 
 
-def test_missing_heat_content_still_withholds_totals_instead_of_guessing():
+def test_missing_heat_content_still_withholds_totals_instead_of_guessing() -> None:
     inv = heat_inventory([("A", "heat", LB, 100), ("A", "heat", MB, 100)])
     inv = Inventory(
         [
@@ -128,7 +133,7 @@ def test_missing_heat_content_still_withholds_totals_instead_of_guessing():
     assert any(c.code == "energy-incomplete" for c in d.checks)
 
 
-def test_mismatched_dual_heat_boundary_remains_blocking_for_xbrl():
+def test_mismatched_dual_heat_boundary_remains_blocking_for_xbrl() -> None:
     inv = heat_inventory([("A", "heat", LB, 100), ("A", "heat", MB, 50)])
     assert energy_mix(inv).total == 100  # Physical selection is not a reconciliation claim.
     d = build(Period(inv, 2026, "AR6"))

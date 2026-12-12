@@ -1,7 +1,10 @@
 """Independent oracles: expected values are hand-calculated in reference/carbon_cases.json."""
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -9,12 +12,12 @@ from pydantic import ValidationError
 from openscope import ActivityRecord, Calculator, EmissionFactor, FactorRegistry, Inventory
 from openscope.disclosure import Period, build
 from openscope.errors import OpenScopeError
-from openscope.models import Scope2Method
+from openscope.models import Scope2Method, Scope3Category
 
 CASE = json.loads((Path(__file__).parent / "reference/carbon_cases.json").read_text())
 
 
-def factor(**kwargs):
+def factor(**kwargs: Any) -> EmissionFactor:
     return EmissionFactor(
         factor_id="ref",
         name="Synthetic independent reference",
@@ -25,7 +28,7 @@ def factor(**kwargs):
 
 
 @pytest.mark.parametrize("gwp", ["AR5", "AR6"])
-def test_independent_per_gas_unit_conversion(gwp):
+def test_independent_per_gas_unit_conversion(gwp: str) -> None:
     f = factor(gases=CASE["gas_factor"])
     a = ActivityRecord(activity_id="gas", quantity=2, unit="t", scope=1)
     r = Calculator(gwp_set=gwp).calculate(a, f)
@@ -34,7 +37,7 @@ def test_independent_per_gas_unit_conversion(gwp):
     assert r.trace and r.factor_id == f.factor_id
 
 
-def test_independent_aggregation_disclosure_and_no_scope2_double_count():
+def test_independent_aggregation_disclosure_and_no_scope2_double_count() -> None:
     calc = Calculator(gwp_set="AR6")
     results = [
         calc.calculate(
@@ -89,7 +92,7 @@ def test_independent_aggregation_disclosure_and_no_scope2_double_count():
 
 
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
-def test_reject_nonfinite_at_input_boundary(value):
+def test_reject_nonfinite_at_input_boundary(value: object) -> None:
     with pytest.raises(ValidationError):
         ActivityRecord(activity_id="bad", quantity=value, unit="kg", scope=1)
     with pytest.raises(ValidationError):
@@ -98,14 +101,14 @@ def test_reject_nonfinite_at_input_boundary(value):
         factor(gases={"CO2": value})
 
 
-def test_duplicate_ids_cannot_corrupt_audit_mapping():
+def test_duplicate_ids_cannot_corrupt_audit_mapping() -> None:
     a = ActivityRecord(activity_id="duplicate", quantity=1, unit="kg", scope=1, factor_id="ref")
     calc = Calculator(FactorRegistry([factor(co2e_kg=3)]))
     with pytest.raises(OpenScopeError, match="[Dd]uplicate"):
         calc.calculate_many([a, a.model_copy(update={"quantity": 2})])
 
 
-def test_partial_site_market_coverage_cannot_be_disclosure_ready():
+def test_partial_site_market_coverage_cannot_be_disclosure_ready() -> None:
     calc = Calculator()
     results = []
     for method, quantity in [("location_based", 1000), ("market_based", 100)]:
@@ -134,12 +137,12 @@ def test_partial_site_market_coverage_cannot_be_disclosure_ready():
 
 
 @pytest.mark.parametrize("net_revenue", [-1, 0, float("inf"), float("nan")])
-def test_library_disclosure_rejects_invalid_financial_denominator(net_revenue):
+def test_library_disclosure_rejects_invalid_financial_denominator(net_revenue: float) -> None:
     with pytest.raises(ValueError, match="revenue"):
         build(Period(Inventory([]), 2025, "AR6"), net_revenue=net_revenue)
 
 
-def test_independent_pcaf_reference_all_seven_attribution_bases():
+def test_independent_pcaf_reference_all_seven_attribution_bases() -> None:
     from openscope.pcaf import DENOMINATORS, Portfolio, calculate
 
     ref = CASE["pcaf"]
@@ -174,11 +177,11 @@ def test_independent_pcaf_reference_all_seven_attribution_bases():
 
 
 @pytest.mark.parametrize("category", range(1, 16))
-def test_scope3_category_representability_is_not_full_methodology_coverage(category):
+def test_scope3_category_representability_is_not_full_methodology_coverage(category: int) -> None:
     result = Calculator().calculate(
         ActivityRecord(
             activity_id="category", scope=3, scope3_category=category, quantity=2, unit="kg"
         ),
         factor(co2e_kg=1),
     )
-    assert Inventory([result]).scope3_by_category_t()[category] == 0.002
+    assert Inventory([result]).scope3_by_category_t()[Scope3Category(category)] == 0.002

@@ -1,5 +1,7 @@
 """Independent values, corruptions, coverage boundaries and secured HTTP export contracts."""
 
+from __future__ import annotations
+
 import copy
 import hashlib
 import io
@@ -10,11 +12,14 @@ from xml.etree import ElementTree as ET
 
 import pytest
 from fastapi.testclient import TestClient
+from support_assertions import required_element, required_text
+from support_types import XbrlClients
 from test_workspaces import register
 
 from openscope.api.app import create_app
 from openscope.api.settings import Settings
 from openscope.disclosure import Disclosure, Framework, Row
+from openscope.models import Scope3Category
 from openscope.xbrl import (
     NS,
     export_bundle,
@@ -34,31 +39,31 @@ from openscope.xbrl_catalog import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def sample():
+def sample() -> Disclosure:
     data = json.loads((ROOT / "examples/xbrl_validation_fixture.json").read_text())
     data["framework"] = Framework.ESRS
     data["rows"] = [Row(**r) for r in data["rows"]]
     return Disclosure(**data)
 
 
-def make(d=None):
+def make(d: Disclosure | None = None) -> str:
     return to_xbrl(d or sample(), "Example & Sons", "https://example.org/entities")
 
 
-def facts(xml):
+def facts(xml: str) -> tuple[ET.Element, list[ET.Element]]:
     root = ET.fromstring(xml)
     return root, [e for e in root if e.tag.startswith("{" + NS["esrs"] + "}")]
 
 
-def test_all_35_reviewed_mappings_105_facts_exact_units_and_values():
+def test_all_35_reviewed_mappings_105_facts_exact_units_and_values() -> None:
     d = sample()
     root, rows = facts(make(d))
     assert len(rows) == 105 and len(MAPPINGS) == 35
     assert validate_instance(make(d)) == []
     assert root.findtext(".//xbrli:identifier", namespaces=NS) == "Example & Sons"
 
-    def by_concept(name):
-        return root.find("esrs:" + name, NS)
+    def by_concept(name: str) -> ET.Element:
+        return required_element(root, "esrs:" + name, NS)
 
     assert (
         by_concept(
@@ -94,13 +99,13 @@ def test_all_35_reviewed_mappings_105_facts_exact_units_and_values():
         ]
         assert len(contexts) == 3
         for c in contexts:
-            fact = root.find(
-                f"esrs:GrossScope3GreenhouseGasEmissions[@contextRef='{c.get('id')}']", NS
+            fact = required_element(
+                root, f"esrs:GrossScope3GreenhouseGasEmissions[@contextRef='{c.get('id')}']", NS
             )
-            assert float(fact.text) == index
+            assert float(required_text(fact)) == index
 
 
-def test_comparative_baseline_is_not_lost_when_prior_has_same_year():
+def test_comparative_baseline_is_not_lost_when_prior_has_same_year() -> None:
     d = sample()
     d.base_year = d.prior_year
     root, rows = facts(make(d))
@@ -112,7 +117,7 @@ def test_comparative_baseline_is_not_lost_when_prior_has_same_year():
     assert baselines and all(m.text == "esrs:" + BASE_MEMBER for m in baselines)
 
 
-def test_missing_omitted_zero_retained_and_coverage_not_compliance():
+def test_missing_omitted_zero_retained_and_coverage_not_compliance() -> None:
     d = sample()
     d.rows[0].current = None
     d.rows[0].prior = None
@@ -150,7 +155,7 @@ def test_missing_omitted_zero_retained_and_coverage_not_compliance():
         ("year", "calendar"),
     ],
 )
-def test_source_errors_fail_closed(change, match):
+def test_source_errors_fail_closed(change: str, match: str) -> None:
     d = sample()
     if change == "percent":
         next(r for r in d.rows if r.key == "scope1_ets").current = 101
@@ -182,7 +187,7 @@ def test_source_errors_fail_closed(change, match):
 @pytest.mark.parametrize(
     "pin", ["esrs-revised-draft-2026", "https://attacker.example/schema.xsd", "", "2024"]
 )
-def test_unapproved_taxonomy_never_falls_back(pin):
+def test_unapproved_taxonomy_never_falls_back(pin: str) -> None:
     with pytest.raises(ValueError, match="Unsupported taxonomy"):
         tagging_report(sample(), pin)
     with pytest.raises(ValueError, match="Unsupported taxonomy"):
@@ -199,7 +204,7 @@ def test_unapproved_taxonomy_never_falls_back(pin):
         "https://example.org/with space",
     ],
 )
-def test_library_rejects_invalid_entity_scheme(scheme):
+def test_library_rejects_invalid_entity_scheme(scheme: str) -> None:
     with pytest.raises(ValueError, match="scheme"):
         to_xbrl(sample(), "ID", scheme)
 
@@ -218,17 +223,17 @@ def test_library_rejects_invalid_entity_scheme(scheme):
         ),
     ],
 )
-def test_generated_subset_corruptions_are_detected(change, expected):
+def test_generated_subset_corruptions_are_detected(change: str, expected: str) -> None:
     assert validate_instance(make().replace(change, expected, 1))
 
 
-def test_unsafe_xml_and_broken_markup_are_not_parsed():
+def test_unsafe_xml_and_broken_markup_are_not_parsed() -> None:
     assert validate_instance('<!DOCTYPE x [<!ENTITY y SYSTEM "file:///etc/passwd">]><x/>')
     assert validate_instance("<unclosed>")
     assert validate_instance("x" * (2 * 1024 * 1024 + 1))
 
 
-def test_bundle_is_self_describing_and_digest_matches():
+def test_bundle_is_self_describing_and_digest_matches() -> None:
     d = sample()
     with zipfile.ZipFile(io.BytesIO(export_bundle(d, "ID", "https://example.org"))) as z:
         assert set(z.namelist()) == {
@@ -252,7 +257,7 @@ def test_bundle_is_self_describing_and_digest_matches():
 
 
 @pytest.fixture(scope="module")
-def clients(tmp_path_factory):
+def clients(tmp_path_factory: pytest.TempPathFactory) -> XbrlClients:
     folder = tmp_path_factory.mktemp("xbrl-api")
     f = folder / "factors.csv"
     f.write_text(
@@ -291,13 +296,13 @@ def clients(tmp_path_factory):
     return a, b, ids
 
 
-def test_api_catalog_options_validation_bundle_and_tenant_isolation(clients):
+def test_api_catalog_options_validation_bundle_and_tenant_isolation(clients: XbrlClients) -> None:
     a, b, ids = clients
     i, prior, base = ids
     path = f"/api/inventories/{i}/disclosure"
     catalog = a.get("/api/xbrl/taxonomies").json()
     assert catalog["supported"][0]["id"] == TAXONOMY_ID
-    params = dict(
+    params: dict[str, str | int | float] = dict(
         taxonomy_id=TAXONOMY_ID,
         entity_identifier="Example",
         entity_scheme="https://example.org",
@@ -360,7 +365,7 @@ def test_api_catalog_options_validation_bundle_and_tenant_isolation(clients):
     assert a.get(path + "/xbrl", params={**params, "entity_identifier": ""}).status_code == 422
 
 
-def test_category_existing_only_in_baseline_is_included_in_disclosure():
+def test_category_existing_only_in_baseline_is_included_in_disclosure() -> None:
     from test_disclosure import period
 
     from openscope.disclosure import build
@@ -370,7 +375,7 @@ def test_category_existing_only_in_baseline_is_included_in_disclosure():
     # Move the only baseline Scope 3 line to an otherwise absent category.
     for result in base.inventory.results:
         if result.scope3_category is not None:
-            result.scope3_category = 15
+            result.scope3_category = Scope3Category.INVESTMENTS
     d = build(current, base=base)
     row = next(r for r in d.rows if r.key == "scope3_cat_15")
     assert row.base == 1
@@ -378,7 +383,7 @@ def test_category_existing_only_in_baseline_is_included_in_disclosure():
     assert "Category15InvestmentsMember" in xml
 
 
-def test_namespace_rebinding_cannot_change_unit_qname_semantics():
+def test_namespace_rebinding_cannot_change_unit_qname_semantics() -> None:
     assert validate_instance(make().replace(NS["utr"], "https://attacker.example/units")) == [
         "Unapproved namespace binding"
     ]

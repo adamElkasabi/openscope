@@ -60,7 +60,7 @@ def _build(**kw: object) -> targets.TargetDisclosure:
 def test_targets_milestones_and_values() -> None:
     d = _build()
     s12, s3 = d.targets
-    assert (s12.base_tco2e, s3.base_tco2e) == (pytest.approx(100), pytest.approx(100))
+    assert (s12.base_tco2e, s3.base_tco2e) == pytest.approx((100, 100))
     assert s12.scope_shares == {"Scope 1": pytest.approx(0.6), "Scope 2": pytest.approx(0.4)}
     assert [m.year for m in s12.milestones] == [2030, 2035]  # 2030, then every 5 years
     m2030 = s12.milestones[0]

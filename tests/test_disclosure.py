@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import csv
 import io
 from pathlib import Path
@@ -19,7 +21,16 @@ from openscope import (
 from openscope.api.app import create_app
 from openscope.api.settings import Settings
 from openscope.cli import main
-from openscope.disclosure import Framework, Level, Period, build, to_csv, to_markdown
+from openscope.disclosure import (
+    Disclosure,
+    Framework,
+    Level,
+    Period,
+    Row,
+    build,
+    to_csv,
+    to_markdown,
+)
 
 EX = Path(__file__).parent.parent / "examples"
 
@@ -50,7 +61,7 @@ def period(t1: float, t2: float, t3: float, *, year: int = 2025, gwp: str = "AR6
     return Period(Inventory(calc.calculate_many(acts).results), year, gwp)
 
 
-def rows(d):  # type: ignore[no-untyped-def]
+def rows(d: Disclosure) -> dict[str, Row]:
     return {r.key: r for r in d.rows}
 
 
@@ -153,7 +164,11 @@ def test_api_disclosure_and_export(tmp_path: Path) -> None:
     settings.add_demo_defaults()
     c = TestClient(create_app(settings))
     inv = c.post("/api/demo").json()["inventory_id"]
-    params = {"net_revenue": 12_500_000, "revenue_currency": "GBP", "ets_share": 0}
+    params: dict[str, str | int | float] = {
+        "net_revenue": 12_500_000,
+        "revenue_currency": "GBP",
+        "ets_share": 0,
+    }
     d = c.get(f"/api/inventories/{inv}/disclosure", params=params).json()
     assert d["framework"] == "esrs" and d["ready"] is True
     by_key = {r["key"]: r for r in d["rows"]}

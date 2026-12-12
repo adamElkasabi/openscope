@@ -1,0 +1,123 @@
+{
+  "base": "dcf495a2c398fce1baee8c47f56e0158560db216",
+  "test_decorators_and_names_preserved": true,
+  "tests": {
+    "tests/test_aib.py": {
+      "functions": 9,
+      "parametrization_unchanged": true
+    },
+    "tests/test_api.py": {
+      "functions": 11,
+      "parametrization_unchanged": true
+    },
+    "tests/test_cat3.py": {
+      "functions": 8,
+      "parametrization_unchanged": true
+    },
+    "tests/test_classify.py": {
+      "functions": 21,
+      "parametrization_unchanged": true
+    },
+    "tests/test_desnz.py": {
+      "functions": 12,
+      "parametrization_unchanged": true
+    },
+    "tests/test_disclosure.py": {
+      "functions": 7,
+      "parametrization_unchanged": true
+    },
+    "tests/test_editions.py": {
+      "functions": 6,
+      "parametrization_unchanged": true
+    },
+    "tests/test_eea.py": {
+      "functions": 5,
+      "parametrization_unchanged": true
+    },
+    "tests/test_energy.py": {
+      "functions": 11,
+      "parametrization_unchanged": true
+    },
+    "tests/test_energy_completeness.py": {
+      "functions": 6,
+      "parametrization_unchanged": true
+    },
+    "tests/test_engine.py": {
+      "functions": 11,
+      "parametrization_unchanged": true
+    },
+    "tests/test_heat_energy.py": {
+      "functions": 4,
+      "parametrization_unchanged": true
+    },
+    "tests/test_identity_hardening.py": {
+      "functions": 9,
+      "parametrization_unchanged": true
+    },
+    "tests/test_independent_audit.py": {
+      "functions": 8,
+      "parametrization_unchanged": true
+    },
+    "tests/test_inventory_and_io.py": {
+      "functions": 11,
+      "parametrization_unchanged": true
+    },
+    "tests/test_money.py": {
+      "functions": 8,
+      "parametrization_unchanged": true
+    },
+    "tests/test_pathway.py": {
+      "functions": 9,
+      "parametrization_unchanged": true
+    },
+    "tests/test_pcaf.py": {
+      "functions": 5,
+      "parametrization_unchanged": true
+    },
+    "tests/test_pcaf_v2.py": {
+      "functions": 21,
+      "parametrization_unchanged": true
+    },
+    "tests/test_pcaf_v2_api.py": {
+      "functions": 2,
+      "parametrization_unchanged": true
+    },
+    "tests/test_postgres_isolation.py": {
+      "functions": 8,
+      "parametrization_unchanged": true
+    },
+    "tests/test_protection.py": {
+      "functions": 8,
+      "parametrization_unchanged": true
+    },
+    "tests/test_supplier_milestone.py": {
+      "functions": 16,
+      "parametrization_unchanged": true
+    },
+    "tests/test_targets.py": {
+      "functions": 5,
+      "parametrization_unchanged": true
+    },
+    "tests/test_units.py": {
+      "functions": 4,
+      "parametrization_unchanged": true
+    },
+    "tests/test_useeio.py": {
+      "functions": 7,
+      "parametrization_unchanged": true
+    },
+    "tests/test_workspaces.py": {
+      "functions": 8,
+      "parametrization_unchanged": true
+    },
+    "tests/test_xbrl.py": {
+      "functions": 5,
+      "parametrization_unchanged": true
+    },
+    "tests/test_xbrl_v2.py": {
+      "functions": 12,
+      "parametrization_unchanged": true
+    }
+  },
+  "production_sources_reference_fixtures_and_frontend_unchanged": true
+}

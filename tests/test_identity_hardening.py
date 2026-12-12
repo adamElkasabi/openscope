@@ -1,12 +1,17 @@
+from __future__ import annotations
+
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from email.message import EmailMessage
+from pathlib import Path
 
 import pyotp
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from support_types import ApiResponse, IdentitySetup
 
 from openscope.api import db
 from openscope.api.app import create_app
@@ -19,7 +24,7 @@ PASSWORD = "Independent secure password 123"
 
 
 @pytest.fixture
-def setup(tmp_path):
+def setup(tmp_path: Path) -> IdentitySetup:
     settings = Settings(
         db_url=f"sqlite:///{tmp_path / 'identity.db'}",
         datasets=[],
@@ -35,13 +40,18 @@ def setup(tmp_path):
     return settings, app, database, TestClient(app)
 
 
-def login(client, email="admin@example.test", password=PASSWORD, code=None):
+def login(
+    client: TestClient,
+    email: str = "admin@example.test",
+    password: str = PASSWORD,
+    code: str | None = None,
+) -> ApiResponse:
     return client.post(
         "/api/auth/login", json={"email": email, "password": password, "totp_code": code}
     )
 
 
-def enroll(client):
+def enroll(client: TestClient) -> tuple[str, list[str]]:
     r = client.post("/api/auth/mfa/setup", json={"current_password": PASSWORD})
     assert r.status_code == 200, r.text
     secret = r.json()["secret"]
@@ -50,14 +60,17 @@ def enroll(client):
     return secret, r.json()["recovery_codes"]
 
 
-def mail_token(database, settings):
+def mail_token(database: db.Database, settings: Settings) -> str:
     with database.sessions() as s:
         row = s.scalar(select(db.MailOutbox).order_by(db.MailOutbox.id.desc()))
+        assert row is not None
         body = decrypt(settings, row.ciphertext)
-        return re.search(r"token=([A-Za-z0-9_-]+)", body).group(1)
+        match = re.search(r"token=([A-Za-z0-9_-]+)", body)
+        assert match is not None
+        return match.group(1)
 
 
-def test_defaults_and_explicit_shared_mode(monkeypatch):
+def test_defaults_and_explicit_shared_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     assert Settings().auth_enabled and not Settings().registration_enabled
     assert Settings().require_mfa and Settings().require_verified_email
     for key in ("OPENSCOPE_AUTH_ENABLED", "OPENSCOPE_ALLOW_SHARED_MODE", "OPENSCOPE_PUBLIC_DEMO"):
@@ -70,7 +83,7 @@ def test_defaults_and_explicit_shared_mode(monkeypatch):
     assert not Settings.from_env().auth_enabled
 
 
-def test_provisioning_mfa_encryption_replay_and_recovery_codes(setup):
+def test_provisioning_mfa_encryption_replay_and_recovery_codes(setup: IdentitySetup) -> None:
     settings, app, database, c = setup
     assert (
         c.post(
@@ -88,6 +101,7 @@ def test_provisioning_mfa_encryption_replay_and_recovery_codes(setup):
     assert c.get("/api/inventories").status_code == 200
     with database.sessions() as s:
         user = s.scalar(select(db.User))
+        assert user is not None
         assert user.mfa_ciphertext != secret
         assert secret not in user.mfa_ciphertext
         assert recovery[0] not in str(user.recovery_hashes)
@@ -104,7 +118,7 @@ def test_provisioning_mfa_encryption_replay_and_recovery_codes(setup):
     assert secret not in str(events) and recovery[0] not in str(events)
 
 
-def test_recovery_single_use_requires_mfa_and_revokes_sessions(setup):
+def test_recovery_single_use_requires_mfa_and_revokes_sessions(setup: IdentitySetup) -> None:
     settings, app, database, c = setup
     login(c)
     _, codes = enroll(c)
@@ -115,8 +129,11 @@ def test_recovery_single_use_requires_mfa_and_revokes_sessions(setup):
     token = mail_token(database, settings)
     with database.sessions() as s:
         action = s.scalar(select(db.ActionToken))
+        assert action is not None
         assert action.token_hash != token
-        assert token not in s.scalar(select(db.MailOutbox)).ciphertext
+        mail = s.scalar(select(db.MailOutbox))
+        assert mail is not None
+        assert token not in mail.ciphertext
     payload = {"token": token, "new_password": "New independent password 456"}
     assert c.post("/api/auth/recovery/complete", json=payload).status_code == 401
     assert (
@@ -134,7 +151,7 @@ def test_recovery_single_use_requires_mfa_and_revokes_sessions(setup):
     assert login(TestClient(app), code=codes[2]).status_code == 401
 
 
-def test_verification_and_admin_invitation_no_password_in_email(setup):
+def test_verification_and_admin_invitation_no_password_in_email(setup: IdentitySetup) -> None:
     settings, app, database, c = setup
     settings.registration_enabled = True
     r = c.post(
@@ -171,11 +188,11 @@ def test_verification_and_admin_invitation_no_password_in_email(setup):
     assert c.post("/api/auth/invitations", json={"email": "bad@example.test"}).status_code == 403
 
 
-def test_shared_throttle_is_atomic_persistent_across_engines(setup):
+def test_shared_throttle_is_atomic_persistent_across_engines(setup: IdentitySetup) -> None:
     settings, _, database, _ = setup
     other = db.Database(settings.db_url)
 
-    def take(i):
+    def take(i: int) -> bool:
         return throttle(database if i % 2 else other, "shared-independent-case", limit=5)
 
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -185,12 +202,13 @@ def test_shared_throttle_is_atomic_persistent_across_engines(setup):
     assert not throttle(restarted, "shared-independent-case", limit=5)
 
 
-def test_expired_action_and_missing_mail_fail_closed(setup):
+def test_expired_action_and_missing_mail_fail_closed(setup: IdentitySetup) -> None:
     settings, _, database, c = setup
     c.post("/api/auth/recovery/request", json={"email": "admin@example.test"})
     token = mail_token(database, settings)
     with database.sessions() as s:
         row = s.scalar(select(db.ActionToken))
+        assert row is not None
         row.expires_at = time.time() - 1
         s.commit()
     assert (
@@ -206,25 +224,27 @@ def test_expired_action_and_missing_mail_fail_closed(setup):
     )
 
 
-def test_mail_worker_tls_delivery_and_secret_erasure(setup, monkeypatch):
+def test_mail_worker_tls_delivery_and_secret_erasure(
+    setup: IdentitySetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, _, database, c = setup
     c.post("/api/auth/recovery/request", json={"email": "admin@example.test"})
     seen = []
 
     class SMTP:
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
-        def __enter__(self):
+        def __enter__(self) -> SMTP:
             return self
 
-        def __exit__(self, *args):
+        def __exit__(self, *args: object) -> None:
             pass
 
-        def starttls(self, **kwargs):
+        def starttls(self, **kwargs: object) -> None:
             seen.append("tls")
 
-        def send_message(self, message):
+        def send_message(self, message: EmailMessage) -> None:
             seen.append(message.get_content())
 
     monkeypatch.setattr("openscope.api.identity_security.smtplib.SMTP", SMTP)
@@ -232,10 +252,12 @@ def test_mail_worker_tls_delivery_and_secret_erasure(setup, monkeypatch):
     assert seen[0] == "tls" and "#action=reset&token=" in seen[1]
     assert deliver_mail(database, settings) == {"sent": 0, "failed": 0}
     with database.sessions() as s:
-        assert s.scalar(select(db.MailOutbox)).ciphertext == ""
+        mail = s.scalar(select(db.MailOutbox))
+        assert mail is not None
+        assert mail.ciphertext == ""
 
 
-def test_password_change_session_revocation_and_deactivation(setup):
+def test_password_change_session_revocation_and_deactivation(setup: IdentitySetup) -> None:
     _, app, database, c = setup
     login(c)
     _, codes = enroll(c)
@@ -253,18 +275,19 @@ def test_password_change_session_revocation_and_deactivation(setup):
     assert second.get("/api/inventories").status_code == 401
     with database.sessions() as s:
         user = s.scalar(select(db.User))
+        assert user is not None
         assert password_matches("Changed secure password 456", user.password_hash)
         user.is_active = False
         s.commit()
     assert c.get("/api/inventories").status_code == 401
 
 
-def test_same_recovery_code_cannot_create_two_sessions_concurrently(setup):
+def test_same_recovery_code_cannot_create_two_sessions_concurrently(setup: IdentitySetup) -> None:
     _, app, _, c = setup
     login(c)
     _, codes = enroll(c)
 
-    def attempt(_):
+    def attempt(_: int) -> int:
         return login(TestClient(app), code=codes[0]).status_code
 
     with ThreadPoolExecutor(max_workers=2) as pool:

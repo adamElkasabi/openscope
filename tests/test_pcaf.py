@@ -1,10 +1,15 @@
+from __future__ import annotations
+
+from typing import Any
+
 import pytest
 from pydantic import ValidationError
+from support_types import JsonObject
 
 from openscope.pcaf import DENOMINATORS, AssetClass, Exposure, Portfolio, calculate
 
 
-def exposure(**kw):
+def exposure(**kw: Any) -> JsonObject:
     return dict(
         id="loan-1",
         name="Borrower",
@@ -22,13 +27,13 @@ def exposure(**kw):
     )
 
 
-def portfolio(exposures=None):
+def portfolio(exposures: list[JsonObject] | None = None) -> Portfolio:
     return Portfolio(
         name="Test", reporting_year=2025, currency="EUR", exposures=exposures or [exposure()]
     )
 
 
-def test_known_calculation():
+def test_known_calculation() -> None:
     p = portfolio()
     result = calculate(p)
     assert result["financed_scope1_tco2e"] == 100
@@ -40,7 +45,7 @@ def test_known_calculation():
 
 
 @pytest.mark.parametrize("asset_class", list(AssetClass))
-def test_all_asset_class_denominators(asset_class):
+def test_all_asset_class_denominators(asset_class: AssetClass) -> None:
     e = exposure()
     e.update(asset_class=asset_class, denominator_type=DENOMINATORS[asset_class])
     assert calculate(portfolio([e]))["financed_scope1_tco2e"] == 100
@@ -63,14 +68,14 @@ def test_all_asset_class_denominators(asset_class):
         ("outstanding_amount", 1001),
     ],
 )
-def test_invalid_inputs(field, value):
+def test_invalid_inputs(field: str, value: object) -> None:
     e = exposure()
     e[field] = value
     with pytest.raises(ValidationError):
         Exposure(**e)
 
 
-def test_quality_coverage_and_zero():
+def test_quality_coverage_and_zero() -> None:
     e1 = exposure()
     e2 = exposure()
     e2.update(id="2", outstanding_amount=300, data_quality_score=4, scope3_tco2e=None)
@@ -82,7 +87,7 @@ def test_quality_coverage_and_zero():
     assert calculate(portfolio([e1]))["weighted_data_quality_score"] is None
 
 
-def test_duplicate_ids_and_cap():
+def test_duplicate_ids_and_cap() -> None:
     with pytest.raises(ValidationError):
         portfolio([exposure(), exposure()])
     e = exposure()

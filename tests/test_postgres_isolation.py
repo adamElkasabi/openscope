@@ -4,14 +4,20 @@ Set OPENSCOPE_TEST_POSTGRES_OWNER to an isolated test server owner's SQLAlchemy 
 The fixture creates/drops a random schema and restricted role in that TEST database.
 """
 
+from __future__ import annotations
+
 import os
 import secrets
+from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import Session
+from support_types import ApiResponse, JsonObject, PostgresSetup
 from test_pcaf import portfolio
 
 from openscope.api import db
@@ -24,7 +30,8 @@ pytestmark = pytest.mark.skipif(not OWNER, reason="Isolated PostgreSQL test serv
 
 
 @pytest.fixture(scope="module")
-def postgres():
+def postgres() -> Iterator[PostgresSetup]:
+    assert OWNER is not None
     owner = create_engine(OWNER)
     suffix = secrets.token_hex(6)
     schema, role, password = "os_test_" + suffix, "os_app_" + suffix, secrets.token_urlsafe(24)
@@ -54,7 +61,7 @@ def postgres():
     owner.dispose()
 
 
-def insert_inventory(database, tenant, name):
+def insert_inventory(database: db.Database, tenant: str, name: str) -> int:
     with database.sessions() as s:
         s.info["tenant_id"] = tenant
         row = db.Inventory(
@@ -65,7 +72,9 @@ def insert_inventory(database, tenant, name):
         return row.id
 
 
-def test_raw_sql_omitting_tenant_predicate_and_transaction_context_reset(postgres):
+def test_raw_sql_omitting_tenant_predicate_and_transaction_context_reset(
+    postgres: PostgresSetup,
+) -> None:
     runtime, _, _ = postgres
     a = insert_inventory(runtime, "tenant-a", "Private A")
     b = insert_inventory(runtime, "tenant-b", "Private B")
@@ -89,7 +98,7 @@ def test_raw_sql_omitting_tenant_predicate_and_transaction_context_reset(postgre
         assert c.execute(text("SELECT id FROM inventories")).all() == []
 
 
-def test_raw_sql_write_policy_and_cross_tenant_parent_foreign_key(postgres):
+def test_raw_sql_write_policy_and_cross_tenant_parent_foreign_key(postgres: PostgresSetup) -> None:
     runtime, _, _ = postgres
     b = insert_inventory(runtime, "parent-b", "B parent")
     with pytest.raises(DBAPIError), runtime.engine.begin() as c:
@@ -121,7 +130,7 @@ def test_raw_sql_write_policy_and_cross_tenant_parent_foreign_key(postgres):
         assert c.execute(text("DELETE FROM inventories WHERE tenant_id='tenant-b'")).rowcount == 0
 
 
-def test_runtime_cannot_disable_rls_and_bypass_roles_are_rejected(postgres):
+def test_runtime_cannot_disable_rls_and_bypass_roles_are_rejected(postgres: PostgresSetup) -> None:
     runtime, migration, _ = postgres
     with pytest.raises(DBAPIError), runtime.engine.begin() as c:
         c.execute(text("ALTER TABLE inventories DISABLE ROW LEVEL SECURITY"))
@@ -138,7 +147,7 @@ def test_runtime_cannot_disable_rls_and_bypass_roles_are_rejected(postgres):
         assert set(TENANT_TABLES) <= enabled
 
 
-def test_http_identity_and_supplier_capability_use_rls_scoping(postgres):
+def test_http_identity_and_supplier_capability_use_rls_scoping(postgres: PostgresSetup) -> None:
     _, _, url = postgres
     settings = Settings(
         db_url=url,
@@ -194,7 +203,9 @@ def test_http_identity_and_supplier_capability_use_rls_scoping(postgres):
     assert external.get("/api/supplier-portal/request", headers=headers).status_code == 404
 
 
-def test_permissive_policy_cannot_override_restrictive_tenant_boundary(postgres):
+def test_permissive_policy_cannot_override_restrictive_tenant_boundary(
+    postgres: PostgresSetup,
+) -> None:
     runtime, migration, _ = postgres
     with migration.engine.begin() as c:
         c.execute(
@@ -209,7 +220,7 @@ def test_permissive_policy_cannot_override_restrictive_tenant_boundary(postgres)
             c.execute(text("DROP POLICY accidental_permissive ON inventories"))
 
 
-def test_pcaf_frozen_valuation_concurrency_and_rls(postgres):
+def test_pcaf_frozen_valuation_concurrency_and_rls(postgres: PostgresSetup) -> None:
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
@@ -231,7 +242,7 @@ def test_pcaf_frozen_valuation_concurrency_and_rls(postgres):
     user_b = register(b, "pcaf-freeze-b@example.org")
     barrier = Barrier(2)
 
-    def save(amount):
+    def save(amount: int) -> int:
         # Separate clients/connections, same authenticated tenant, competing first valuations.
         client = TestClient(app)
         client.cookies.update(a.cookies)
@@ -262,7 +273,9 @@ def test_pcaf_frozen_valuation_concurrency_and_rls(postgres):
         )
 
 
-def test_supplier_evidence_history_and_concurrent_incorporation(postgres, tmp_path):
+def test_supplier_evidence_history_and_concurrent_incorporation(
+    postgres: PostgresSetup, tmp_path: Path
+) -> None:
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
@@ -282,7 +295,7 @@ def test_supplier_evidence_history_and_concurrent_incorporation(postgres, tmp_pa
     payload = {**body, "preview_token": preview.json()["preview_token"]}
     barrier = Barrier(2)
 
-    def apply(_):
+    def apply(_: int) -> ApiResponse:
         client = TestClient(app)
         client.cookies.update(a.cookies)
         barrier.wait()
@@ -340,7 +353,9 @@ def test_supplier_evidence_history_and_concurrent_incorporation(postgres, tmp_pa
             assert c.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() == 0
 
 
-def test_supplier_concurrent_cross_request_upload_quota_is_atomic(postgres, tmp_path):
+def test_supplier_concurrent_cross_request_upload_quota_is_atomic(
+    postgres: PostgresSetup, tmp_path: Path
+) -> None:
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
@@ -354,14 +369,14 @@ def test_supplier_concurrent_cross_request_upload_quota_is_atomic(postgres, tmp_
     assert upload(portal, headers(one), b"initial quota").status_code == 201
     barrier = Barrier(2)
 
-    def synchronize(session, *args):
+    def synchronize(session: Session, *args: object) -> None:
         if any(isinstance(obj, db.SupplierEvidence) for obj in session.new):
             barrier.wait(timeout=15)
 
     event.listen(db.TenantSession, "before_flush", synchronize)
     try:
 
-        def send(invitation):
+        def send(invitation: JsonObject) -> int:
             return upload(TestClient(app), headers(invitation), b"concurrent document").status_code
 
         with ThreadPoolExecutor(2) as workers:

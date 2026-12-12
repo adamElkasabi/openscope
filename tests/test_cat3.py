@@ -66,7 +66,7 @@ def test_csv_round_trip(reg: FactorRegistry, tmp_path: Path) -> None:
 
 def _act(aid: str, qty: float, unit: str, scope: int, fid: str, **kw: object) -> ActivityRecord:
     return ActivityRecord(activity_id=aid, quantity=qty, unit=unit, scope=Scope(scope),
-                          factor_id=fid, **kw)  # type: ignore[arg-type]  # fmt: skip
+                          factor_id=fid, **kw)  # fmt: skip
 
 
 def test_derivation_matches_manual_lines(reg: FactorRegistry) -> None:

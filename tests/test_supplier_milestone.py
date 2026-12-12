@@ -1,15 +1,22 @@
 """Controlled supplier lifecycle, independent allocation cases and secure rejection tests."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 import subprocess
 import time
+from collections.abc import Iterator
+from email.message import EmailMessage
 from pathlib import Path
+from typing import Any, NoReturn
 
 import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import select
+from support_assertions import json_object
+from support_types import ApiResponse, JsonObject, SupplierSetup
 from test_workspaces import register
 
 from openscope.api import db
@@ -19,7 +26,9 @@ from openscope.api.settings import Settings
 from openscope.api.supplier_evidence import FILE_LIMIT, scan_evidence
 
 
-def build_setup(tmp_path, db_url=None, prefix="supplier"):
+def build_setup(
+    tmp_path: Path, db_url: str | None = None, prefix: str = "supplier"
+) -> SupplierSetup:
 
     scanner = tmp_path / "fake-clamscan"
     # Test-only transport: deterministic process exercising clamscan's contract, NOT real AV.
@@ -56,11 +65,11 @@ def build_setup(tmp_path, db_url=None, prefix="supplier"):
 
 
 @pytest.fixture
-def setup(tmp_path):
+def setup(tmp_path: Path) -> SupplierSetup:
     return build_setup(tmp_path)
 
 
-def invite(a, delivery="manual"):
+def invite(a: TestClient, delivery: str = "manual") -> JsonObject:
     r = a.post(
         "/api/supplier-requests",
         json=dict(
@@ -71,20 +80,24 @@ def invite(a, delivery="manual"):
         ),
     )
     assert r.status_code == 201, r.text
-    return r.json()
+    return json_object(r)
 
 
-def headers(invitation):
+def headers(invitation: JsonObject) -> dict[str, str]:
     return {"Authorization": "Bearer " + invitation["portal_path"].split("token=")[1]}
 
 
 def upload(
-    p, h, content=b"Annual audited emissions statement", name="report.txt", kind="text/plain"
-):
+    p: TestClient,
+    h: dict[str, str],
+    content: bytes = b"Annual audited emissions statement",
+    name: str = "report.txt",
+    kind: str = "text/plain",
+) -> ApiResponse:
     return p.post("/api/supplier-portal/evidence", headers=h, files={"file": (name, content, kind)})
 
 
-def submission(file_ids=None, **kwargs):
+def submission(file_ids: list[int] | None = None, **kwargs: Any) -> JsonObject:
     data = dict(
         scope1_tco2e=100,
         scope2_location_tco2e=20,
@@ -103,7 +116,7 @@ def submission(file_ids=None, **kwargs):
     return data
 
 
-def accepted(setup):
+def accepted(setup: SupplierSetup) -> tuple[JsonObject, dict[str, str], JsonObject, JsonObject]:
     settings, app, a, b, p, ua, ub = setup
     invitation = invite(a)
     h = headers(invitation)
@@ -128,10 +141,10 @@ def accepted(setup):
         ),
     )
     assert r.status_code == 200, r.text
-    return invitation, h, file, r.json()
+    return invitation, h, file, json_object(r)
 
 
-def inventory(a):
+def inventory(a: TestClient) -> JsonObject:
     # Independent existing estimate: 10 kg quantity × 5 kgCO2e/kg = 50 kg = .05 t.
     csv = (
         "activity_id,description,quantity,unit,scope,scope3_category,facto"
@@ -148,10 +161,10 @@ def inventory(a):
         data=dict(name="Supplier baseline", reporting_year="2025"),
     )
     assert r.status_code == 201, r.text
-    return r.json()
+    return json_object(r)
 
 
-def allocation(inv_id, submission_id):
+def allocation(inv_id: int, submission_id: int) -> JsonObject:
     return dict(
         inventory_id=inv_id,
         submission_id=submission_id,
@@ -171,7 +184,9 @@ def allocation(inv_id, submission_id):
     )
 
 
-def test_quarantine_encryption_clean_download_and_capability_isolation(setup):
+def test_quarantine_encryption_clean_download_and_capability_isolation(
+    setup: SupplierSetup,
+) -> None:
     settings, app, a, b, p, ua, _ = setup
     invitation = invite(a)
     h = headers(invitation)
@@ -225,17 +240,19 @@ def test_quarantine_encryption_clean_download_and_capability_isolation(setup):
         ("report.txt", "text/plain", b"x" * (FILE_LIMIT + 1), 413),
     ],
 )
-def test_type_name_content_and_size_limits(setup, name, kind, content, status):
+def test_type_name_content_and_size_limits(
+    setup: SupplierSetup, name: str, kind: str, content: bytes, status: int
+) -> None:
     _, _, a, _, p, _, _ = setup
     h = headers(invite(a))
     assert upload(p, h, content, name, kind).status_code == status
 
 
-def test_preparse_chunked_body_limit(setup):
+def test_preparse_chunked_body_limit(setup: SupplierSetup) -> None:
     _, _, a, _, p, _, _ = setup
     h = headers(invite(a))
 
-    def chunks():
+    def chunks() -> Iterator[bytes]:
         for _ in range(7):
             yield b"x" * (1024 * 1024)
 
@@ -247,7 +264,9 @@ def test_preparse_chunked_body_limit(setup):
     assert r.status_code == 413
 
 
-def test_scanner_malware_errors_timeout_and_missing_config_fail_closed(setup, monkeypatch):
+def test_scanner_malware_errors_timeout_and_missing_config_fail_closed(
+    setup: SupplierSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, app, a, _, p, ua, _ = setup
     h = headers(invite(a))
     file = upload(p, h, b"EICAR test signature, test scanner only").json()
@@ -257,7 +276,7 @@ def test_scanner_malware_errors_timeout_and_missing_config_fail_closed(setup, mo
     )
     good = upload(p, h, b"Content for failed scanning").json()
 
-    def timeout(*args, **kwargs):
+    def timeout(*args: object, **kwargs: object) -> NoReturn:
         raise subprocess.TimeoutExpired("scanner", 45)
 
     monkeypatch.setattr("openscope.api.supplier_evidence.subprocess.run", timeout)
@@ -270,7 +289,9 @@ def test_scanner_malware_errors_timeout_and_missing_config_fail_closed(setup, mo
         scan_evidence(app.state.database, settings, ua["workspace_id"])
 
 
-def test_request_and_tenant_quotas_withdrawal_and_history_retention(setup, monkeypatch):
+def test_request_and_tenant_quotas_withdrawal_and_history_retention(
+    setup: SupplierSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, app, a, _, p, ua, _ = setup
     invitation = invite(a)
     h = headers(invitation)
@@ -312,7 +333,7 @@ def test_request_and_tenant_quotas_withdrawal_and_history_retention(setup, monke
     assert upload(p, headers(new)).status_code == 413
 
 
-def test_submission_revisions_reviews_and_events_are_immutable(setup):
+def test_submission_revisions_reviews_and_events_are_immutable(setup: SupplierSetup) -> None:
     _, app, a, _, p, ua, _ = setup
     invitation = invite(a)
     h = headers(invitation)
@@ -354,7 +375,9 @@ def test_submission_revisions_reviews_and_events_are_immutable(setup):
             s.commit()
 
 
-def test_invitation_mail_encryption_delivery_rotation_and_revocation(setup, monkeypatch):
+def test_invitation_mail_encryption_delivery_rotation_and_revocation(
+    setup: SupplierSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, app, a, _, p, ua, _ = setup
     invitation = invite(a, "email")
     h = headers(invitation)
@@ -367,19 +390,19 @@ def test_invitation_mail_encryption_delivery_rotation_and_revocation(setup, monk
     sent = []
 
     class SMTP:
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
-        def __enter__(self):
+        def __enter__(self) -> SMTP:
             return self
 
-        def __exit__(self, *args):
+        def __exit__(self, *args: object) -> None:
             pass
 
-        def starttls(self, **kwargs):
+        def starttls(self, **kwargs: object) -> None:
             sent.append("tls")
 
-        def send_message(self, message):
+        def send_message(self, message: EmailMessage) -> None:
             sent.append(message.get_content())
 
     monkeypatch.setattr("openscope.api.identity_security.smtplib.SMTP", SMTP)
@@ -404,7 +427,7 @@ def test_invitation_mail_encryption_delivery_rotation_and_revocation(setup, monk
     )
 
 
-def test_allocation_preview_replacement_duplicate_guard_and_reversal(setup):
+def test_allocation_preview_replacement_duplicate_guard_and_reversal(setup: SupplierSetup) -> None:
     _, _, a, b, _, _, _ = setup
     invitation, _, _, row = accepted(setup)
     rid = row["id"]
@@ -488,7 +511,9 @@ def test_allocation_preview_replacement_duplicate_guard_and_reversal(setup):
         ("allocation_basis", "", 422),
     ],
 )
-def test_incorporation_invalid_boundaries_and_allocations(setup, field, value, status):
+def test_incorporation_invalid_boundaries_and_allocations(
+    setup: SupplierSetup, field: str, value: object, status: int
+) -> None:
     _, _, a, _, _, _, _ = setup
     _, _, _, row = accepted(setup)
     inv = inventory(a)
@@ -498,7 +523,7 @@ def test_incorporation_invalid_boundaries_and_allocations(setup, field, value, s
     assert r.status_code == status, r.text
 
 
-def test_stale_preview_and_market_scope3_selection(setup):
+def test_stale_preview_and_market_scope3_selection(setup: SupplierSetup) -> None:
     _, _, a, _, _, _, _ = setup
     _, _, _, row = accepted(setup)
     inv = inventory(a)
@@ -515,7 +540,7 @@ def test_stale_preview_and_market_scope3_selection(setup):
     assert preview.json()["allocated_tco2e"] == 61  # (100 + 10 + 500) × .1, once only
 
 
-def test_no_evidence_and_legacy_period_cannot_reach_inventory(setup):
+def test_no_evidence_and_legacy_period_cannot_reach_inventory(setup: SupplierSetup) -> None:
     _, _, a, _, p, _, _ = setup
     invitation = invite(a)
     h = headers(invitation)
@@ -540,7 +565,7 @@ def test_no_evidence_and_legacy_period_cannot_reach_inventory(setup):
     )
 
 
-def test_readme_package_runtime_versions_and_fork_links():
+def test_readme_package_runtime_versions_and_fork_links() -> None:
     import tomllib
 
     from openscope import __version__
@@ -556,7 +581,7 @@ def test_readme_package_runtime_versions_and_fork_links():
     assert "MIT © Sabawoon Daqiq" in readme  # Original attribution is intentionally preserved.
 
 
-def test_legacy_history_backfill_is_additive_honest_and_idempotent(tmp_path):
+def test_legacy_history_backfill_is_additive_honest_and_idempotent(tmp_path: Path) -> None:
     import sqlite3
 
     path = tmp_path / "legacy-supplier.db"
@@ -588,10 +613,12 @@ def test_legacy_history_backfill_is_additive_honest_and_idempotent(tmp_path):
         assert len(rows) == 2 and all(r.actor == "legacy-import" for r in rows)
         assert rows[0].data["history_import"] == "Only the surviving legacy snapshot was available"
         assert rows[0].data["submitted_at"] == "2025-12-31T12:00:00Z"
-        assert s.get(db.SupplierRequest, 1).current_submission_id == rows[0].id
+        request = s.get(db.SupplierRequest, 1)
+        assert request is not None
+        assert request.current_submission_id == rows[0].id
 
 
-def test_gwp_mismatch_rejected_without_inventing_aggregate_conversion(setup):
+def test_gwp_mismatch_rejected_without_inventing_aggregate_conversion(setup: SupplierSetup) -> None:
     settings, app, a, b, p, ua, ub = setup
     _, _, _, row = accepted(setup)
     inv = inventory(a)
@@ -607,7 +634,9 @@ def test_gwp_mismatch_rejected_without_inventing_aggregate_conversion(setup):
     assert r.status_code == 422 and "GWP" in r.text
 
 
-def test_pdf_private_download_and_request_byte_quota(setup, monkeypatch):
+def test_pdf_private_download_and_request_byte_quota(
+    setup: SupplierSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
     settings, app, a, _, p, ua, _ = setup
     invitation = invite(a)
     h = headers(invitation)
@@ -624,13 +653,15 @@ def test_pdf_private_download_and_request_byte_quota(setup, monkeypatch):
     assert downloaded.headers["content-type"] == "application/pdf"
 
 
-def test_email_failure_history_and_requeue_do_not_leak_or_deliver_old_links(setup, monkeypatch):
+def test_email_failure_history_and_requeue_do_not_leak_or_deliver_old_links(
+    setup: SupplierSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
     import smtplib
 
     settings, app, a, _, p, ua, _ = setup
     invitation = invite(a, "email")
 
-    def unavailable(*args, **kwargs):
+    def unavailable(*args: object, **kwargs: object) -> NoReturn:
         raise smtplib.SMTPException("test transport is unavailable")
 
     monkeypatch.setattr("openscope.api.identity_security.smtplib.SMTP", unavailable)
