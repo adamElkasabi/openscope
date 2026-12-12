@@ -1,0 +1,93 @@
+import { Routes } from '@angular/router';
+import { workspaceGuard } from './core/auth.service';
+
+const pages: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'overview' },
+  {
+    path: 'overview',
+    title: 'Overview · openscope',
+    loadComponent: () => import('./pages/overview').then((m) => m.OverviewPage),
+  },
+  {
+    path: 'overview/:id',
+    title: 'Inventory · openscope',
+    loadComponent: () => import('./pages/overview').then((m) => m.OverviewPage),
+  },
+  {
+    path: 'overview/:id/lines',
+    title: 'Line explorer · openscope',
+    loadComponent: () => import('./pages/lines').then((m) => m.LinesPage),
+  },
+  {
+    path: 'review',
+    title: 'Scope 3 review · openscope',
+    loadComponent: () => import('./pages/review').then((m) => m.ReviewPage),
+  },
+  {
+    path: 'review/:runId',
+    title: 'Scope 3 review · openscope',
+    loadComponent: () => import('./pages/review').then((m) => m.ReviewPage),
+  },
+  {
+    path: 'pathways',
+    title: 'Pathways · openscope',
+    loadComponent: () => import('./pages/pathways').then((m) => m.PathwaysPage),
+  },
+  {
+    path: 'pathways/:id',
+    title: 'Pathways · openscope',
+    loadComponent: () => import('./pages/pathways').then((m) => m.PathwaysPage),
+  },
+  {
+    path: 'disclosure',
+    title: 'Disclosure · openscope',
+    loadComponent: () => import('./pages/disclosure').then((m) => m.DisclosurePage),
+  },
+  {
+    path: 'disclosure/:id',
+    title: 'Disclosure · openscope',
+    loadComponent: () => import('./pages/disclosure').then((m) => m.DisclosurePage),
+  },
+  {
+    path: 'factors',
+    title: 'Emission factors · openscope',
+    loadComponent: () => import('./pages/factors').then((m) => m.FactorsPage),
+  },
+  {
+    path: 'upload',
+    title: 'Upload · openscope',
+    loadComponent: () => import('./pages/upload').then((m) => m.UploadPage),
+  },
+  {
+    path: 'pcaf',
+    title: 'Financed emissions · openscope',
+    loadComponent: () => import('./pages/pcaf').then((m) => m.PcafPage),
+  },
+  {
+    path: 'suppliers',
+    title: 'Suppliers · openscope',
+    loadComponent: () => import('./pages/suppliers').then((m) => m.SuppliersPage),
+  },
+  {
+    path: 'tagging',
+    title: 'XBRL tagging · openscope',
+    loadComponent: () => import('./pages/tagging').then((m) => m.TaggingPage),
+  },
+  {
+    path: 'supplier-portal',
+    title: 'Supplier portal · openscope',
+    loadComponent: () => import('./pages/supplier-portal').then((m) => m.SupplierPortalPage),
+  },
+  {
+    path: 'account',
+    title: 'Workspace · openscope',
+    loadComponent: () => import('./pages/account').then((m) => m.AccountPage),
+  },
+  { path: '**', redirectTo: 'overview' },
+];
+
+export const routes: Routes = pages.map((route) =>
+  ['account', 'supplier-portal', '**', ''].includes(route.path ?? '')
+    ? route
+    : { ...route, canActivate: [workspaceGuard] },
+);

@@ -1,0 +1,56 @@
+import pytest
+
+from openscope.disclosure import Disclosure, Framework, Row
+from openscope.xbrl import to_xbrl
+
+
+def disclosure(year=2025):
+    return Disclosure(
+        framework=Framework.ESRS,
+        title="Example",
+        reporting_year=year,
+        prior_year=2024,
+        base_year=2024,
+        rows=[
+            Row(
+                key="scope1",
+                label="Scope 1",
+                reference="E1-6",
+                unit="tCO2e",
+                current=123.4567,
+                prior=100,
+                base=100,
+            )
+        ],
+        checks=[],
+        basis=[],
+        revenue_currency=None,
+    )
+
+
+def test_xbrl_omits_missing_and_rejects_conflicting_comparatives():
+    d = disclosure()
+    d.rows[0].base = 90
+    with pytest.raises(ValueError, match="Conflicting facts"):
+        to_xbrl(d, "Example", "https://example.org")
+    d.rows[0].base = None
+    assert "123.457" in to_xbrl(d, "Example", "https://example.org")
+
+
+@pytest.mark.parametrize("year", [None, -1, 10000])
+def test_xbrl_requires_valid_year(year):
+    with pytest.raises(ValueError):
+        to_xbrl(disclosure(year), "Example", "https://example.org")
+
+
+def test_xbrl_rejects_non_esrs_nonfinite_and_missing_entity():
+    d = disclosure()
+    d.framework = Framework.ISSB
+    with pytest.raises(ValueError, match="ESRS"):
+        to_xbrl(d, "Example", "https://example.org")
+    d.framework = Framework.ESRS
+    with pytest.raises(ValueError, match="identifier"):
+        to_xbrl(d, " ", "https://example.org")
+    d.rows[0].current = float("inf")
+    with pytest.raises(ValueError, match="finite"):
+        to_xbrl(d, "Example", "https://example.org")
