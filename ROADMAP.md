@@ -73,11 +73,16 @@
 - Partial ESRS Set 1 2024 E1-6 XBRL tagging ✅ (four core emissions facts; not full filing support)
 - Intensity targets and progress tracking for E1-4; energy content for vehicle-distance factors
 - PCAF versioned attribution/estimation module ✅ (original seven classes; explicit financial controls and unsupported-method coverage)
-- Supplier engagement portal ✅ (invitation, submission, review; manual link delivery)
+- Supplier engagement milestone ✅ (encrypted quarantined evidence, manual/queued email invitations, immutable review history, explicit preview/apply/reverse inventory allocation; see [operations and limits](docs/SUPPLIER_ENGAGEMENT.md))
 
 ## Prioritized follow-up
 1. Coverage/correctness audit and independent references — implemented; docs/audit/AUDIT.md.
 2. Identity/isolation hardening — implemented controls with explicit residual risks; docs/IDENTITY_DEPLOYMENT.md.
 3. PCAF versioned methods and valuation/currency/coverage controls — delivered for the original seven classes; see docs/PCAF_METHODOLOGY.md for unsupported current-standard classes/options.
-4. Supplier evidence/delivery, immutable history and controlled incorporation — NEXT.
-5. Broader versioned XBRL mapping/validation — open; no filing-compliance claim.
+4. Supplier evidence/delivery, immutable history and controlled incorporation — delivered in v0.14.0; see [operations and limits](docs/SUPPLIER_ENGAGEMENT.md) and [verification](docs/SUPPLIER_VERIFICATION.md).
+5. Broader versioned XBRL mapping/validation — NEXT; taxonomy-version controls, validation and honest mapping coverage; no filing-compliance claim.
+
+“Delivered” refers to the implemented alpha workflow, not turnkey production operations or
+complete accounting coverage. Real SMTP/ClamAV configuration and worker scheduling remain
+operator responsibilities. Company-level allocations remain estimates requiring human
+upstream/double-count review; the allocation interface currently uses editable JSON.

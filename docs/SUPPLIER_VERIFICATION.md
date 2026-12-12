@@ -1,8 +1,18 @@
 # Supplier milestone acceptance — v0.14.0
 
-Scope: supplier evidence collection, controlled uploads, invitation delivery, review history, explicit inventory incorporation/reversal, and README fork/version corrections. Base: PCAF milestone `fd195cf9fc0180ff76302e14c2f4cb0b532fc8e2`. Verification is local; it is not a claim that hosted fork CI, Docker, an external SMTP provider, or production antivirus has been exercised.
+Scope: supplier evidence collection, controlled uploads, invitation delivery, review history, explicit inventory incorporation/reversal, and README fork/version corrections.
 
-## Recorded results
+## Published repository provenance and hosted CI
+
+- **PCAF baseline:** [`e8259d4369e93ac653e925c2a2854efab8427f8a`](https://github.com/adamElkasabi/openscope/commit/e8259d4369e93ac653e925c2a2854efab8427f8a).
+- **Published supplier milestone:** [`1ca96de92d091685df0dc3632dba4a26a8c0d9ba`](https://github.com/adamElkasabi/openscope/commit/1ca96de92d091685df0dc3632dba4a26a8c0d9ba) on `main`.
+- **Hosted CI evidence for that supplier commit:** [CI run #5, attempt 1](https://github.com/adamElkasabi/openscope/actions/runs/48977041977), completed with conclusion **success**. All seven jobs succeeded: Python 3.11/3.12/3.13, web, PostgreSQL isolation, Playwright end-to-end, and Docker.
+
+These links use commits that resolve in the published repository. The original delivery used local commits and patch/archive artifacts; their commit IDs were not the repository's published IDs. Comparing Git tree objects confirms identical baseline and supplier file trees between the local delivery and the corresponding published snapshots. This is a provenance correction, not a new implementation or a claim that the assistant performed the push.
+
+The CI result above is pinned to that commit/run, not a promise about the moving `main` branch or this documentation correction's future CI. The local test counts below remain a separate record; they are not inferred from hosted job success. Neither local tests nor successful hosted CI establish real SMTP delivery, production antivirus effectiveness, turnkey operations, or production readiness. **The project remains alpha.**
+
+## Recorded local results
 
 | Check | Result |
 |---|---|
@@ -82,4 +92,4 @@ The authenticated fixture deliberately disables email-verification/MFA requireme
 4. Review tenant provisioning, MFA, firewall/rate/connection/body/time limits, dependency vulnerability management, logging redaction and secrets management. This is not a penetration test.
 5. Have an appropriate reviewer establish allocation suitability, product/upstream boundaries and double-count reconciliation. Request-level deduplication is not semantic supplier deduplication, a full hybrid model, or independent accounting assurance.
 
-No GitHub push is claimed. Delivery is a local commit, source archive and patch against the recorded PCAF base; hosted CI status depends on applying/pushing the changes to the user's fork.
+The supplier milestone is published and has the successful hosted CI evidence linked above. Those facts do not close the production go-live gates. Broader versioned XBRL mapping/validation remains the next ordered milestone; operational automation and a polished allocation interface are still limitations, not delivered enterprise capabilities.
