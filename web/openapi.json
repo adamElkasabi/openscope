@@ -1,6 +1,96 @@
 {
   "components": {
     "schemas": {
+      "Activity": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Activity Source",
+            "type": "string"
+          },
+          "factor_kgco2e_per_unit": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Factor Kgco2E Per Unit",
+            "type": "number"
+          },
+          "factor_source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Factor Source",
+            "type": "string"
+          },
+          "factor_unit": {
+            "enum": [
+              "kWh",
+              "litre",
+              "kg",
+              "tonne",
+              "m3",
+              "unit",
+              "passenger_km",
+              "tonne_km"
+            ],
+            "title": "Factor Unit",
+            "type": "string"
+          },
+          "factor_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Factor Year",
+            "type": "integer"
+          },
+          "geography": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Geography",
+            "type": "string"
+          },
+          "quantity": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Quantity",
+            "type": "number"
+          },
+          "scope": {
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Scope",
+            "type": "integer"
+          },
+          "unit": {
+            "enum": [
+              "kWh",
+              "litre",
+              "kg",
+              "tonne",
+              "m3",
+              "unit",
+              "passenger_km",
+              "tonne_km"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "quantity",
+          "unit",
+          "factor_kgco2e_per_unit",
+          "factor_unit",
+          "factor_year",
+          "factor_source",
+          "activity_source",
+          "geography"
+        ],
+        "title": "Activity",
+        "type": "object"
+      },
       "Analytics": {
         "properties": {
           "by_method": {
@@ -203,6 +293,155 @@
         "title": "Body_create_run_api_classification_runs_post",
         "type": "object"
       },
+      "Building": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "energy_label": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Label"
+          },
+          "energy_label_source": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy Label Source"
+          },
+          "floor_area_m2": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 1e-12,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Area M2"
+          },
+          "kind": {
+            "const": "building",
+            "title": "Kind",
+            "type": "string"
+          },
+          "property_id": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Property Id",
+            "type": "string"
+          },
+          "property_type": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Property Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "country",
+          "property_type",
+          "property_id"
+        ],
+        "title": "Building",
+        "type": "object"
+      },
+      "BuildingEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "annual_energy": {
+            "maximum": 1e+30,
+            "minimum": 1e-12,
+            "title": "Annual Energy",
+            "type": "number"
+          },
+          "energy_source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Energy Source",
+            "type": "string"
+          },
+          "factor_scope1_kgco2e_per_kwh": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Factor Scope1 Kgco2E Per Kwh",
+            "type": "number"
+          },
+          "factor_scope2_kgco2e_per_kwh": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Factor Scope2 Kgco2E Per Kwh",
+            "type": "number"
+          },
+          "factor_source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Factor Source",
+            "type": "string"
+          },
+          "factor_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Factor Year",
+            "type": "integer"
+          },
+          "geography": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Geography",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "building_energy_label",
+              "building_statistical_area",
+              "building_average"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "property_type": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Property Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "annual_energy",
+          "energy_source",
+          "factor_scope1_kgco2e_per_kwh",
+          "factor_scope2_kgco2e_per_kwh",
+          "factor_source",
+          "factor_year",
+          "geography",
+          "property_type"
+        ],
+        "title": "BuildingEstimate",
+        "type": "object"
+      },
       "CategoryOut": {
         "properties": {
           "label": {
@@ -291,6 +530,50 @@
           "code"
         ],
         "title": "CodeIn",
+        "type": "object"
+      },
+      "Company": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "instrument": {
+            "enum": [
+              "listed_equity",
+              "corporate_bond",
+              "business_loan",
+              "unlisted_equity"
+            ],
+            "title": "Instrument",
+            "type": "string"
+          },
+          "kind": {
+            "const": "company",
+            "title": "Kind",
+            "type": "string"
+          },
+          "listed": {
+            "title": "Listed",
+            "type": "boolean"
+          },
+          "sector": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Sector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "country",
+          "sector",
+          "instrument",
+          "listed"
+        ],
+        "title": "Company",
         "type": "object"
       },
       "Credentials": {
@@ -575,6 +858,72 @@
         "title": "DisclosureRowOut",
         "type": "object"
       },
+      "Economic": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_turnover": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 1e-12,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Turnover"
+          },
+          "boundary_note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Boundary Note",
+            "type": "string"
+          },
+          "intensity": {
+            "$ref": "#/components/schemas/Intensity"
+          },
+          "method": {
+            "enum": [
+              "economic_revenue",
+              "economic_assets",
+              "economic_turnover"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "revenue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "turnover_source": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Source"
+          }
+        },
+        "required": [
+          "method",
+          "intensity",
+          "boundary_note"
+        ],
+        "title": "Economic",
+        "type": "object"
+      },
       "EmailIn": {
         "properties": {
           "email": {
@@ -588,6 +937,63 @@
           "email"
         ],
         "title": "EmailIn",
+        "type": "object"
+      },
+      "Excluded": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_class": {
+            "enum": [
+              "listed_equity_corporate_bonds",
+              "business_loans_unlisted_equity",
+              "project_finance",
+              "commercial_real_estate",
+              "mortgages",
+              "motor_vehicle_loans",
+              "sovereign_debt",
+              "use_of_proceeds",
+              "securitizations_structured_products",
+              "sub_sovereign_debt"
+            ],
+            "title": "Asset Class",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "outstanding": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "const": "excluded",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "name",
+          "asset_class",
+          "outstanding",
+          "reason"
+        ],
+        "title": "Excluded",
         "type": "object"
       },
       "ExportIn": {
@@ -740,6 +1146,41 @@
           "source"
         ],
         "title": "Exposure",
+        "type": "object"
+      },
+      "FX": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "portfolio_currency_per_unit": {
+            "maximum": 1000000000000.0,
+            "minimum": 1e-12,
+            "title": "Portfolio Currency Per Unit",
+            "type": "number"
+          },
+          "source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "portfolio_currency_per_unit",
+          "as_of",
+          "source"
+        ],
+        "title": "FX",
         "type": "object"
       },
       "FactorOut": {
@@ -961,6 +1402,228 @@
           "share"
         ],
         "title": "Hotspot",
+        "type": "object"
+      },
+      "Included": {
+        "additionalProperties": false,
+        "properties": {
+          "asset": {
+            "discriminator": {
+              "mapping": {
+                "building": "#/components/schemas/Building",
+                "company": "#/components/schemas/Company",
+                "project": "#/components/schemas/Project",
+                "sovereign": "#/components/schemas/Sovereign",
+                "vehicle": "#/components/schemas/Vehicle"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Company"
+              },
+              {
+                "$ref": "#/components/schemas/Project"
+              },
+              {
+                "$ref": "#/components/schemas/Building"
+              },
+              {
+                "$ref": "#/components/schemas/Vehicle"
+              },
+              {
+                "$ref": "#/components/schemas/Sovereign"
+              }
+            ],
+            "title": "Asset"
+          },
+          "asset_class": {
+            "$ref": "#/components/schemas/AssetClass"
+          },
+          "emissions": {
+            "discriminator": {
+              "mapping": {
+                "building_average": "#/components/schemas/BuildingEstimate",
+                "building_energy": "#/components/schemas/Physical",
+                "building_energy_label": "#/components/schemas/BuildingEstimate",
+                "building_statistical_area": "#/components/schemas/BuildingEstimate",
+                "economic_assets": "#/components/schemas/Economic",
+                "economic_revenue": "#/components/schemas/Economic",
+                "economic_turnover": "#/components/schemas/Economic",
+                "physical_energy": "#/components/schemas/Physical",
+                "physical_production": "#/components/schemas/Physical",
+                "reported": "#/components/schemas/Reported",
+                "vehicle_distance": "#/components/schemas/VehicleDistance",
+                "vehicle_fuel": "#/components/schemas/Physical"
+              },
+              "propertyName": "method"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reported"
+              },
+              {
+                "$ref": "#/components/schemas/Physical"
+              },
+              {
+                "$ref": "#/components/schemas/Economic"
+              },
+              {
+                "$ref": "#/components/schemas/BuildingEstimate"
+              },
+              {
+                "$ref": "#/components/schemas/VehicleDistance"
+              }
+            ],
+            "title": "Emissions"
+          },
+          "emissions_period_end": {
+            "format": "date",
+            "title": "Emissions Period End",
+            "type": "string"
+          },
+          "emissions_period_start": {
+            "format": "date",
+            "title": "Emissions Period Start",
+            "type": "string"
+          },
+          "emissions_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Emissions Year",
+            "type": "integer"
+          },
+          "id": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "missing_valuation_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing Valuation Reason"
+          },
+          "name": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "origination_date": {
+            "format": "date",
+            "title": "Origination Date",
+            "type": "string"
+          },
+          "outstanding": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "scope3": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Scope3"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "const": "included",
+            "title": "Status",
+            "type": "string"
+          },
+          "valuation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Valuation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "name",
+          "asset_class",
+          "outstanding",
+          "origination_date",
+          "valuation",
+          "asset",
+          "emissions_year",
+          "emissions_period_start",
+          "emissions_period_end",
+          "emissions"
+        ],
+        "title": "Included",
+        "type": "object"
+      },
+      "Intensity": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "factor_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Factor Year",
+            "type": "integer"
+          },
+          "geography": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Geography",
+            "type": "string"
+          },
+          "scope1_tco2e_per_unit": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Scope1 Tco2E Per Unit",
+            "type": "number"
+          },
+          "scope2_tco2e_per_unit": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Scope2 Tco2E Per Unit",
+            "type": "number"
+          },
+          "sector": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Sector",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope1_tco2e_per_unit",
+          "scope2_tco2e_per_unit",
+          "currency",
+          "factor_year",
+          "geography",
+          "sector",
+          "source"
+        ],
+        "title": "Intensity",
         "type": "object"
       },
       "InventoryDetail": {
@@ -1588,6 +2251,41 @@
         "title": "MethodTotal",
         "type": "object"
       },
+      "Money": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "as_of",
+          "source"
+        ],
+        "title": "Money",
+        "type": "object"
+      },
       "PasswordIn": {
         "properties": {
           "current_password": {
@@ -1865,43 +2563,88 @@
         "title": "PathwayOut",
         "type": "object"
       },
-      "Portfolio": {
+      "Physical": {
         "additionalProperties": false,
         "properties": {
-          "currency": {
-            "pattern": "^[A-Z]{3}$",
-            "title": "Currency",
-            "type": "string"
-          },
-          "exposures": {
+          "activities": {
             "items": {
-              "$ref": "#/components/schemas/Exposure"
+              "$ref": "#/components/schemas/Activity"
             },
-            "maxItems": 10000,
+            "maxItems": 200,
             "minItems": 1,
-            "title": "Exposures",
+            "title": "Activities",
             "type": "array"
           },
-          "name": {
-            "maxLength": 200,
+          "boundary_note": {
+            "maxLength": 2000,
             "minLength": 1,
-            "title": "Name",
+            "title": "Boundary Note",
             "type": "string"
           },
-          "reporting_year": {
-            "maximum": 2200.0,
-            "minimum": 1900.0,
-            "title": "Reporting Year",
-            "type": "integer"
+          "method": {
+            "enum": [
+              "physical_energy",
+              "physical_production",
+              "building_energy",
+              "vehicle_fuel"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "process_scope1_tco2e": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Process Scope1 Tco2E",
+            "type": "number"
+          },
+          "supplier_specific": {
+            "default": false,
+            "title": "Supplier Specific",
+            "type": "boolean"
           }
         },
         "required": [
-          "name",
-          "reporting_year",
-          "currency",
-          "exposures"
+          "method",
+          "activities",
+          "boundary_note",
+          "process_scope1_tco2e"
         ],
-        "title": "Portfolio",
+        "title": "Physical",
+        "type": "object"
+      },
+      "Project": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "kind": {
+            "const": "project",
+            "title": "Kind",
+            "type": "string"
+          },
+          "project_id": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Project Id",
+            "type": "string"
+          },
+          "sector": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Sector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "country",
+          "sector",
+          "project_id"
+        ],
+        "title": "Project",
         "type": "object"
       },
       "QualityBucket": {
@@ -1966,6 +2709,60 @@
           "workspace"
         ],
         "title": "Register",
+        "type": "object"
+      },
+      "Reported": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "const": "reported",
+            "title": "Method",
+            "type": "string"
+          },
+          "scope1_tco2e": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Scope1 Tco2E",
+            "type": "number"
+          },
+          "scope2_tco2e": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Scope2 Tco2E",
+            "type": "number"
+          },
+          "source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "verification_reference": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Reference"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "method",
+          "scope1_tco2e",
+          "scope2_tco2e",
+          "verified",
+          "source"
+        ],
+        "title": "Reported",
         "type": "object"
       },
       "ResetIn": {
@@ -2302,6 +3099,222 @@
           "target_year"
         ],
         "title": "Scenario",
+        "type": "object"
+      },
+      "Scope3": {
+        "additionalProperties": false,
+        "properties": {
+          "factor_currency": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor Currency"
+          },
+          "factor_year": {
+            "anyOf": [
+              {
+                "maximum": 2200.0,
+                "minimum": 1900.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor Year"
+          },
+          "geography": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geography"
+          },
+          "method": {
+            "enum": [
+              "reported",
+              "economic_revenue"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "revenue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "tco2e": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tco2E"
+          },
+          "tco2e_per_currency": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tco2E Per Currency"
+          },
+          "verification_reference": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Reference"
+          },
+          "verified": {
+            "default": false,
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "method",
+          "source"
+        ],
+        "title": "Scope3",
+        "type": "object"
+      },
+      "Sovereign": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary": {
+            "const": "territorial_production_excluding_lulucf",
+            "title": "Boundary",
+            "type": "string"
+          },
+          "consumption_source": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumption Source"
+          },
+          "consumption_tco2e": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumption Tco2E"
+          },
+          "country": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "gdp_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Gdp Year",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "sovereign",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lulucf_net_tco2e": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": -1e+30,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lulucf Net Tco2E"
+          },
+          "lulucf_source": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lulucf Source"
+          }
+        },
+        "required": [
+          "kind",
+          "country",
+          "boundary",
+          "gdp_year"
+        ],
+        "title": "Sovereign",
         "type": "object"
       },
       "SupplierInvite": {
@@ -2780,6 +3793,460 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "Valuation": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 1e-12,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "evic",
+              "total_equity_plus_debt",
+              "project_equity_plus_debt",
+              "total_assets",
+              "project_value_at_origination",
+              "property_value_at_origination",
+              "latest_property_value_frozen",
+              "vehicle_value_at_origination",
+              "ppp_adjusted_gdp"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "common_market_cap": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Common Market Cap"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "debt": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debt"
+          },
+          "equity": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": -1e+30,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equity"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "first_accounting_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Accounting Date"
+          },
+          "minority_interest": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minority Interest"
+          },
+          "preferred_market_cap": {
+            "anyOf": [
+              {
+                "maximum": 1e+30,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Market Cap"
+          },
+          "source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basis",
+          "currency",
+          "as_of",
+          "source"
+        ],
+        "title": "Valuation",
+        "type": "object"
+      },
+      "Vehicle": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{2}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "kind": {
+            "const": "vehicle",
+            "title": "Kind",
+            "type": "string"
+          },
+          "make_model": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Make Model"
+          },
+          "vehicle_id": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Vehicle Id",
+            "type": "string"
+          },
+          "vehicle_type": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Type"
+          }
+        },
+        "required": [
+          "kind",
+          "country",
+          "vehicle_id"
+        ],
+        "title": "Vehicle",
+        "type": "object"
+      },
+      "VehicleDistance": {
+        "additionalProperties": false,
+        "properties": {
+          "annual_distance_km": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Annual Distance Km",
+            "type": "number"
+          },
+          "distance_basis": {
+            "enum": [
+              "actual",
+              "local_statistics",
+              "regional_statistics"
+            ],
+            "title": "Distance Basis",
+            "type": "string"
+          },
+          "distance_source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Distance Source",
+            "type": "string"
+          },
+          "efficiency_basis": {
+            "enum": [
+              "make_model",
+              "vehicle_type",
+              "average_vehicle"
+            ],
+            "title": "Efficiency Basis",
+            "type": "string"
+          },
+          "efficiency_source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Efficiency Source",
+            "type": "string"
+          },
+          "electricity_factor_kgco2e_per_kwh": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Electricity Factor Kgco2E Per Kwh",
+            "type": "number"
+          },
+          "electricity_kwh_per_100km": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Electricity Kwh Per 100Km",
+            "type": "number"
+          },
+          "factor_source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Factor Source",
+            "type": "string"
+          },
+          "factor_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Factor Year",
+            "type": "integer"
+          },
+          "fuel_factor_kgco2e_per_litre": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Fuel Factor Kgco2E Per Litre",
+            "type": "number"
+          },
+          "fuel_litres_per_100km": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Fuel Litres Per 100Km",
+            "type": "number"
+          },
+          "geography": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Geography",
+            "type": "string"
+          },
+          "method": {
+            "const": "vehicle_distance",
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "annual_distance_km",
+          "distance_basis",
+          "distance_source",
+          "efficiency_basis",
+          "fuel_litres_per_100km",
+          "electricity_kwh_per_100km",
+          "fuel_factor_kgco2e_per_litre",
+          "electricity_factor_kgco2e_per_kwh",
+          "efficiency_source",
+          "factor_source",
+          "factor_year",
+          "geography"
+        ],
+        "title": "VehicleDistance",
+        "type": "object"
+      },
+      "openscope__pcaf__Portfolio": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "exposures": {
+            "items": {
+              "$ref": "#/components/schemas/Exposure"
+            },
+            "maxItems": 10000,
+            "minItems": 1,
+            "title": "Exposures",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "reporting_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Reporting Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "reporting_year",
+          "currency",
+          "exposures"
+        ],
+        "title": "Portfolio",
+        "type": "object"
+      },
+      "openscope__pcaf_v2__Portfolio": {
+        "additionalProperties": false,
+        "properties": {
+          "base_year_recalculation_policy": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Base Year Recalculation Policy",
+            "type": "string"
+          },
+          "boundary_description": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Boundary Description",
+            "type": "string"
+          },
+          "consolidation": {
+            "enum": [
+              "operational_control",
+              "financial_control"
+            ],
+            "title": "Consolidation",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "exposures": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "excluded": "#/components/schemas/Excluded",
+                  "included": "#/components/schemas/Included"
+                },
+                "propertyName": "status"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Included"
+                },
+                {
+                  "$ref": "#/components/schemas/Excluded"
+                }
+              ]
+            },
+            "maxItems": 10000,
+            "minItems": 1,
+            "title": "Exposures",
+            "type": "array"
+          },
+          "fx_rates": {
+            "items": {
+              "$ref": "#/components/schemas/FX"
+            },
+            "maxItems": 200,
+            "title": "Fx Rates",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "reporting_date": {
+            "format": "date",
+            "title": "Reporting Date",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 2,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "significance_threshold_percent": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Significance Threshold Percent",
+            "type": "number"
+          },
+          "standard_edition": {
+            "const": "PCAF-PartA-2025-third-edition-2026-01-15",
+            "title": "Standard Edition",
+            "type": "string"
+          },
+          "total_portfolio_outstanding": {
+            "maximum": 1e+30,
+            "minimum": 0.0,
+            "title": "Total Portfolio Outstanding",
+            "type": "number"
+          }
+        },
+        "required": [
+          "schema_version",
+          "standard_edition",
+          "name",
+          "reporting_date",
+          "currency",
+          "exposures",
+          "total_portfolio_outstanding",
+          "consolidation",
+          "boundary_description",
+          "base_year_recalculation_policy",
+          "significance_threshold_percent"
+        ],
+        "title": "Portfolio",
         "type": "object"
       }
     }
@@ -4909,7 +6376,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Portfolio"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/openscope__pcaf_v2__Portfolio"
+                  },
+                  {
+                    "$ref": "#/components/schemas/openscope__pcaf__Portfolio"
+                  }
+                ],
+                "title": "Body"
               }
             }
           },
@@ -4940,6 +6415,29 @@
           }
         },
         "summary": "Calculate",
+        "tags": [
+          "PCAF"
+        ]
+      }
+    },
+    "/api/pcaf/methodology": {
+      "get": {
+        "operationId": "methodology_api_pcaf_methodology_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Methodology Api Pcaf Methodology Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Methodology",
         "tags": [
           "PCAF"
         ]
@@ -4976,7 +6474,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Portfolio"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/openscope__pcaf_v2__Portfolio"
+                  },
+                  {
+                    "$ref": "#/components/schemas/openscope__pcaf__Portfolio"
+                  }
+                ],
+                "title": "Body"
               }
             }
           },
@@ -5051,6 +6557,29 @@
           }
         },
         "summary": "Portfolio",
+        "tags": [
+          "PCAF"
+        ]
+      }
+    },
+    "/api/pcaf/templates": {
+      "get": {
+        "operationId": "pcaf_templates_api_pcaf_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Pcaf Templates Api Pcaf Templates Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pcaf Templates",
         "tags": [
           "PCAF"
         ]

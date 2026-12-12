@@ -16,6 +16,7 @@ TENANT_TABLES = (
     "audit_entries",
     "tenant_supplier_memory",
     "pcaf_portfolios",
+    "pcaf_valuation_locks",
     "supplier_requests",
     "security_events",
 )
@@ -41,6 +42,15 @@ def install(engine: Engine) -> None:
                 text(
                     f'CREATE POLICY tenant_access ON "{table}" AS PERMISSIVE '
                     "FOR ALL USING (true) WITH CHECK (true)"
+                )
+            )
+        for operation in ("UPDATE", "DELETE"):
+            policy = f"immutable_{operation.lower()}"
+            conn.execute(text(f"DROP POLICY IF EXISTS {policy} ON pcaf_valuation_locks"))
+            conn.execute(
+                text(
+                    f"CREATE POLICY {policy} ON pcaf_valuation_locks AS RESTRICTIVE "
+                    f"FOR {operation} USING (false)"
                 )
             )
         # Global capability resolver is populated by the schema owner before normal service.

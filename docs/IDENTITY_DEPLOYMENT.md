@@ -62,9 +62,9 @@ migration is off by default. Never serve requests as the migration owner.
 
 ### RLS threat boundary
 
-RLS covers nine tenant-data tables: inventories, results, classification runs/lines/audits,
-supplier memory, portfolios, supplier requests and security events. Tenant identity is set
-transaction-locally after authenticated user or supplier-capability resolution. Pool reuse
+RLS covers ten tenant-data tables: inventories, results, classification runs/lines/audits,
+supplier memory, portfolios, frozen PCAF valuation baselines, supplier requests and security
+events. Tenant identity is set transaction-locally after authenticated user or supplier-capability resolution. Pool reuse
 cannot inherit the prior transaction's tenant. An extra permissive policy cannot override
 the restrictive tenant boundary. Composite parent constraints reject cross-tenant links.
 
@@ -176,3 +176,11 @@ body erasure; no real provider credentials/inbox were available. No SSO, WebAuth
 phishing-resistant MFA, key-rotation UI, external security-log sink or independent
 penetration test is claimed. TOTP is useful MFA, not phishing-resistant MFA. These controls
 must be configured and operated; passing tests does not establish enterprise certification.
+
+## PCAF milestone migration
+
+The versioned PCAF increment adds `pcaf_valuation_locks` as the tenth RLS-protected table.
+Run the controlled owner migration and re-grant runtime DML on new tables before starting
+the updated API. Restrictive UPDATE/DELETE policies keep baseline rows immutable even
+though general runtime grants include DML. Do not skip migration or run as owner to get
+past startup validation. See [PCAF methodology](PCAF_METHODOLOGY.md).

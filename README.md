@@ -357,16 +357,19 @@ MIT © Sabawoon Daqiq
 ## Financed emissions, XBRL, private workspaces and supplier engagement
 
 The dashboard includes **PCAF**, **XBRL tagging**, **Suppliers** and **Workspace** pages.
-PCAF supports supplied-emissions attribution for seven asset classes, persisted portfolios,
-weighted quality and Scope 3 coverage. ESRS export provides version-pinned **partial**
+PCAF now provides versioned methods for the original seven asset classes: asset-specific
+inputs, reported/physical/economic estimation, dated valuation and explicit FX, separate
+Scope 3 quality, reconciled exclusions and immutable snapshots. The current standard has
+additional unsupported methods/classes, exposed in the coverage report. See
+[PCAF methodology and controls](docs/PCAF_METHODOLOGY.md). ESRS export provides version-pinned **partial**
 2024 E1-6 XBRL tagging with an explicit coverage report (not a complete filing package).
 Supplier invitations support expiring private links, submissions and internal review.
 
 Authentication, verified email and MFA are **on by default**; public registration is **off**.
 Use trusted provisioning and a restricted PostgreSQL role before accepting private data.
 See [identity deployment](docs/IDENTITY_DEPLOYMENT.md) and the [coverage audit](docs/audit/AUDIT.md).
-**Legacy/demo mode is shared and must not contain confidential data**. PCAF completeness,
-richer supplier workflows and broader XBRL remain later phases, not full-standard claims.
+**Legacy/demo mode is shared and must not contain confidential data**. The PCAF methodology/valuation/currency increment is delivered with explicit coverage limits.
+Richer supplier workflows come next, then broader XBRL; no full-standard compliance is claimed.
 
 See [setup, API contracts, methodology, security and limitations](docs/ENTERPRISE_FEATURES.md)
 and the [implementation plan](docs/IMPLEMENTATION_PLAN.md).

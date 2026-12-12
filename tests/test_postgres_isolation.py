@@ -207,3 +207,56 @@ def test_permissive_policy_cannot_override_restrictive_tenant_boundary(postgres)
     finally:
         with migration.engine.begin() as c:
             c.execute(text("DROP POLICY accidental_permissive ON inventories"))
+
+
+def test_pcaf_frozen_valuation_concurrency_and_rls(postgres):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from test_pcaf_v2_api import frozen
+    from test_workspaces import register
+
+    runtime, _, url = postgres
+    app = create_app(
+        Settings(
+            db_url=url,
+            registration_enabled=True,
+            require_mfa=False,
+            require_verified_email=False,
+            cookie_secure=False,
+        )
+    )
+    a, b = TestClient(app), TestClient(app)
+    user_a = register(a, "pcaf-freeze-a@example.org")
+    user_b = register(b, "pcaf-freeze-b@example.org")
+    barrier = Barrier(2)
+
+    def save(amount):
+        # Separate clients/connections, same authenticated tenant, competing first valuations.
+        client = TestClient(app)
+        client.cookies.update(a.cookies)
+        payload = frozen()
+        payload["exposures"][0]["valuation"]["amount"] = amount
+        barrier.wait()
+        return client.post("/api/pcaf/portfolios", json=payload).status_code
+
+    with ThreadPoolExecutor(2) as workers:
+        statuses = list(workers.map(save, (1100, 1200)))
+    assert sorted(statuses) == [201, 409]
+    assert len(a.get("/api/pcaf/portfolios").json()) == 1
+    assert b.post("/api/pcaf/portfolios", json=frozen()).status_code == 201
+    with runtime.engine.begin() as c:
+        c.execute(
+            text("SELECT set_config('openscope.tenant_id', :t, true)"),
+            {"t": user_a["workspace_id"]},
+        )
+        assert len(c.execute(text("SELECT * FROM pcaf_valuation_locks")).all()) == 1
+        assert c.execute(text("UPDATE pcaf_valuation_locks SET valuation='{}'")).rowcount == 0
+        assert c.execute(text("DELETE FROM pcaf_valuation_locks")).rowcount == 0
+        assert (
+            c.execute(
+                text("SELECT * FROM pcaf_valuation_locks WHERE tenant_id=:t"),
+                {"t": user_b["workspace_id"]},
+            ).all()
+            == []
+        )

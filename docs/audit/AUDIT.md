@@ -1,3 +1,8 @@
+> **Historical audit/identity increment at `e9bd939`.** The next PCAF engineering increment
+> is now implemented: see [PCAF methodology](../PCAF_METHODOLOGY.md) and
+> [verification](../PCAF_VERIFICATION.md). Open findings below describe the baseline and
+> phase-1 acceptance gates; they are retained rather than silently rewritten.
+
 # Coverage and correctness audit — identity-first increment
 
 ## Scope and order

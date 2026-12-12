@@ -19,13 +19,13 @@ test('workspace login, PCAF, XBRL, supplier portal and tenant isolation work in 
   await page.getByRole('link', { name: 'PCAF', exact: true }).click();
   await page.getByRole('button', { name: 'Calculate & save' }).click();
   await expect(page.getByRole('region', { name: 'Financed emissions result' })).toContainText(
-    '120 tCO₂e',
+    '420 tCO₂e',
   );
   await expect(page.getByRole('button', { name: 'Example portfolio · 2025' })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Example portfolio · 2025' }).click();
   await expect(page.getByRole('region', { name: 'Financed emissions result' })).toContainText(
-    '120 tCO₂e',
+    '420 tCO₂e',
   );
 
   const demo = await page.request.post('/api/demo');

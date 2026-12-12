@@ -691,6 +691,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pcaf/methodology": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Methodology */
+        get: operations["methodology_api_pcaf_methodology_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pcaf/portfolios": {
         parameters: {
             query?: never;
@@ -718,6 +735,23 @@ export interface paths {
         };
         /** Portfolio */
         get: operations["portfolio_api_pcaf_portfolios__portfolio_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pcaf/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pcaf Templates */
+        get: operations["pcaf_templates_api_pcaf_templates_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -800,6 +834,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Activity */
+        Activity: {
+            /** Activity Source */
+            activity_source: string;
+            /** Factor Kgco2E Per Unit */
+            factor_kgco2e_per_unit: number;
+            /** Factor Source */
+            factor_source: string;
+            /**
+             * Factor Unit
+             * @enum {string}
+             */
+            factor_unit: "kWh" | "litre" | "kg" | "tonne" | "m3" | "unit" | "passenger_km" | "tonne_km";
+            /** Factor Year */
+            factor_year: number;
+            /** Geography */
+            geography: string;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Scope
+             * @enum {integer}
+             */
+            scope: 1 | 2;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "kWh" | "litre" | "kg" | "tonne" | "m3" | "unit" | "passenger_km" | "tonne_km";
+        };
         /** Analytics */
         Analytics: {
             /** By Method */
@@ -887,6 +951,50 @@ export interface components {
              */
             use_llm: boolean;
         };
+        /** Building */
+        Building: {
+            /** Country */
+            country: string;
+            /** Energy Label */
+            energy_label?: string | null;
+            /** Energy Label Source */
+            energy_label_source?: string | null;
+            /** Floor Area M2 */
+            floor_area_m2?: number | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "building";
+            /** Property Id */
+            property_id: string;
+            /** Property Type */
+            property_type: string;
+        };
+        /** BuildingEstimate */
+        BuildingEstimate: {
+            /** Annual Energy */
+            annual_energy: number;
+            /** Energy Source */
+            energy_source: string;
+            /** Factor Scope1 Kgco2E Per Kwh */
+            factor_scope1_kgco2e_per_kwh: number;
+            /** Factor Scope2 Kgco2E Per Kwh */
+            factor_scope2_kgco2e_per_kwh: number;
+            /** Factor Source */
+            factor_source: string;
+            /** Factor Year */
+            factor_year: number;
+            /** Geography */
+            geography: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "building_average" | "building_energy_label" | "building_statistical_area";
+            /** Property Type */
+            property_type: string;
+        };
         /** CategoryOut */
         CategoryOut: {
             /** Label */
@@ -916,6 +1024,25 @@ export interface components {
         CodeIn: {
             /** Code */
             code: string;
+        };
+        /** Company */
+        Company: {
+            /** Country */
+            country: string;
+            /**
+             * Instrument
+             * @enum {string}
+             */
+            instrument: "listed_equity" | "corporate_bond" | "business_loan" | "unlisted_equity";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "company";
+            /** Listed */
+            listed: boolean;
+            /** Sector */
+            sector: string;
         };
         /** Credentials */
         Credentials: {
@@ -998,10 +1125,46 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** Economic */
+        Economic: {
+            /** Asset Turnover */
+            asset_turnover?: number | null;
+            /** Boundary Note */
+            boundary_note: string;
+            intensity: components["schemas"]["Intensity"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "economic_assets" | "economic_revenue" | "economic_turnover";
+            revenue?: components["schemas"]["Money"] | null;
+            /** Turnover Source */
+            turnover_source?: string | null;
+        };
         /** EmailIn */
         EmailIn: {
             /** Email */
             email: string;
+        };
+        /** Excluded */
+        Excluded: {
+            /**
+             * Asset Class
+             * @enum {string}
+             */
+            asset_class: "listed_equity_corporate_bonds" | "business_loans_unlisted_equity" | "project_finance" | "commercial_real_estate" | "mortgages" | "motor_vehicle_loans" | "sovereign_debt" | "use_of_proceeds" | "securitizations_structured_products" | "sub_sovereign_debt";
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            outstanding: components["schemas"]["Money"];
+            /** Reason */
+            reason: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "excluded";
         };
         /** ExportIn */
         ExportIn: {
@@ -1051,6 +1214,20 @@ export interface components {
             scope2_tco2e: number;
             /** Scope3 Tco2E */
             scope3_tco2e?: number | null;
+            /** Source */
+            source: string;
+        };
+        /** FX */
+        FX: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Currency */
+            currency: string;
+            /** Portfolio Currency Per Unit */
+            portfolio_currency_per_unit: number;
             /** Source */
             source: string;
         };
@@ -1115,6 +1292,62 @@ export interface components {
             share: number;
             /** Tco2E */
             tco2e: number;
+        };
+        /** Included */
+        Included: {
+            /** Asset */
+            asset: components["schemas"]["Company"] | components["schemas"]["Project"] | components["schemas"]["Building"] | components["schemas"]["Vehicle"] | components["schemas"]["Sovereign"];
+            asset_class: components["schemas"]["AssetClass"];
+            /** Emissions */
+            emissions: components["schemas"]["Reported"] | components["schemas"]["Physical"] | components["schemas"]["Economic"] | components["schemas"]["BuildingEstimate"] | components["schemas"]["VehicleDistance"];
+            /**
+             * Emissions Period End
+             * Format: date
+             */
+            emissions_period_end: string;
+            /**
+             * Emissions Period Start
+             * Format: date
+             */
+            emissions_period_start: string;
+            /** Emissions Year */
+            emissions_year: number;
+            /** Id */
+            id: string;
+            /** Missing Valuation Reason */
+            missing_valuation_reason?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Origination Date
+             * Format: date
+             */
+            origination_date: string;
+            outstanding: components["schemas"]["Money"];
+            scope3?: components["schemas"]["Scope3"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "included";
+            valuation: components["schemas"]["Valuation"] | null;
+        };
+        /** Intensity */
+        Intensity: {
+            /** Currency */
+            currency: string;
+            /** Factor Year */
+            factor_year: number;
+            /** Geography */
+            geography: string;
+            /** Scope1 Tco2E Per Unit */
+            scope1_tco2e_per_unit: number;
+            /** Scope2 Tco2E Per Unit */
+            scope2_tco2e_per_unit: number;
+            /** Sector */
+            sector: string;
+            /** Source */
+            source: string;
         };
         /** InventoryDetail */
         InventoryDetail: {
@@ -1339,6 +1572,20 @@ export interface components {
             /** Tco2E */
             tco2e: number;
         };
+        /** Money */
+        Money: {
+            /** Amount */
+            amount: number;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Currency */
+            currency: string;
+            /** Source */
+            source: string;
+        };
         /** PasswordIn */
         PasswordIn: {
             /** Current Password */
@@ -1442,16 +1689,38 @@ export interface components {
             /** Years */
             years: number[];
         };
-        /** Portfolio */
-        Portfolio: {
-            /** Currency */
-            currency: string;
-            /** Exposures */
-            exposures: components["schemas"]["Exposure"][];
-            /** Name */
-            name: string;
-            /** Reporting Year */
-            reporting_year: number;
+        /** Physical */
+        Physical: {
+            /** Activities */
+            activities: components["schemas"]["Activity"][];
+            /** Boundary Note */
+            boundary_note: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "building_energy" | "physical_energy" | "physical_production" | "vehicle_fuel";
+            /** Process Scope1 Tco2E */
+            process_scope1_tco2e: number;
+            /**
+             * Supplier Specific
+             * @default false
+             */
+            supplier_specific: boolean;
+        };
+        /** Project */
+        Project: {
+            /** Country */
+            country: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "project";
+            /** Project Id */
+            project_id: string;
+            /** Sector */
+            sector: string;
         };
         /** QualityBucket */
         QualityBucket: {
@@ -1472,6 +1741,24 @@ export interface components {
             totp_code?: string | null;
             /** Workspace */
             workspace: string;
+        };
+        /** Reported */
+        Reported: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "reported";
+            /** Scope1 Tco2E */
+            scope1_tco2e: number;
+            /** Scope2 Tco2E */
+            scope2_tco2e: number;
+            /** Source */
+            source: string;
+            /** Verification Reference */
+            verification_reference?: string | null;
+            /** Verified */
+            verified: boolean;
         };
         /** ResetIn */
         ResetIn: {
@@ -1619,6 +1906,61 @@ export interface components {
             target_rate_scope3: number;
             /** Target Year */
             target_year: number;
+        };
+        /** Scope3 */
+        Scope3: {
+            /** Factor Currency */
+            factor_currency?: string | null;
+            /** Factor Year */
+            factor_year?: number | null;
+            /** Geography */
+            geography?: string | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "reported" | "economic_revenue";
+            revenue?: components["schemas"]["Money"] | null;
+            /** Sector */
+            sector?: string | null;
+            /** Source */
+            source: string;
+            /** Tco2E */
+            tco2e?: number | null;
+            /** Tco2E Per Currency */
+            tco2e_per_currency?: number | null;
+            /** Verification Reference */
+            verification_reference?: string | null;
+            /**
+             * Verified
+             * @default false
+             */
+            verified: boolean;
+        };
+        /** Sovereign */
+        Sovereign: {
+            /**
+             * Boundary
+             * @constant
+             */
+            boundary: "territorial_production_excluding_lulucf";
+            /** Consumption Source */
+            consumption_source?: string | null;
+            /** Consumption Tco2E */
+            consumption_tco2e?: number | null;
+            /** Country */
+            country: string;
+            /** Gdp Year */
+            gdp_year: number;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "sovereign";
+            /** Lulucf Net Tco2E */
+            lulucf_net_tco2e?: number | null;
+            /** Lulucf Source */
+            lulucf_source?: string | null;
         };
         /** SupplierInvite */
         SupplierInvite: {
@@ -1783,6 +2125,143 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** Valuation */
+        Valuation: {
+            /** Amount */
+            amount?: number | null;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "evic" | "total_equity_plus_debt" | "project_equity_plus_debt" | "total_assets" | "project_value_at_origination" | "property_value_at_origination" | "latest_property_value_frozen" | "vehicle_value_at_origination" | "ppp_adjusted_gdp";
+            /** Common Market Cap */
+            common_market_cap?: number | null;
+            /** Currency */
+            currency: string;
+            /** Debt */
+            debt?: number | null;
+            /** Equity */
+            equity?: number | null;
+            /** Fallback Reason */
+            fallback_reason?: string | null;
+            /** First Accounting Date */
+            first_accounting_date?: string | null;
+            /** Minority Interest */
+            minority_interest?: number | null;
+            /** Preferred Market Cap */
+            preferred_market_cap?: number | null;
+            /** Source */
+            source: string;
+        };
+        /** Vehicle */
+        Vehicle: {
+            /** Country */
+            country: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "vehicle";
+            /** Make Model */
+            make_model?: string | null;
+            /** Vehicle Id */
+            vehicle_id: string;
+            /** Vehicle Type */
+            vehicle_type?: string | null;
+        };
+        /** VehicleDistance */
+        VehicleDistance: {
+            /** Annual Distance Km */
+            annual_distance_km: number;
+            /**
+             * Distance Basis
+             * @enum {string}
+             */
+            distance_basis: "actual" | "local_statistics" | "regional_statistics";
+            /** Distance Source */
+            distance_source: string;
+            /**
+             * Efficiency Basis
+             * @enum {string}
+             */
+            efficiency_basis: "make_model" | "vehicle_type" | "average_vehicle";
+            /** Efficiency Source */
+            efficiency_source: string;
+            /** Electricity Factor Kgco2E Per Kwh */
+            electricity_factor_kgco2e_per_kwh: number;
+            /** Electricity Kwh Per 100Km */
+            electricity_kwh_per_100km: number;
+            /** Factor Source */
+            factor_source: string;
+            /** Factor Year */
+            factor_year: number;
+            /** Fuel Factor Kgco2E Per Litre */
+            fuel_factor_kgco2e_per_litre: number;
+            /** Fuel Litres Per 100Km */
+            fuel_litres_per_100km: number;
+            /** Geography */
+            geography: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "vehicle_distance";
+        };
+        /** Portfolio */
+        openscope__pcaf__Portfolio: {
+            /** Currency */
+            currency: string;
+            /** Exposures */
+            exposures: components["schemas"]["Exposure"][];
+            /** Name */
+            name: string;
+            /** Reporting Year */
+            reporting_year: number;
+        };
+        /** Portfolio */
+        openscope__pcaf_v2__Portfolio: {
+            /** Base Year Recalculation Policy */
+            base_year_recalculation_policy: string;
+            /** Boundary Description */
+            boundary_description: string;
+            /**
+             * Consolidation
+             * @enum {string}
+             */
+            consolidation: "operational_control" | "financial_control";
+            /** Currency */
+            currency: string;
+            /** Exposures */
+            exposures: (components["schemas"]["Included"] | components["schemas"]["Excluded"])[];
+            /** Fx Rates */
+            fx_rates?: components["schemas"]["FX"][];
+            /** Name */
+            name: string;
+            /**
+             * Reporting Date
+             * Format: date
+             */
+            reporting_date: string;
+            /**
+             * Schema Version
+             * @constant
+             */
+            schema_version: 2;
+            /** Significance Threshold Percent */
+            significance_threshold_percent: number;
+            /**
+             * Standard Edition
+             * @constant
+             */
+            standard_edition: "PCAF-PartA-2025-third-edition-2026-01-15";
+            /** Total Portfolio Outstanding */
+            total_portfolio_outstanding: number;
         };
     };
     responses: never;
@@ -3116,7 +3595,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Portfolio"];
+                "application/json": components["schemas"]["openscope__pcaf_v2__Portfolio"] | components["schemas"]["openscope__pcaf__Portfolio"];
             };
         };
         responses: {
@@ -3138,6 +3617,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    methodology_api_pcaf_methodology_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -3173,7 +3674,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Portfolio"];
+                "application/json": components["schemas"]["openscope__pcaf_v2__Portfolio"] | components["schemas"]["openscope__pcaf__Portfolio"];
             };
         };
         responses: {
@@ -3228,6 +3729,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pcaf_templates_api_pcaf_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

@@ -167,6 +167,15 @@ class PortfolioRow(TenantOwned, Base):
     result: Mapped[dict[str, Any]]
 
 
+class PcafValuationLock(TenantOwned, Base):
+    """First saved fallback property valuation, immutable through the application."""
+
+    __tablename__ = "pcaf_valuation_locks"
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True, default="legacy")
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    valuation: Mapped[dict[str, Any]]
+
+
 class SupplierRequest(TenantOwned, Base):
     __tablename__ = "supplier_requests"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -256,6 +265,8 @@ def _tenant_filter(state: Any) -> None:
 def _tenant_write(session: Session, *_: Any) -> None:
     tenant = session.info.get("tenant_id", "legacy")
     for obj in session.new | session.dirty | session.deleted:
+        if isinstance(obj, PcafValuationLock) and obj not in session.new:
+            raise ValueError("Frozen PCAF valuations cannot be mutated or deleted")
         if isinstance(obj, TenantOwned):
             if obj in session.new and obj.tenant_id is None:
                 obj.tenant_id = tenant

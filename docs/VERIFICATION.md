@@ -1,3 +1,6 @@
+> **Latest milestone:** [PCAF methodology/valuation/currency verification](PCAF_VERIFICATION.md).
+> This file retains the preceding audit/identity increment's verification history.
+
 # Current verification — audit and identity/isolation increment
 
 Base: `c2bbe3ec6ceaab06cb8f153e444a7ff9a34d6b52`, branch `hardening/audit-identity`.

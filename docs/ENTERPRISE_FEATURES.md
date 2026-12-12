@@ -11,48 +11,24 @@ Historic records remain `legacy` and are not assigned to new users. Back up befo
 controlled migration. SQLite provides ORM-only isolation; use the restricted PostgreSQL
 role from the deployment guide for confidential data.
 
-## PCAF financed emissions
+## PCAF financed emissions — current versioned milestone
 
-Dashboard: `/pcaf`. Library: `openscope.pcaf`. API:
+Use [PCAF methodology and financial controls](PCAF_METHODOLOGY.md) and
+[current PCAF verification](PCAF_VERIFICATION.md). The dashboard now uses schema version 2:
+asset-specific data, explicit reporting/origination/valuation dates, sourced currency rates,
+reported/physical/economic estimation methods, separate Scope 3 quality and reconciled
+portfolio exclusions. Old unversioned snapshots remain viewable and explicitly legacy.
 
-- `POST /api/pcaf/calculate` validates and calculates without persistence.
-- `POST /api/pcaf/portfolios` calculates and saves an auditable input/result snapshot.
-- `GET /api/pcaf/portfolios` and `GET /api/pcaf/portfolios/{id}` retrieve workspace snapshots.
+- `GET /api/pcaf/methodology`: pinned standard and honest coverage matrix.
+- `GET /api/pcaf/templates`: 36 **synthetic** validated class/method templates.
+- `POST /api/pcaf/calculate`: validate/calculate without saving.
+- `POST /api/pcaf/portfolios`: persist a new normalized input/result snapshot.
+- `GET /api/pcaf/portfolios` and `GET /api/pcaf/portfolios/{id}`: tenant-scoped retrieval.
 
-Use `examples/pcaf_portfolio.json` as a request body. Monetary values in a portfolio must
-share currency and compatible valuation dates; emissions are always **tonnes CO2e**, not
-kg. Attribution is outstanding amount / denominator, applied independently to supplied
-Scope 1, 2 and 3. Accepted asset classes and explicit denominator bases:
-
-| Asset class | API value | Denominator |
-|---|---|---|
-| Listed equity and corporate bonds | `listed_equity_corporate_bonds` | `evic` (enterprise value including cash) |
-| Business loans and unlisted equity | `business_loans_unlisted_equity` | `total_equity_plus_debt` |
-| Project finance | `project_finance` | `project_equity_plus_debt` |
-| Commercial real estate | `commercial_real_estate` | `property_value_at_origination` |
-| Mortgages | `mortgages` | `property_value_at_origination` |
-| Motor vehicle loans | `motor_vehicle_loans` | `vehicle_value_at_origination` |
-| Sovereign debt | `sovereign_debt` | `ppp_adjusted_gdp` |
-
-For business lending to listed borrowers, use the EVIC-based listed-company method;
-this module's business-loan method explicitly covers the unlisted equity-plus-debt basis.
-For property/vehicle lending, factors above 100% are capped at 1. Other inconsistent
-exposures above their denominator are rejected. Supply the appropriate underlying asset
-emissions boundary (e.g. building operational emissions for property). Sovereign users
-must supply production-based emissions excluding LULUCF on the sovereign Scope 1 input;
-consumption-based and LULUCF disclosures are not calculated here.
-
-The result contains scope totals, line traces and warnings, exposure-weighted quality
-(1 best, 5 weakest), and Scope 3 exposure coverage. Missing Scope 3 is `null`, never a
-measured zero; the known Scope 3 subtotal excludes missing values and explicitly reports
-coverage. Zero-exposure portfolios return null weighted quality/coverage. Quality is
-user-assessed, not inferred or certified. Different emissions/reporting years are flagged.
-
-Reference: [PCAF Global GHG Accounting and Reporting Standard, Part A]
-(https://carbonaccountingfinancials.com/standard). This implementation is a supplied-data
-attribution module, not complete support for every PCAF estimation option, sector factor,
-asset-class disclosure, securitisation, facilitated emission or avoided-emission method.
-It does not silently add its results to existing inventories (avoiding double counting).
+Start with `examples/pcaf_v2_portfolio.json`. The edition pin is PCAF Part A 2025,
+January 2026 document revision. There are seven calculated asset classes, not all ten
+in that edition; unsupported positions must be disclosed as exclusions with reasons.
+This is not certification or complete PCAF/filing compliance.
 
 ## ESRS XBRL tagging
 

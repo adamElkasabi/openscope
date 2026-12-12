@@ -137,6 +137,13 @@ def calculate(portfolio: Portfolio) -> dict[str, Any]:
         if outstanding
         else None,
         "lines": lines,
-        "basis": "PCAF Part A attribution; supplied emissions and user-assessed quality. "
+        "schema_version": 1,
+        "calculation_complete": False,
+        "filing_compliant": False,
+        "migration_required": (
+            "Legacy arithmetic only; supply dates, currencies, evidence and methods in schema v2."
+        ),
+        "basis": "LEGACY (unversioned): PCAF attribution; supplied emissions "
+        "and user-assessed quality. "
         "Scope 3 totals cover supplied values only. Not a certification.",
     }
