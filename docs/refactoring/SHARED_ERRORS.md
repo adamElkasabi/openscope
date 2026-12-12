@@ -77,3 +77,10 @@ Current disclosures remain partial (35 mappings / 20 numeric concepts; formula
 completeness disabled, `filing_compliant=false`), PCAF remains 7 of 10 asset classes,
 and workflow support does not constitute assurance. Supplier fake-scanner/mail and
 operator-configuration limitations remain unchanged. The genuine demo is untouched.
+
+## Subsequent shared-kernel completion
+
+Units, GWP and pure money/file-adapter leaves are now completed in separately
+verified steps. See [SHARED_KERNEL.md](SHARED_KERNEL.md) for the finished milestone,
+latest **504-test** single-process result and the remaining architecture/product
+boundaries. The historical results above describe the earlier error-only step.

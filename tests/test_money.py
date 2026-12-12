@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import pytest
 
 from openscope import (
@@ -13,7 +11,7 @@ from openscope import (
     Scope2Method,
     Scope3Category,
 )
-from openscope.money import FXTable, PriceIndex, SpendNormalisationError, SpendNormaliser
+from openscope.shared.money import FXTable, PriceIndex, SpendNormalisationError, SpendNormaliser
 
 # Round numbers for testing only — not real exchange rates or price indices.
 FX = FXTable({(2025, "EUR", "USD"): 1.10})
@@ -42,19 +40,6 @@ def spend(**kw: object) -> ActivityRecord:
     return ActivityRecord.model_validate(base | kw)
 
 
-def test_fx_inverse_and_identity() -> None:
-    assert FX.rate(2025, "USD", "EUR") == pytest.approx(1 / 1.10)
-    assert FX.rate(2025, "GBP", "gbp") == 1.0
-    with pytest.raises(SpendNormalisationError):
-        FX.rate(2024, "EUR", "USD")
-
-
-def test_normalise_converts_then_deflates() -> None:
-    qty, trace = SpendNormaliser(FX, PRICES).normalise(1000, "EUR", 2025, "USD", 2022)
-    assert qty == pytest.approx(1000 * 1.10 * 100 / 110)
-    assert len(trace) == 2
-
-
 def test_engine_applies_normalisation() -> None:
     calc = Calculator(FactorRegistry(), spend_normaliser=SpendNormaliser(FX, PRICES))
     r = calc.calculate(spend(), FACTOR)
@@ -77,16 +62,6 @@ def test_year_mismatch_without_normaliser_warns() -> None:
 def test_spend_year_defaults_to_period() -> None:
     a = spend(price_year=None, period_start="2024-01-01", period_end="2024-12-31")
     assert a.spend_year == 2024
-
-
-def test_csv_loaders(tmp_path: Path) -> None:
-    fx = tmp_path / "fx.csv"
-    fx.write_text("year,from,to,rate\n2025,EUR,USD,1.1\n")
-    pi = tmp_path / "pi.csv"
-    pi.write_text("currency,year,index\nUSD,2022,100\nUSD,2025,110\n")
-    n = SpendNormaliser(FXTable.from_csv(fx), PriceIndex.from_csv(pi))
-    qty, _ = n.normalise(1000, "EUR", 2025, "USD", 2022)
-    assert qty == pytest.approx(1000.0)
 
 
 # -- Scope 2 market-based fallback ----------------------------------------------------------

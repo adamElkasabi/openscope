@@ -1,0 +1,87 @@
+{
+  "milestone": "ADR-001 shared kernel 1a-1d",
+  "prior_error_leaf": "b6a5621",
+  "leaf_checks": [
+    {
+      "leaf": "units",
+      "backend_mode": "normal single-process pytest",
+      "passed": 458,
+      "postgresql_restricted_role_cases": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "ruff": "passed",
+      "format": "passed",
+      "google_docstrings_annotations": "passed",
+      "mypy_src_tests": {
+        "passed": true,
+        "files": 91
+      },
+      "openapi_generated_types": "byte-identical",
+      "frontend": {
+        "prettier": "passed",
+        "tsc_noemit": "passed",
+        "angular_unit_passed": 13,
+        "production_build": "passed",
+        "public_demo_playwright_passed": 27,
+        "authenticated_playwright_passed": 5
+      }
+    },
+    {
+      "leaf": "gwp",
+      "backend_mode": "normal single-process pytest",
+      "passed": 472,
+      "postgresql_restricted_role_cases": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "ruff": "passed",
+      "format": "passed",
+      "google_docstrings_annotations": "passed",
+      "mypy_src_tests": {
+        "passed": true,
+        "files": 93
+      },
+      "openapi_generated_types": "byte-identical",
+      "frontend": {
+        "prettier": "passed",
+        "tsc_noemit": "passed",
+        "angular_unit_passed": 13,
+        "production_build": "passed",
+        "public_demo_playwright_passed": 27,
+        "authenticated_playwright_passed": 5
+      }
+    },
+    {
+      "leaf": "money",
+      "backend_mode": "normal single-process pytest",
+      "passed": 504,
+      "postgresql_restricted_role_cases": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "ruff": "passed",
+      "format": "passed",
+      "google_docstrings_annotations": "passed",
+      "mypy_src_tests": {
+        "passed": true,
+        "files": 100
+      },
+      "openapi_generated_types": "byte-identical",
+      "frontend": {
+        "prettier": "passed",
+        "tsc_noemit": "passed",
+        "angular_unit_passed": 13,
+        "production_build": "passed",
+        "public_demo_playwright_passed": 27,
+        "authenticated_playwright_passed": 5
+      }
+    }
+  ],
+  "wheel_smoke": "passed; isolated Python imports, bundled factors and real calculation from built wheel",
+  "hosted_ci": "not run",
+  "demo_8000": "untouched",
+  "standards_expansion": false,
+  "reporting_version_control_feature": "pending",
+  "organization_activity_evidence_lineage_feature": "pending"
+}

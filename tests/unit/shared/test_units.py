@@ -1,6 +1,6 @@
 import pytest
 
-from openscope import units
+from openscope.shared import units
 from openscope.shared.errors import UnitError
 
 

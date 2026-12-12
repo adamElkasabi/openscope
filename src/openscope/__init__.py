@@ -4,7 +4,6 @@ __version__ = "0.15.0"
 
 from openscope.engine import BatchResult, Calculator  # noqa: E402
 from openscope.factors import FactorRegistry  # noqa: E402
-from openscope.gwp import GWPSet  # noqa: E402
 from openscope.inventory import Inventory  # noqa: E402
 from openscope.models import (  # noqa: E402
     ActivityRecord,
@@ -16,6 +15,7 @@ from openscope.models import (  # noqa: E402
     Scope2Method,
     Scope3Category,
 )
+from openscope.shared.gwp import GWPSet  # noqa: E402
 
 __all__ = [
     "ActivityRecord",

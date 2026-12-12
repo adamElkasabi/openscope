@@ -1,6 +1,6 @@
 # ADR-001 — Domain packages, inward dependencies and staged migration
 
-**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites passed; the first bounded shared-error migration is recorded in [SHARED_ERRORS.md](../refactoring/SHARED_ERRORS.md). Other target packages remain staged work.**
+**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites passed; shared-kernel leaves 1a–1d are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md). Other target packages remain staged work.**
 
 Audited worktree: `/home/user/openscope-docs-fix`, commit
 `dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in

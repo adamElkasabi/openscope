@@ -17,11 +17,12 @@ from openscope import __version__
 from openscope.energy import GridMix
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
+from openscope.infrastructure.files.money import load_fx_csv, load_price_index_csv
 from openscope.inventory import Inventory
 from openscope.io import dumps_json, read_activities, write_results
 from openscope.models import EmissionFactor
-from openscope.money import FXTable, PriceIndex, SpendNormaliser
 from openscope.shared.errors import OpenScopeError
+from openscope.shared.money import FXTable, PriceIndex, SpendNormaliser
 
 
 def _registry(
@@ -62,8 +63,8 @@ def cmd_calculate(args: argparse.Namespace) -> int:
     normaliser = None
     if args.fx or args.price_index:
         normaliser = SpendNormaliser(
-            fx=FXTable.from_csv(args.fx) if args.fx else FXTable(),
-            prices=PriceIndex.from_csv(args.price_index) if args.price_index else PriceIndex(),
+            fx=load_fx_csv(args.fx) if args.fx else FXTable(),
+            prices=load_price_index_csv(args.price_index) if args.price_index else PriceIndex(),
         )
     calc = Calculator(
         _registry(args.factors, args.no_bundled, args.dataset),
@@ -197,7 +198,7 @@ def cmd_import_eea(args: argparse.Namespace) -> int:
 
 
 def _spend_factors(reg: FactorRegistry) -> list[EmissionFactor]:
-    from openscope import units
+    from openscope.shared import units
 
     return [f for f in reg if units.get_unit(f.activity_unit).dimension.startswith("currency:")]
 

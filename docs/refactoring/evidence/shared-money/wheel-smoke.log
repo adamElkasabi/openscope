@@ -1,0 +1,11 @@
+Wheel import: openscope.shared.errors
+Wheel import: openscope.shared.units
+Wheel import: openscope.shared.gwp
+Wheel import: openscope.shared.money
+Wheel import: openscope.infrastructure.files.money
+Wheel import: openscope.units
+Wheel import: openscope.gwp
+Wheel import: openscope.money
+Bundled factor loading and real calculation from wheel: 53.1171
+Wheel contains all migrated modules and bundled factors
+WHEEL_SMOKE_PASSED

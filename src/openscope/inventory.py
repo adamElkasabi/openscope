@@ -12,8 +12,9 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any
 
-from openscope import quality, units
+from openscope import quality
 from openscope.models import EmissionResult, FactorStatus, Scope, Scope2Method, Scope3Category
+from openscope.shared import units
 from openscope.shared.errors import OpenScopeError
 
 

@@ -7,10 +7,9 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
-from openscope import quality, units
+from openscope import quality
 from openscope.factors import FactorRegistry
 from openscope.factors.registry import generic_id
-from openscope.gwp import GWPSet, gwp
 from openscope.models import (
     ActivityRecord,
     CalculationMethod,
@@ -21,8 +20,10 @@ from openscope.models import (
     Scope2Method,
     Scope3Category,
 )
-from openscope.money import SpendNormalisationError, SpendNormaliser
+from openscope.shared import units
 from openscope.shared.errors import FactorError, OpenScopeError
+from openscope.shared.gwp import GWPSet, gwp
+from openscope.shared.money import SpendNormalisationError, SpendNormaliser
 
 
 def _is_currency(unit: str) -> bool:
