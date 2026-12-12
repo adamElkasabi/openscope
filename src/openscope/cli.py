@@ -11,12 +11,15 @@ import argparse
 import csv
 import sys
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 from openscope import __version__
 from openscope.accounting.domain.calculator import Calculator
 from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
+from openscope.classify.domain.evaluation import evaluate
+from openscope.classify.domain.review import apply_review, to_activities
 from openscope.classify.domain.rules import RuleSet
 from openscope.factors.domain.models import EmissionFactor
 from openscope.factors.domain.registry import FactorRegistry
@@ -25,6 +28,16 @@ from openscope.infrastructure.datasets.factors import (
     available_factor_datasets,
     load_bundled_factors,
     load_factor_dataset,
+)
+from openscope.infrastructure.files.classification_evaluation import read_labels
+from openscope.infrastructure.files.classification_memory import (
+    load_supplier_memory,
+    save_supplier_memory,
+)
+from openscope.infrastructure.files.classification_review import (
+    append_audit_log,
+    read_review_csv,
+    write_review_csv,
 )
 from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv, write_factor_csv
@@ -353,7 +366,7 @@ def cmd_classify(args: argparse.Namespace) -> int:
     rules = RuleSet() if args.no_default_rules else load_default_rules()
     for path in args.rules or []:
         rules = rules + load_rule_csv(path)
-    memory = cl.SupplierMemory.load(args.memory) if args.memory else None
+    memory = load_supplier_memory(args.memory) if args.memory else None
     llm = None
     if args.llm:
         llm = cl.LLMClassifier.from_env(
@@ -362,7 +375,7 @@ def cmd_classify(args: argparse.Namespace) -> int:
     classified = cl.classify_ledger(
         lines, rules, memory, llm, cl.PipelineConfig(threshold=args.threshold)
     )
-    cl.write_review_csv(classified, args.out)
+    write_review_csv(classified, args.out)
 
     s = cl.summarise(classified)
     print(f"Classified {s['lines']} ledger lines -> {args.out}")
@@ -378,28 +391,28 @@ def cmd_classify(args: argparse.Namespace) -> int:
         for f in u.failed_batches:
             print(f"  ! batch left for review: {f}", file=sys.stderr)
     if args.labels:
-        report = cl.evaluate(classified, cl.read_labels(args.labels))
+        report = evaluate(classified, read_labels(args.labels))
         print(dumps_json(report.as_dict()))
     return 0
 
 
 def cmd_review_apply(args: argparse.Namespace) -> int:
-    from openscope import classify as cl
     from openscope.io import ACTIVITY_COLUMNS
 
     reg = _registry(args.factors, args.no_bundled, args.dataset)
-    memory = cl.SupplierMemory.load(args.memory) if args.memory else None
-    outcome = cl.apply_review(
-        cl.read_review_csv(args.review),
+    memory = load_supplier_memory(args.memory) if args.memory else None
+    outcome = apply_review(
+        read_review_csv(args.review),
         args.reviewer,
         known_factor_ids={f.factor_id for f in reg},
         memory=memory,
+        now=datetime.now(UTC),
     )
     if args.audit_log:
-        cl.append_audit_log(outcome.audit_entries, args.audit_log)
+        append_audit_log(outcome.audit_entries, args.audit_log)
     if memory is not None and args.memory:
-        memory.save(args.memory)
-    acts = cl.to_activities(outcome.lines)
+        save_supplier_memory(memory, args.memory)
+    acts = to_activities(outcome.lines)
     with open(args.activities_out, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=ACTIVITY_COLUMNS, lineterminator="\n")
         w.writeheader()

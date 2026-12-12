@@ -9,6 +9,7 @@ import dataclasses
 import tempfile
 from collections import defaultdict
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +24,8 @@ from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db, schemas
 from openscope.api.settings import Settings
-from openscope.classify.memory import MemoryEntry, SupplierMemory
+from openscope.classify.domain.memory import MemoryEntry, SupplierMemory
+from openscope.classify.domain.review import apply_review, to_activities
 from openscope.factors.domain.models import EmissionFactor
 from openscope.infrastructure.datasets.classification_rules import load_default_rules
 from openscope.infrastructure.datasets.factors import (
@@ -482,11 +484,12 @@ class Service:
             "review_note": review.note,
         }
         memory = self._memory(session)
-        outcome = cl.apply_review(
+        outcome = apply_review(
             [(current, decision)],
             review.reviewer,
             known_factor_ids={f.factor_id for f in self.registry},
             memory=memory,
+            now=datetime.now(UTC),
         )
         (updated,) = outcome.lines
         row.status = updated.status.value
@@ -511,7 +514,7 @@ class Service:
         self, session: Session, run: db.ClassificationRun, body: schemas.ExportIn
     ) -> schemas.ExportOut:
         classified = [cl.ClassifiedLine.model_validate(r.data) for r in run.lines]
-        activities = cl.to_activities(classified)
+        activities = to_activities(classified)
         if not activities:
             raise OpenScopeError("No accepted, classified lines to export yet")
         inv = self.create_inventory(

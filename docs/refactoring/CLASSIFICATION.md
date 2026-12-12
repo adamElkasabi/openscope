@@ -123,3 +123,10 @@ methods. PCAF stays 7 of 10; XBRL remains the supported 2024 Set 1 partial expor
 No assurance, filing compliance, revised-taxonomy support or production-readiness
 claim. Hosted CI, external Arelle, Docker and deployment were not run. The genuine
 live demo on port 8000 was not modified or restarted.
+
+
+## Subsequent memory/review/evaluation checkpoint
+
+Step 5b has now completed separately: [REVIEW.md](REVIEW.md). Its final normal
+session passed **1,412 tests**, including 8 actual PostgreSQL cases. Earlier 5a-only
+results and pending descriptions above are historical; 5c–5d remain pending.
