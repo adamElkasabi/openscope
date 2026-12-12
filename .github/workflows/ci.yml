@@ -19,6 +19,8 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
+      - name: Shared-kernel Google docstrings and annotations
+        run: ruff check src/openscope/shared --select D,ANN --config 'lint.pydocstyle.convention="google"'
       - run: mypy src tests
       - run: pytest --cov=openscope --cov-report=term-missing
 

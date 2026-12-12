@@ -33,8 +33,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from openscope.errors import FactorError
 from openscope.models import EmissionFactor, EnergySource, FactorStatus, Scope, Scope2Method
+from openscope.shared.errors import FactorError
 
 SOURCE_URL = "https://www.aib-net.org/facts/european-residual-mix"
 MIX_TOLERANCE = 0.01  # shares are published to 4 decimals; allow rounding

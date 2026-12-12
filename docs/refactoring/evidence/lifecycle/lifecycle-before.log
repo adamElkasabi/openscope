@@ -1,0 +1,10 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_discarded_factories_release_services_and_factors _____________
+tests/test_application_lifecycle.py:30: in test_discarded_factories_release_services_and_factors
+    assert all(service() is None and registry() is None for service, registry in references)
+E   assert False
+E    +  where False = all(<generator object test_discarded_factories_release_services_and_factors.<locals>.<genexpr> at 0x7ff750a21b10>)
+=========================== short test summary info ============================
+FAILED tests/test_application_lifecycle.py::test_discarded_factories_release_services_and_factors
+1 failed, 1 passed in 2.02s

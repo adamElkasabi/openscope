@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from openscope.errors import GWPError
+from openscope.shared.errors import GWPError
 
 
 class GWPSet(StrEnum):

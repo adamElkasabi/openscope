@@ -12,7 +12,7 @@ from openscope import (
     Scope2Method,
     Scope3Category,
 )
-from openscope.errors import FactorError
+from openscope.shared.errors import FactorError
 
 
 @pytest.fixture

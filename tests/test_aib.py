@@ -10,11 +10,11 @@ from openscope.cli import main
 from openscope.disclosure import Period, build
 from openscope.energy import MIX_GRID, MIX_RESIDUAL, MIX_STATED, GridMix, energy_mix
 from openscope.engine import Calculator
-from openscope.errors import FactorError
 from openscope.factors import FactorRegistry
 from openscope.importers import aib
 from openscope.inventory import Inventory
 from openscope.models import ActivityRecord, EmissionFactor, Scope, Scope2Method
+from openscope.shared.errors import FactorError
 
 MIX_HEADER = (None, "RE Total", "RE wind ", "Nuclear ", "FO Total", "FO gas ", "CO2 (gCO2/kWh)")
 CO2 = [

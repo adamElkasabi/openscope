@@ -4,8 +4,8 @@ import pytest
 
 from openscope import Calculator, FactorRegistry, Inventory
 from openscope.cli import main
-from openscope.errors import FactorError
 from openscope.io import read_activities, write_results
+from openscope.shared.errors import FactorError
 
 DEMO = Path(__file__).parent.parent / "examples" / "demo_activities.csv"
 

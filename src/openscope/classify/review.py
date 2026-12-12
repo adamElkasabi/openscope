@@ -29,8 +29,8 @@ from openscope.classify.models import (
     Source,
     Status,
 )
-from openscope.errors import OpenScopeError
 from openscope.models import ActivityRecord, CalculationMethod, Scope, Scope3Category
+from openscope.shared.errors import OpenScopeError
 
 REVIEW_COLUMNS = [
     "line_id",

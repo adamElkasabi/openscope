@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from openscope.errors import UnitError
+from openscope.shared.errors import UnitError
 
 
 @dataclass(frozen=True, slots=True)

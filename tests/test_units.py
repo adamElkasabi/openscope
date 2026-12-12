@@ -1,7 +1,7 @@
 import pytest
 
 from openscope import units
-from openscope.errors import UnitError
+from openscope.shared.errors import UnitError
 
 
 @pytest.mark.parametrize(

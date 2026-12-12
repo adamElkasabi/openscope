@@ -34,8 +34,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from openscope.errors import FactorError
 from openscope.models import EmissionFactor, EnergySource, FactorStatus, Scope, Scope2Method
+from openscope.shared.errors import FactorError
 
 SOURCE_URL = (
     "https://www.eea.europa.eu/en/analysis/indicators/greenhouse-gas-emission-intensity-of-1"

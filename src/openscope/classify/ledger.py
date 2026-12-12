@@ -14,7 +14,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from openscope.classify.models import LedgerLine
-from openscope.errors import OpenScopeError
+from openscope.shared.errors import OpenScopeError
 
 ALIASES: dict[str, tuple[str, ...]] = {
     "line_id": ("line_id", "id", "transaction_id", "entry_id", "document_number", "doc_no"),

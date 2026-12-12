@@ -35,8 +35,8 @@ from openscope.api.protection import SecurityHeadersMiddleware, WriteRateLimitMi
 from openscope.api.service import NotFound, Service
 from openscope.api.settings import Settings
 from openscope.energy import GridMix
-from openscope.errors import OpenScopeError
 from openscope.pathway import Scenario
+from openscope.shared.errors import OpenScopeError
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 DEMO_MAX_UPLOAD_BYTES = 1 * 1024 * 1024

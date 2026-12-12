@@ -11,11 +11,11 @@ import pytest
 from openscope.cli import main
 from openscope.energy import energy_mix
 from openscope.engine import Calculator
-from openscope.errors import FactorError
 from openscope.factors import FactorRegistry
 from openscope.importers import eea
 from openscope.inventory import Inventory
 from openscope.models import ActivityRecord, Scope, Scope2Method
+from openscope.shared.errors import FactorError
 
 FIGURE = {
     "visualization": {

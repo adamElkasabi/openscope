@@ -16,12 +16,12 @@ from pathlib import Path
 from openscope import __version__
 from openscope.energy import GridMix
 from openscope.engine import Calculator
-from openscope.errors import OpenScopeError
 from openscope.factors import FactorRegistry
 from openscope.inventory import Inventory
 from openscope.io import dumps_json, read_activities, write_results
 from openscope.models import EmissionFactor
 from openscope.money import FXTable, PriceIndex, SpendNormaliser
+from openscope.shared.errors import OpenScopeError
 
 
 def _registry(

@@ -30,7 +30,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from openscope.errors import FactorError
 from openscope.gwp import GWPSet, gwp
 from openscope.models import (
     EmissionFactor,
@@ -40,6 +39,7 @@ from openscope.models import (
     Scope2Method,
     Scope3Category,
 )
+from openscope.shared.errors import FactorError
 
 SOURCE_URL = (
     "https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting"

@@ -13,8 +13,8 @@ from collections.abc import Iterable
 from typing import Any
 
 from openscope import quality, units
-from openscope.errors import OpenScopeError
 from openscope.models import EmissionResult, FactorStatus, Scope, Scope2Method, Scope3Category
+from openscope.shared.errors import OpenScopeError
 
 
 class Inventory:

@@ -21,7 +21,7 @@ import csv
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from openscope.errors import OpenScopeError
+from openscope.shared.errors import OpenScopeError
 
 
 class SpendNormalisationError(OpenScopeError):

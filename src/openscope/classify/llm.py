@@ -178,7 +178,7 @@ class LLMClassifier:
         try:
             import anthropic
         except ImportError as exc:  # pragma: no cover
-            from openscope.errors import OpenScopeError
+            from openscope.shared.errors import OpenScopeError
 
             raise OpenScopeError("LLM classification needs: pip install 'openscope[ai]'") from exc
         return cls(anthropic.Anthropic(), factors, **kw)

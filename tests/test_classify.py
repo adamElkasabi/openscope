@@ -28,7 +28,7 @@ from openscope.classify import (
 from openscope.classify.memory import normalise_supplier
 from openscope.classify.models import Classification, Source
 from openscope.cli import main
-from openscope.errors import OpenScopeError
+from openscope.shared.errors import OpenScopeError
 
 EX = Path(__file__).parent.parent / "examples"
 LEDGER = EX / "ledger_sample.csv"

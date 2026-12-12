@@ -25,7 +25,6 @@ from collections.abc import Iterable, Iterator
 from importlib import resources
 from pathlib import Path
 
-from openscope.errors import FactorError
 from openscope.models import (
     EmissionFactor,
     EnergySource,
@@ -34,6 +33,7 @@ from openscope.models import (
     Scope2Method,
     Scope3Category,
 )
+from openscope.shared.errors import FactorError
 
 _BUNDLED = "sample_factors.csv"
 _DATASETS = {

@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 
 from openscope import ActivityRecord, Calculator, FactorRegistry, Scope, Scope2Method
-from openscope.errors import FactorError
 from openscope.importers import desnz
+from openscope.shared.errors import FactorError
 
 HEADER = (
     "ID",

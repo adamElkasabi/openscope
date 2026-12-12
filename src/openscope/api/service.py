@@ -33,11 +33,11 @@ from openscope.api.settings import Settings
 from openscope.classify.memory import MemoryEntry, SupplierMemory
 from openscope.energy import GridMix
 from openscope.engine import BatchResult
-from openscope.errors import OpenScopeError
 from openscope.io import read_activities
 from openscope.models import EmissionResult
 from openscope.pathway import PathwayResult, Scenario
 from openscope.pathway import run as run_pathway
+from openscope.shared.errors import OpenScopeError
 
 
 class NotFound(OpenScopeError):

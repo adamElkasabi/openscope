@@ -91,3 +91,10 @@ This prerequisite does not establish independent accounting assurance, add ESRS 
 or PCAF asset classes, or remove alpha/filing-compliance caveats. No production-package
 move is included. Any unpassed required gate must be resolved before starting the
 first leaf migration; do not treat an incomplete single-process run as a green result.
+
+## Subsequent prerequisite resolution
+
+The historical exit-137 results above remain unchanged. A later diagnosed cache
+lifecycle repair now passes the mandatory normal single-process gate: **449 tests,
+including 8 real PostgreSQL cases, no skips**. See [LIFECYCLE_REPAIR.md](LIFECYCLE_REPAIR.md)
+for the before/after regression and full JUnit evidence.
