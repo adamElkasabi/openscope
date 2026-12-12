@@ -19,7 +19,7 @@ from openscope.disclosure import Period, build
 from openscope.energy import GridMix, biogenic_t, energy_mix
 from openscope.importers import desnz
 from openscope.io import read_activities
-from openscope.models import EnergySource
+from openscope.shared.reporting import EnergySource
 
 EX = Path(__file__).parent.parent / "examples"
 

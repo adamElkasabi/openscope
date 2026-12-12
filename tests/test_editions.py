@@ -7,13 +7,15 @@ from datetime import date
 
 import pytest
 
+from openscope.accounting.domain.models import ActivityRecord
 from openscope.disclosure import Period, build
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
+from openscope.factors.domain.models import EmissionFactor
 from openscope.factors.registry import generic_id
 from openscope.inventory import Inventory
-from openscope.models import ActivityRecord, EmissionFactor, Scope
 from openscope.shared.errors import FactorError
+from openscope.shared.reporting import Scope
 
 GRID = "DESNZ-7_400_4000_5"  # UK grid electricity, without a year
 

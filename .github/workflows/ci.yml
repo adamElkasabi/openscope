@@ -19,8 +19,8 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
-      - name: Migrated shared-kernel and money-adapter Google docstrings and annotations
-        run: ruff check src/openscope/shared src/openscope/infrastructure src/openscope/money.py --select D,ANN --config 'lint.pydocstyle.convention="google"'
+      - name: Migrated domain and adapter Google docstrings and annotations
+        run: ruff check src/openscope/shared src/openscope/infrastructure src/openscope/money.py src/openscope/factors/domain src/openscope/accounting src/openscope/models.py --select D,ANN --config 'lint.pydocstyle.convention="google"'
       - run: mypy src tests
       - run: pytest --cov=openscope --cov-report=term-missing
 

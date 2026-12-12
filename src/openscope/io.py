@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from openscope.models import ActivityRecord, EmissionResult
+from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.shared.errors import OpenScopeError
 
 ACTIVITY_COLUMNS = [

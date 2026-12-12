@@ -17,10 +17,10 @@ from openscope import __version__
 from openscope.energy import GridMix
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
+from openscope.factors.domain.models import EmissionFactor
 from openscope.infrastructure.files.money import load_fx_csv, load_price_index_csv
 from openscope.inventory import Inventory
 from openscope.io import dumps_json, read_activities, write_results
-from openscope.models import EmissionFactor
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.money import FXTable, PriceIndex, SpendNormaliser
 

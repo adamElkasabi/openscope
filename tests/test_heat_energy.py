@@ -10,7 +10,7 @@ from support_assertions import required_text
 from openscope import ActivityRecord, Calculator, EmissionFactor, FactorRegistry, Inventory, Scope
 from openscope.disclosure import Period, build
 from openscope.energy import energy_mix
-from openscope.models import Scope2Method
+from openscope.shared.reporting import Scope2Method
 from openscope.xbrl import NS, to_xbrl
 from openscope.xbrl_catalog import MAPPINGS
 

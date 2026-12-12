@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from openscope.models import CalculationMethod, EmissionFactor, EmissionResult, FactorStatus
+from openscope.accounting.domain.models import EmissionResult
+from openscope.factors.domain.models import EmissionFactor, FactorStatus
+from openscope.shared.reporting import CalculationMethod
 
 _METHOD_BASE_SCORE: dict[CalculationMethod, int] = {
     CalculationMethod.SUPPLIER_SPECIFIC: 1,

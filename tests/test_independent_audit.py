@@ -11,8 +11,8 @@ from pydantic import ValidationError
 
 from openscope import ActivityRecord, Calculator, EmissionFactor, FactorRegistry, Inventory
 from openscope.disclosure import Period, build
-from openscope.models import Scope2Method, Scope3Category
 from openscope.shared.errors import OpenScopeError
+from openscope.shared.reporting import Scope2Method, Scope3Category
 
 CASE = json.loads((Path(__file__).parent / "reference/carbon_cases.json").read_text())
 

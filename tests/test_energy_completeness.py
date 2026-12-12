@@ -315,7 +315,7 @@ def test_http_disclosure_tagging_xml_and_bundle_apply_same_coverage_gate(tmp_pat
 
 
 def test_fully_certified_electricity_needs_no_residual_mix_and_preserves_zero_facts() -> None:
-    from openscope.models import EnergySource, Scope2Method
+    from openscope.shared.reporting import EnergySource, Scope2Method
 
     inv = inventory("unknown")
     inv = Inventory(

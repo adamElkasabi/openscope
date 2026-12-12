@@ -32,8 +32,8 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field, model_validator
 
+from openscope.accounting.domain.models import EmissionResult
 from openscope.inventory import Inventory
-from openscope.models import EmissionResult
 
 SBTI_NEAR_TERM_RATES = {"scope12": 0.042, "scope3": 0.025}
 

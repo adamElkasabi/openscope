@@ -28,8 +28,8 @@ from dataclasses import asdict, dataclass, field
 
 from openscope.disclosure import Check, Level
 from openscope.inventory import Inventory
-from openscope.models import Scope2Method
 from openscope.pathway import SBTI_NEAR_TERM_RATES, PathwayResult, Scenario
+from openscope.shared.reporting import Scope2Method
 
 TITLE = "ESRS E1-4 Targets related to climate change mitigation: GHG emission reduction targets"
 MILESTONE_STEP = 5

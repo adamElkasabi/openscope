@@ -14,7 +14,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from openscope.classify.models import Classification, Decision, LedgerLine, Source
-from openscope.models import Scope3Category
+from openscope.shared.reporting import Scope3Category
 
 _SUFFIXES = re.compile(
     r"\b(ltd|limited|llc|inc|incorporated|plc|gmbh|ag|sa|sas|bv|nv|co|corp|corporation|llp)\b\.?"

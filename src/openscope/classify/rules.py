@@ -23,8 +23,8 @@ from importlib import resources
 from pathlib import Path
 
 from openscope.classify.models import Classification, Decision, LedgerLine, Source
-from openscope.models import Scope3Category
 from openscope.shared.errors import OpenScopeError
+from openscope.shared.reporting import Scope3Category
 
 _FIELDS = ("description", "supplier", "account", "account_name", "any")
 

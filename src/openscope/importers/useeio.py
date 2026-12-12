@@ -29,9 +29,10 @@ import csv
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from openscope.models import EmissionFactor, FactorStatus, Scope
+from openscope.factors.domain.models import EmissionFactor, FactorStatus
 from openscope.shared.errors import FactorError
 from openscope.shared.gwp import GWPSet, gwp
+from openscope.shared.reporting import Scope
 
 SOURCE = "US EPA Supply Chain GHG Emission Factors v1.3.0 (USEEIO v2.2, NAICS-6)"
 SOURCE_URL = "https://doi.org/10.23719/1531143"

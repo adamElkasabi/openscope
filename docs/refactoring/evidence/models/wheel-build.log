@@ -1,0 +1,12 @@
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: openscope
+  Building wheel for openscope (pyproject.toml): started
+  Building wheel for openscope (pyproject.toml): finished with status 'done'
+  Created wheel for openscope: filename=openscope-0.15.0-py3-none-any.whl size=464042 sha256=0a3973ab187a5a0d6fddc6d3fddedd23c6c273c57081c20cf6fe7dc811f0c78a
+  Stored in directory: /tmp/pip-ephem-wheel-cache-x591tqw7/wheels/53/31/3b/85333f28055c9730d313db903eecb285791de494db88d2de26
+Successfully built openscope
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip

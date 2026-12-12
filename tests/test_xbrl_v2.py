@@ -19,7 +19,7 @@ from test_workspaces import register
 from openscope.api.app import create_app
 from openscope.api.settings import Settings
 from openscope.disclosure import Disclosure, Framework, Row
-from openscope.models import Scope3Category
+from openscope.shared.reporting import Scope3Category
 from openscope.xbrl import (
     NS,
     export_bundle,

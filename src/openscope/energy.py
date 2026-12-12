@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from math import isclose
 
 from openscope.inventory import Inventory
-from openscope.models import EnergySource, Scope, Scope2Method
+from openscope.shared.reporting import EnergySource, Scope, Scope2Method
 
 
 @dataclass

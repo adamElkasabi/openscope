@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from openscope.accounting.domain.models import ActivityRecord
 from openscope.classify.memory import MemoryEntry, SupplierMemory
 from openscope.classify.models import (
     Classification,
@@ -29,8 +30,8 @@ from openscope.classify.models import (
     Source,
     Status,
 )
-from openscope.models import ActivityRecord, CalculationMethod, Scope, Scope3Category
 from openscope.shared.errors import OpenScopeError
+from openscope.shared.reporting import CalculationMethod, Scope, Scope3Category
 
 REVIEW_COLUMNS = [
     "line_id",

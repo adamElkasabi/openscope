@@ -15,29 +15,20 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openscope import (
-    ActivityRecord,
-    Calculator,
-    EmissionFactor,
-    FactorRegistry,
-    Inventory,
-    Scope3Category,
-    __version__,
-    disclosure,
-    targets,
-    units,
-)
+from openscope import Calculator, FactorRegistry, Inventory, __version__, disclosure, targets, units
 from openscope import classify as cl
+from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db, schemas
 from openscope.api.settings import Settings
 from openscope.classify.memory import MemoryEntry, SupplierMemory
 from openscope.energy import GridMix
 from openscope.engine import BatchResult
+from openscope.factors.domain.models import EmissionFactor
 from openscope.io import read_activities
-from openscope.models import EmissionResult
 from openscope.pathway import PathwayResult, Scenario
 from openscope.pathway import run as run_pathway
 from openscope.shared.errors import OpenScopeError
+from openscope.shared.reporting import Scope3Category
 
 
 class NotFound(OpenScopeError):

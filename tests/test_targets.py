@@ -9,14 +9,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from openscope import targets
+from openscope.accounting.domain.models import ActivityRecord
 from openscope.api.app import create_app
 from openscope.api.settings import Settings
 from openscope.cli import main
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
+from openscope.factors.domain.models import EmissionFactor
 from openscope.inventory import Inventory
-from openscope.models import ActivityRecord, EmissionFactor, Scope
 from openscope.pathway import Lever, LeverSelector, Scenario, run
+from openscope.shared.reporting import Scope
 
 EX = Path(__file__).resolve().parents[1] / "examples"
 

@@ -23,7 +23,8 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from openscope.classify.models import Classification, Decision, LedgerLine, Source
-from openscope.models import EmissionFactor, Scope3Category
+from openscope.factors.domain.models import EmissionFactor
+from openscope.shared.reporting import Scope3Category
 
 DEFAULT_MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"

@@ -98,3 +98,11 @@ recorded in [SHARED_ERRORS.md](SHARED_ERRORS.md). This structural milestone does
 not implement those features or expand ESRS/PCAF coverage, filing compliance,
 assurance, scanner/mail capability or production/operator readiness. The genuine
 live demo was neither modified nor restarted.
+
+
+## Subsequent model milestone
+
+The next architecture step described above has since been completed separately:
+[domain-model ownership (ADR row 2)](MODELS.md). Its normal single-process gate is
+**577 passing tests**, including 8 real PostgreSQL cases. The earlier shared-leaf
+results in this ledger remain the historical evidence for those commits.

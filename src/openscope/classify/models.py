@@ -7,7 +7,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-from openscope.models import Scope3Category
+from openscope.shared.reporting import Scope3Category
 
 
 class LedgerLine(BaseModel):

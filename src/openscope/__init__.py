@@ -2,20 +2,13 @@
 
 __version__ = "0.15.0"
 
+from openscope.accounting.domain.models import ActivityRecord, EmissionResult  # noqa: E402
 from openscope.engine import BatchResult, Calculator  # noqa: E402
 from openscope.factors import FactorRegistry  # noqa: E402
+from openscope.factors.domain.models import EmissionFactor, FactorStatus  # noqa: E402
 from openscope.inventory import Inventory  # noqa: E402
-from openscope.models import (  # noqa: E402
-    ActivityRecord,
-    CalculationMethod,
-    EmissionFactor,
-    EmissionResult,
-    FactorStatus,
-    Scope,
-    Scope2Method,
-    Scope3Category,
-)
 from openscope.shared.gwp import GWPSet  # noqa: E402
+from openscope.shared.reporting import CalculationMethod, Scope, Scope2Method, Scope3Category  # noqa: E402
 
 __all__ = [
     "ActivityRecord",

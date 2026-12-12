@@ -8,14 +8,15 @@ from pathlib import Path
 
 import pytest
 
+from openscope.accounting.domain.models import ActivityRecord
 from openscope.cli import main
 from openscope.energy import energy_mix
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
 from openscope.importers import eea
 from openscope.inventory import Inventory
-from openscope.models import ActivityRecord, Scope, Scope2Method
 from openscope.shared.errors import FactorError
+from openscope.shared.reporting import Scope, Scope2Method
 
 FIGURE = {
     "visualization": {

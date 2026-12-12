@@ -7,15 +7,17 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from openscope.accounting.domain.models import ActivityRecord
 from openscope.api.app import create_app
 from openscope.api.settings import Settings
 from openscope.disclosure import Period, build
 from openscope.engine import Calculator, cat3_kind
 from openscope.factors import FactorRegistry
+from openscope.factors.domain.models import EmissionFactor
 from openscope.importers.desnz import link_cat3
 from openscope.inventory import Inventory
 from openscope.io import read_activities
-from openscope.models import ActivityRecord, EmissionFactor, Scope, Scope2Method, Scope3Category
+from openscope.shared.reporting import Scope, Scope2Method, Scope3Category
 
 EX = Path(__file__).resolve().parents[1] / "examples"
 ELEC = "DESNZ-2025-7_400_4000_5"

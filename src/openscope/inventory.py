@@ -13,9 +13,11 @@ from collections.abc import Iterable
 from typing import Any
 
 from openscope import quality
-from openscope.models import EmissionResult, FactorStatus, Scope, Scope2Method, Scope3Category
+from openscope.accounting.domain.models import EmissionResult
+from openscope.factors.domain.models import FactorStatus
 from openscope.shared import units
 from openscope.shared.errors import OpenScopeError
+from openscope.shared.reporting import Scope, Scope2Method, Scope3Category
 
 
 class Inventory:
