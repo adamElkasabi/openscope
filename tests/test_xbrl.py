@@ -54,3 +54,20 @@ def test_xbrl_rejects_non_esrs_nonfinite_and_missing_entity():
     d.rows[0].current = float("inf")
     with pytest.raises(ValueError, match="finite"):
         to_xbrl(d, "Example", "https://example.org")
+
+
+def test_large_conflicts_not_hidden_by_relative_tolerance():
+    d = disclosure()
+    d.rows[0].prior = 1e12
+    d.rows[0].base = 1e12 + 500
+    with pytest.raises(ValueError, match="Conflicting"):
+        to_xbrl(d, "Example", "https://example.org")
+
+
+def test_blocking_inventory_cannot_be_exported_as_xbrl():
+    from openscope.disclosure import Check, Level
+
+    d = disclosure()
+    d.checks.append(Check(Level.BLOCKER, "scope2-coverage-gap", "Incomplete contractual boundary"))
+    with pytest.raises(ValueError, match="blocking"):
+        to_xbrl(d, "Example", "https://example.org")

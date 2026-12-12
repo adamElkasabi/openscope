@@ -131,7 +131,7 @@ def test_disclosure_checks(reg: FactorRegistry) -> None:
 
 
 def test_api_upload_and_demo(tmp_path: Path) -> None:
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 'c.db'}", demo_dir=EX)
+    settings = Settings(auth_enabled=False, db_url=f"sqlite:///{tmp_path / 'c.db'}", demo_dir=EX)
     settings.add_demo_defaults()
     c = TestClient(create_app(settings))
     inv = c.post("/api/demo").json()["inventory_id"]

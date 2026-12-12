@@ -29,7 +29,7 @@
 
 ## v0.4.x
 - Public demo deployment
-- Authentication and multi-tenant workspaces ✅ (opt-in session authentication and roles)
+- Authentication and multi-tenant workspaces ✅ (closed provisioning, mandatory MFA/verification, sessions, shared throttles, PostgreSQL RLS)
 - Supplier engagement view (top suppliers by emissions, data-quality upgrade targets)
 
 ## v0.5 — US EPA spend-based factors ✅
@@ -74,3 +74,10 @@
 - Intensity targets and progress tracking for E1-4; energy content for vehicle-distance factors
 - PCAF supplied-emissions attribution module ✅ (seven asset classes; not all estimation options)
 - Supplier engagement portal ✅ (invitation, submission, review; manual link delivery)
+
+## Prioritized follow-up
+1. Coverage/correctness audit and independent references — implemented; docs/audit/AUDIT.md.
+2. Identity/isolation hardening — implemented controls with explicit residual risks; docs/IDENTITY_DEPLOYMENT.md.
+3. PCAF estimation completeness and valuation/currency controls — open.
+4. Supplier evidence/delivery, immutable history and controlled incorporation — open.
+5. Broader versioned XBRL mapping/validation — open; no filing-compliance claim.

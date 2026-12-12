@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
@@ -182,6 +184,10 @@ class Calculator:
         dq = quality.score(activity.method, factor, self.reporting_year)
         trace.append(f"Total: {_fmt(co2e)} kg CO2e; data quality {dq}/5 ({activity.method.value})")
 
+        numeric = [qty, co2e, *gas_kg.values(), energy_kwh or 0, biogenic or 0]
+        if not all(math.isfinite(v) for v in numeric):
+            raise FactorError(f"Activity {activity.activity_id}: numeric overflow")
+
         return EmissionResult(
             activity_id=activity.activity_id,
             scope=activity.scope,
@@ -215,6 +221,11 @@ class Calculator:
     def calculate_many(self, activities: Iterable[ActivityRecord]) -> BatchResult:
         """Calculate a batch; failures are collected rather than aborting the run."""
         acts = list(activities)
+        duplicate_ids = [
+            key for key, count in Counter(a.activity_id for a in acts).items() if count > 1
+        ]
+        if duplicate_ids:
+            raise OpenScopeError(f"Duplicate activity ids: {duplicate_ids[:10]}")
         batch = BatchResult()
         for a in acts:
             try:

@@ -27,6 +27,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import re
 from collections import defaultdict
 from collections.abc import Sequence
@@ -280,6 +281,16 @@ def _checks(
                 "IPCC 100-year GWPs (AR6); recalculate or explain the choice.",
             )
         )
+    for site in inv.scope2_coverage_gaps():
+        checks.append(
+            Check(
+                Level.BLOCKER,
+                "scope2-coverage-gap",
+                f"Scope 2 energy boundaries differ or cannot be verified at {site}. "
+                "Complete the market-based residual coverage; site-only fallback is not a "
+                "meter/period allocation method.",
+            )
+        )
     fallback = inv.scope2_market_fallback_sites()
     if fallback:
         checks.append(
@@ -488,6 +499,10 @@ def build(
     calculation_errors: int = 0,
     grid_mix: GridMix | None = None,
 ) -> Disclosure:
+    if net_revenue is not None and (not math.isfinite(net_revenue) or net_revenue <= 0):
+        raise ValueError("Net revenue must be finite and positive")
+    if ets_share is not None and (not math.isfinite(ets_share) or not 0 <= ets_share <= 1):
+        raise ValueError("ETS share must be finite and between zero and one")
     fw = Framework(framework)
     cur = _metrics(current.inventory, net_revenue, grid_mix)
     pri = _metrics(prior.inventory, None, grid_mix) if prior else None

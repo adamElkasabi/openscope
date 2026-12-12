@@ -1,3 +1,5 @@
+> Private deployment: use [IDENTITY_DEPLOYMENT.md](IDENTITY_DEPLOYMENT.md). The public demo below is intentionally shared.
+
 # Deployment
 
 openscope ships as one Docker image (API + dashboard). It listens on `$PORT` (default 8000),
@@ -46,5 +48,5 @@ docker run -p 8000:8000 -v openscope-data:/data openscope
 
 Data persists in the `openscope-data` volume. For production, use PostgreSQL
 (`OPENSCOPE_DB_URL=postgresql+psycopg://…`, plus a driver in the image) and put the service
-behind authentication: v0.4 has no user accounts. All settings are listed in
+using the current [identity/RLS deployment guide](IDENTITY_DEPLOYMENT.md). Authentication is now on by default; do not serve with a database owner/bypass role. All settings are listed in
 [`src/openscope/api/settings.py`](../src/openscope/api/settings.py).

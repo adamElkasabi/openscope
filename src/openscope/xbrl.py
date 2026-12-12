@@ -43,6 +43,8 @@ def tagging_report(d: Disclosure) -> dict[str, Any]:
 
 
 def to_xbrl(d: Disclosure, entity_identifier: str, entity_scheme: str) -> str:
+    if not d.ready:
+        raise ValueError("Disclosure has blocking issues; resolve them before XBRL export")
     if d.framework != Framework.ESRS:
         raise ValueError("XBRL export requires the ESRS framework")
     if not d.reporting_year or not entity_identifier.strip() or not entity_scheme.strip():
@@ -99,7 +101,7 @@ def to_xbrl(d: Disclosure, entity_identifier: str, entity_scheme: str) -> str:
                 raise ValueError("XBRL facts must be finite")
             # Base and prior may refer to the same period: do not emit duplicate facts.
             if (concept, year) in seen:
-                if not math.isclose(seen[concept, year], value, abs_tol=0.0005):
+                if f"{seen[concept, year]:.3f}" != f"{value:.3f}":
                     raise ValueError("Conflicting facts for the same concept and reporting year")
                 continue
             seen[concept, year] = value

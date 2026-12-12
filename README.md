@@ -362,9 +362,11 @@ weighted quality and Scope 3 coverage. ESRS export provides version-pinned **par
 2024 E1-6 XBRL tagging with an explicit coverage report (not a complete filing package).
 Supplier invitations support expiring private links, submissions and internal review.
 
-For private multi-tenant use, set `OPENSCOPE_AUTH_ENABLED=1`, serve over HTTPS and open
-`/account` to create a workspace. Authentication is off by default for compatibility;
-**legacy/demo mode is shared and must not contain confidential data**.
+Authentication, verified email and MFA are **on by default**; public registration is **off**.
+Use trusted provisioning and a restricted PostgreSQL role before accepting private data.
+See [identity deployment](docs/IDENTITY_DEPLOYMENT.md) and the [coverage audit](docs/audit/AUDIT.md).
+**Legacy/demo mode is shared and must not contain confidential data**. PCAF completeness,
+richer supplier workflows and broader XBRL remain later phases, not full-standard claims.
 
 See [setup, API contracts, methodology, security and limitations](docs/ENTERPRISE_FEATURES.md)
 and the [implementation plan](docs/IMPLEMENTATION_PLAN.md).

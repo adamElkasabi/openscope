@@ -12,7 +12,9 @@ ACTS = (EX / "uk_demo_activities.csv").read_bytes()
 
 
 def demo_client(tmp_path: Path, **kw: object) -> TestClient:
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 'p.db'}", demo_dir=EX, public_demo=True)
+    settings = Settings(
+        auth_enabled=False, db_url=f"sqlite:///{tmp_path / 'p.db'}", demo_dir=EX, public_demo=True
+    )
     for k, v in kw.items():
         setattr(settings, k, v)
     settings.add_demo_defaults()
@@ -26,7 +28,9 @@ def upload(c: TestClient, name: str, content: bytes = ACTS) -> int:
 
 
 def test_security_headers_on_api_and_docs(tmp_path: Path) -> None:
-    c = TestClient(create_app(Settings(db_url=f"sqlite:///{tmp_path / 'h.db'}")))
+    c = TestClient(
+        create_app(Settings(auth_enabled=False, db_url=f"sqlite:///{tmp_path / 'h.db'}"))
+    )
     h = c.get("/api/health").headers
     assert h["x-content-type-options"] == "nosniff"
     assert h["x-frame-options"] == "DENY"
@@ -106,7 +110,9 @@ def test_rate_limit_window_expires() -> None:
 
 
 def test_self_hosted_keeps_full_control(tmp_path: Path) -> None:
-    c = TestClient(create_app(Settings(db_url=f"sqlite:///{tmp_path / 's.db'}")))
+    c = TestClient(
+        create_app(Settings(auth_enabled=False, db_url=f"sqlite:///{tmp_path / 's.db'}"))
+    )
     assert upload(c, "Demo: allowed when self-hosted") == 201
     inv = c.get("/api/inventories").json()[0]["id"]
     assert c.delete(f"/api/inventories/{inv}").status_code == 204

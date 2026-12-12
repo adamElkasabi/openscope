@@ -12,7 +12,7 @@ EX = Path(__file__).parent.parent / "examples"
 
 @pytest.fixture
 def client(tmp_path: Path) -> TestClient:
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 'test.db'}", demo_dir=EX)
+    settings = Settings(auth_enabled=False, db_url=f"sqlite:///{tmp_path / 'test.db'}", demo_dir=EX)
     settings.add_demo_defaults()
     return TestClient(create_app(settings))
 
@@ -164,7 +164,9 @@ def test_spa_fallback(tmp_path: Path) -> None:
     static.mkdir()
     (static / "index.html").write_text("<app-root></app-root>")
     (static / "main.js").write_text("console.log(1)")
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 'db.sqlite'}", static_dir=static)
+    settings = Settings(
+        auth_enabled=False, db_url=f"sqlite:///{tmp_path / 'db.sqlite'}", static_dir=static
+    )
     c = TestClient(create_app(settings))
     assert "app-root" in c.get("/inventories/3").text  # client-side route
     assert c.get("/main.js").text == "console.log(1)"
@@ -174,7 +176,12 @@ def test_spa_fallback(tmp_path: Path) -> None:
 
 
 def test_public_demo_mode_preloads_data(tmp_path: Path) -> None:
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 'demo.db'}", demo_dir=EX, public_demo=True)
+    settings = Settings(
+        auth_enabled=False,
+        db_url=f"sqlite:///{tmp_path / 'demo.db'}",
+        demo_dir=EX,
+        public_demo=True,
+    )
     settings.add_demo_defaults()
     c = TestClient(create_app(settings))
     assert c.get("/api/meta").json()["public_demo"] is True

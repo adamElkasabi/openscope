@@ -1,4 +1,3 @@
-import gc
 import sqlite3
 import time
 from pathlib import Path
@@ -18,20 +17,14 @@ from openscope.xbrl import CONCEPTS, NS
 EX = Path(__file__).parent.parent / "examples"
 
 
-@pytest.fixture(autouse=True)
-def release_test_apps():
-    # FastAPI dependency closures form cycles and retain bundled factor registries.
-    # Collect between tests so the full suite fits small development/CI containers.
-    gc.collect()
-    yield
-    gc.collect()
-
-
 @pytest.fixture
 def app(tmp_path):
     settings = Settings(
         db_url=f"sqlite:///{tmp_path / 'auth.db'}",
         auth_enabled=True,
+        registration_enabled=True,
+        require_mfa=False,
+        require_verified_email=False,
         cookie_secure=False,
         demo_dir=EX,
     )
@@ -57,7 +50,7 @@ def test_auth_sessions_and_roles(app):
     assert a.get("/api/inventories").status_code == 401
     user = register(a)
     cookie = a.cookies[COOKIE]
-    assert a.get("/api/auth/me").json()["user"] == user
+    assert a.get("/api/auth/me").json()["user"]["id"] == user["id"]
     assert (
         a.post(
             "/api/auth/members",
@@ -309,7 +302,12 @@ def test_additive_migration(tmp_path):
 
 def test_secure_defaults_closed_registration_and_demo_conflict(tmp_path):
     settings = Settings(
-        db_url=f"sqlite:///{tmp_path / 'secure.db'}", auth_enabled=True, datasets=[]
+        db_url=f"sqlite:///{tmp_path / 'secure.db'}",
+        auth_enabled=True,
+        datasets=[],
+        registration_enabled=True,
+        require_mfa=False,
+        require_verified_email=False,
     )
     c = TestClient(create_app(settings), base_url="https://testserver")
     r = c.post(
@@ -363,6 +361,7 @@ def test_configurable_embedding_is_explicit_opt_in(tmp_path):
     c = TestClient(
         create_app(
             Settings(
+                auth_enabled=False,
                 db_url=f"sqlite:///{tmp_path / 'embed.db'}",
                 datasets=[],
                 frame_ancestors="https://trusted.example",

@@ -176,7 +176,7 @@ def test_issb_has_no_energy_section() -> None:
 
 
 def test_api_and_cli_grid_mix(tmp_path: Path) -> None:
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 'e.db'}", demo_dir=EX)
+    settings = Settings(auth_enabled=False, db_url=f"sqlite:///{tmp_path / 'e.db'}", demo_dir=EX)
     settings.add_demo_defaults()
     c = TestClient(create_app(settings))
     inv = c.post("/api/demo").json()["inventory_id"]

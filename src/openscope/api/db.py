@@ -142,6 +142,13 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(300))
     tenant_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"))
     role: Mapped[str] = mapped_column(String(20), default="admin")
+    email_verified: Mapped[bool] = mapped_column(default=False)
+    is_active: Mapped[bool] = mapped_column(default=True)
+    mfa_ciphertext: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    mfa_last_step: Mapped[int] = mapped_column(default=-1)
+    recovery_hashes: Mapped[list[Any]] = mapped_column(default=list)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
 
 
 class LoginSession(Base):
@@ -149,6 +156,7 @@ class LoginSession(Base):
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     expires_at: Mapped[float]
+    mfa_authenticated: Mapped[bool] = mapped_column(default=False)
 
 
 class PortfolioRow(TenantOwned, Base):
@@ -170,6 +178,61 @@ class SupplierRequest(TenantOwned, Base):
     status: Mapped[str] = mapped_column(String(20), default="invited")
     submission: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     review: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+
+
+class ActionToken(Base):
+    __tablename__ = "identity_action_tokens"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    purpose: Mapped[str] = mapped_column(String(32))
+    expires_at: Mapped[float]
+    used_at: Mapped[float | None]
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class MFAEnrollment(Base):
+    __tablename__ = "mfa_enrollments"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    ciphertext: Mapped[str] = mapped_column(String(500))
+    expires_at: Mapped[float]
+
+
+class RateBucket(Base):
+    __tablename__ = "auth_rate_buckets"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    count: Mapped[int]
+    expires_at: Mapped[float] = mapped_column(index=True)
+
+
+class MailOutbox(Base):
+    __tablename__ = "mail_outbox"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recipient: Mapped[str] = mapped_column(String(254))
+    subject: Mapped[str] = mapped_column(String(200))
+    ciphertext: Mapped[str]
+    expires_at: Mapped[float]
+    claimed_until: Mapped[float] = mapped_column(default=0)
+    attempts: Mapped[int] = mapped_column(default=0)
+    delivered_at: Mapped[float | None]
+
+
+class SecurityEvent(TenantOwned, Base):
+    __tablename__ = "security_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    actor_id: Mapped[str] = mapped_column(String(64))
+    event: Mapped[str] = mapped_column(String(64))
+    occurred_at: Mapped[datetime] = mapped_column(default=_now)
+    details: Mapped[dict[str, Any]] = mapped_column(default=dict)
+
+
+class SupplierCapability(Base):
+    """Minimal global resolver; no supplier names, emails, submissions or review data."""
+
+    __tablename__ = "supplier_capabilities"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64))
+    request_id: Mapped[int] = mapped_column(ForeignKey("supplier_requests.id", ondelete="CASCADE"))
 
 
 class TenantSession(Session):
@@ -200,12 +263,33 @@ def _tenant_write(session: Session, *_: Any) -> None:
                 raise ValueError("Cross-tenant write blocked")
 
 
+@event.listens_for(TenantSession, "after_begin")
+def _postgres_scope(session: Session, _transaction: Any, connection: Any) -> None:
+    if connection.dialect.name == "postgresql":
+        connection.execute(
+            text("SELECT set_config('openscope.tenant_id', :tenant, true)"),
+            {"tenant": session.info.get("tenant_id", "legacy")},
+        )
+
+
+def bind_tenant(session: Session, tenant_id: str) -> None:
+    """For authenticated identity/capability resolution ONLY, before any tenant data reads."""
+    session.info["tenant_id"] = tenant_id
+    if session.in_transaction() and session.get_bind().dialect.name == "postgresql":
+        session.execute(
+            text("SELECT set_config('openscope.tenant_id', :tenant, true)"), {"tenant": tenant_id}
+        )
+
+
 class Database:
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, *, initialize: bool = True) -> None:
         connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
         self.engine: Engine = create_engine(url, connect_args=connect_args)
         if url.startswith("sqlite"):
             event.listen(self.engine, "connect", _sqlite_fk_on)
+        self.sessions = sessionmaker(self.engine, class_=TenantSession, expire_on_commit=False)
+        if not initialize:
+            return
         # Additive migration: historical data remains in the unowned legacy workspace.
         with self.engine.begin() as conn:
             inspector = inspect(conn)
@@ -226,8 +310,26 @@ class Database:
                             "VARCHAR(64) NOT NULL DEFAULT 'legacy'"
                         )
                     )
+        with self.engine.begin() as conn:
+            inspector = inspect(conn)
+            for table, columns in {
+                "users": {
+                    "email_verified": "BOOLEAN NOT NULL DEFAULT false",
+                    "is_active": "BOOLEAN NOT NULL DEFAULT true",
+                    "mfa_ciphertext": "VARCHAR(500)",
+                    "mfa_last_step": "INTEGER NOT NULL DEFAULT -1",
+                    "recovery_hashes": "JSON NOT NULL DEFAULT '[]'",
+                    "version": "INTEGER NOT NULL DEFAULT 1",
+                },
+                "login_sessions": {"mfa_authenticated": "BOOLEAN NOT NULL DEFAULT false"},
+            }.items():
+                if table not in inspector.get_table_names():
+                    continue
+                existing = {c["name"] for c in inspector.get_columns(table)}
+                for name, ddl in columns.items():
+                    if name not in existing:
+                        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
         Base.metadata.create_all(self.engine)
-        self.sessions = sessionmaker(self.engine, class_=TenantSession, expire_on_commit=False)
         with self.engine.begin() as conn:
             if "supplier_memory" in inspect(conn).get_table_names():
                 conn.execute(
@@ -238,6 +340,16 @@ class Database:
                         "WHERE t.tenant_id='legacy' AND t.key=supplier_memory.key)"
                     )
                 )
+
+        with self.engine.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO supplier_capabilities (token_hash, tenant_id, request_id) "
+                    "SELECT token_hash, tenant_id, id FROM supplier_requests r "
+                    "WHERE NOT EXISTS (SELECT 1 FROM supplier_capabilities c "
+                    "WHERE c.token_hash=r.token_hash)"
+                )
+            )
 
     def session(self) -> Iterator[Session]:
         with self.sessions() as s:

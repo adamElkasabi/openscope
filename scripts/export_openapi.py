@@ -10,6 +10,6 @@ from openscope.api.settings import Settings
 
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "openapi.json")
 with tempfile.TemporaryDirectory() as d:
-    spec = create_app(Settings(db_url=f"sqlite:///{d}/spec.db")).openapi()
+    spec = create_app(Settings(auth_enabled=False, db_url=f"sqlite:///{d}/spec.db")).openapi()
 out.write_text(json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 print(f"wrote {out}")

@@ -36,9 +36,20 @@ class Settings:
     """
 
     frame_ancestors: str | None = None
-    auth_enabled: bool = False
+    auth_enabled: bool = True
     cookie_secure: bool = True
-    registration_enabled: bool = True
+    registration_enabled: bool = False
+    require_mfa: bool = True
+    require_verified_email: bool = True
+    security_key: str | None = None
+    public_url: str | None = None
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_starttls: bool = True
+    mail_from: str | None = None
+    db_auto_migrate: bool = False
     session_hours: int = 12
     db_url: str = "sqlite:///./openscope.db"
     datasets: list[str] = field(default_factory=lambda: list(DEFAULT_DATASETS))
@@ -61,11 +72,26 @@ class Settings:
         demo_dir = (
             Path(demo_env) if demo_env else (_REPO_EXAMPLES if _REPO_EXAMPLES.is_dir() else None)
         )
+        public_demo = env.get("OPENSCOPE_PUBLIC_DEMO") == "1"
+        auth_enabled = env.get("OPENSCOPE_AUTH_ENABLED", "0" if public_demo else "1") == "1"
+        if not auth_enabled and not public_demo and env.get("OPENSCOPE_ALLOW_SHARED_MODE") != "1":
+            raise ValueError("Unauthenticated mode requires OPENSCOPE_ALLOW_SHARED_MODE=1")
         s = cls(
             frame_ancestors=env.get("OPENSCOPE_FRAME_ANCESTORS"),
-            auth_enabled=env.get("OPENSCOPE_AUTH_ENABLED") == "1",
+            auth_enabled=auth_enabled,
+            require_mfa=env.get("OPENSCOPE_REQUIRE_MFA", "1") == "1",
+            require_verified_email=env.get("OPENSCOPE_REQUIRE_VERIFIED_EMAIL", "1") == "1",
+            security_key=env.get("OPENSCOPE_SECURITY_KEY"),
+            public_url=env.get("OPENSCOPE_PUBLIC_URL"),
+            smtp_host=env.get("OPENSCOPE_SMTP_HOST"),
+            smtp_port=int(env.get("OPENSCOPE_SMTP_PORT", "587")),
+            smtp_username=env.get("OPENSCOPE_SMTP_USERNAME"),
+            smtp_password=env.get("OPENSCOPE_SMTP_PASSWORD"),
+            smtp_starttls=env.get("OPENSCOPE_SMTP_STARTTLS", "1") == "1",
+            mail_from=env.get("OPENSCOPE_MAIL_FROM"),
+            db_auto_migrate=env.get("OPENSCOPE_DB_AUTO_MIGRATE") == "1",
             cookie_secure=env.get("OPENSCOPE_COOKIE_SECURE", "1") == "1",
-            registration_enabled=env.get("OPENSCOPE_REGISTRATION_ENABLED", "1") == "1",
+            registration_enabled=env.get("OPENSCOPE_REGISTRATION_ENABLED", "0") == "1",
             db_url=env.get("OPENSCOPE_DB_URL", cls.db_url),
             datasets=[
                 d.strip()

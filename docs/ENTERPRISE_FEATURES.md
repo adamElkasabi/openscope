@@ -1,65 +1,15 @@
 # Financed emissions, tagging, workspaces and supplier engagement
 
-## Run a private authenticated deployment
+## Current identity and isolation setup
 
-```sh
-pip install -e '.[api]'
-cd web && npm ci && npm run build && cd ..  # Node 22.22+ recommended
-export OPENSCOPE_STATIC_DIR=web/dist/web/browser
-export OPENSCOPE_AUTH_ENABLED=1
-export OPENSCOPE_DB_URL=sqlite:///./openscope-private.db
-uvicorn openscope.api.app:app --host 0.0.0.0 --port 8000
-```
+Authentication, verified email and MFA are now on by default; public registration is closed.
+See [identity deployment](IDENTITY_DEPLOYMENT.md) for trusted provisioning, SMTP/outbox,
+recovery, session controls and PostgreSQL RLS. This supersedes the initial opt-in design.
+The [audit](audit/AUDIT.md) records implemented controls and open PCAF/supplier/XBRL gaps.
 
-Serve behind HTTPS in production. Secure cookies are **on by default**. For localhost
-HTTP development only, set `OPENSCOPE_COOKIE_SECURE=0`. Open `/account`, choose **New
-workspace**, and register an administrator. Additional users can be created by a workspace
-administrator on that page. Each account belongs to one workspace. Email addresses are
-case-insensitive and globally unique. The server, never a supplied tenant header, selects
-the workspace from the authenticated session.
-
-`OPENSCOPE_AUTH_ENABLED` defaults to `0` for backward compatibility with existing
-single-user installations. **In that mode the server is not private: all records in the
-legacy workspace are shared.** Set it to `1` before exposing a private deployment.
-`OPENSCOPE_PUBLIC_DEMO=1` and authentication are mutually exclusive.
-
-### Security and administration
-
-- Passwords use salted scrypt (N=16384, r=8, p=1). Minimum 12, maximum 256 characters.
-- Opaque 256-bit session tokens are SHA-256 hashed in the database. Cookies are
-  HttpOnly, Secure by default, SameSite=Strict, path `/`. Sessions expire after 12 hours;
-  logout revokes the server-side token, and re-login rotates the current browser session.
-- Admins manage users; members write workspace records; viewers have GET-only access.
-  Existing classification audit entries are stamped with the authenticated email,
-  not an impersonated reviewer supplied by the client.
-- Every request has a fresh, tenant-scoped ORM session. Filters cover inventories,
-  calculation lines, classification runs/lines/audits, supplier classification memory,
-  PCAF portfolios and supplier requests. Unknown and cross-tenant IDs both return 404.
-  Bulk ORM update/delete is deliberately prohibited on tenant sessions.
-- Cross-origin writes are rejected unless the origin is explicitly allowed. Keep browser
-  UI and API on one origin; do not use wildcards in `OPENSCOPE_CORS_ORIGINS`. SameSite=Strict
-  cookies intentionally do not support cross-site embedded authenticated deployments.
-- Login/registration have per-process IP throttling (20 attempts/10 minutes). Put a shared
-  rate limiter and request-body limits at your reverse proxy for multi-worker deployments.
-- Set `OPENSCOPE_REGISTRATION_ENABLED=0` after provisioning workspaces to close public
-  sign-up. Workspace admins can still create members.
-- No email verification, invitation mail transport, password reset, MFA, SSO, workspace
-  switching, account removal UI, row-level PostgreSQL security or independent security audit
-  is claimed. Administrators must use trusted provisioning and operational controls.
-- Default security headers prohibit framing. `OPENSCOPE_FRAME_ANCESTORS` may override the
-  CSP framing directive for trusted embedding. Never use `*` with confidential data; the
-  shared, non-authenticated development preview uses it only for the preview iframe.
-
-### Existing databases
-
-On startup an additive, idempotent migration adds `tenant_id='legacy'` to historical
-inventories, lines, runs and audit entries. Supplier memory moves to
-`tenant_supplier_memory` with a `(tenant_id, key)` composite primary key; historical
-supplier memory is copied under `legacy`, without deleting the original table. Existing
-rows are **never assigned to a new registrant**. Authenticated workspaces cannot access
-legacy records. Back up your database before upgrade; have a trusted administrator plan
-any explicit legacy-data ownership transfer. This is not a replacement for a full
-migration framework for rolling, multi-instance upgrades.
+Historic records remain `legacy` and are not assigned to new users. Back up before a
+controlled migration. SQLite provides ORM-only isolation; use the restricted PostgreSQL
+role from the deployment guide for confidential data.
 
 ## PCAF financed emissions
 
@@ -159,8 +109,9 @@ Internal dashboard: `/suppliers`. External form: `/supplier-portal#token=...`.
 
 Acceptance records evidence only; it does not automatically replace inventory totals or
 improve data-quality scores. There is no email automation or evidence-file upload. The
-capability-token lookup is the only intentionally unscoped database read, returns one
-request only, and does not expose internal tenant IDs/contact emails or review metadata.
+minimal capability resolver identifies a tenant/request, then reads supplier data through
+tenant ORM filters and PostgreSQL RLS. The portal returns one request only, and does not
+expose internal tenant IDs/contact emails or review metadata.
 
 ## Verification
 

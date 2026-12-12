@@ -1,55 +1,97 @@
-# Verification results
+# Current verification — audit and identity/isolation increment
 
-Baseline: `872a6e2e57eb5c35a5f38504ae7595b6ef37bc47` (upstream v0.13.0).
-Implementation checked locally on 10 December 2026.
+Base: `c2bbe3ec6ceaab06cb8f153e444a7ff9a34d6b52`, branch `hardening/audit-identity`.
+The earlier implementation's 200-test report is historical, not this increment's evidence.
+
+## Executed locally
 
 | Check | Result |
 |---|---|
-| Original Python baseline | 168 passed before implementation |
-| Complete Python suite after implementation | **200 passed** |
-| Ruff lint and formatting | Passed |
-| Strict mypy, 43 source files | Passed |
-| Angular production build | Passed |
-| Angular/Vitest unit tests | **13 passed** |
-| Existing Playwright desktop/accessibility/mobile suite | **27 passed** |
-| New authenticated workspace browser workflow | **1 passed** |
-| Generated OpenAPI + TypeScript schemas | Regenerated |
-| Prettier source formatting | Passed |
-| Official EFRAG taxonomy, Arelle 2.48.1 sample validation | No XBRL/schema error codes; 883 expected informational missing-disclosure messages |
+| All Python test files, fresh process per file | **244 passed, 0 failed, 0 errors, 0 skipped** |
+| Independent correctness/coverage reference file (included above) | **28 passed** |
+| Identity hardening file (included above) | **9 passed**, including concurrent recovery-code reuse rejection |
+| Real PostgreSQL 17.7 restricted-role isolation file (included above) | **5 passed** |
+| XBRL regression file (included above) | **7 passed**, including blocked-readiness and conflicting-fact rejection |
+| Factor integrity/provenance manifest | **6 datasets / 9,363 factors** matched |
+| Ruff check / format | Passed; **86 files** formatted |
+| Mypy | Passed; **46 source files** |
+| OpenAPI + Angular type generation | Regenerated |
+| TypeScript application type check | Passed |
+| Prettier source check | Passed |
+| Production frontend build | Passed; browser suites rerun against this final build |
+| Frontend unit tests | **13 passed** |
+| Legacy desktop/mobile/accessibility browser suite | **27 passed** |
+| Workspace and MFA browser suite | **2 passed** |
 
-## What the new tests actually exercise
+The backend acceptance result comes from `python scripts/verify_backend.py`, with
+`OPENSCOPE_TEST_POSTGRES_OWNER` set to the local isolated owner URL. All assertions run;
+[per-file machine-readable results](audit/test_results.json) are checked in. Single-process
+attempts exceeded this sandbox's 2 GB memory near the end and are **not** presented as
+successful runs. The per-file process boundary bounds retained application registries.
+A test-only garbage collection fixture releases dependency-closure cycles between API tests.
 
-- Exact PCAF known-answer calculations; all seven denominator choices; cap behavior;
-  negative/nonfinite/excessive values; zero exposure; duplicate IDs; weighted data quality;
-  missing Scope 3 versus measured zero; exposure coverage.
-- XML entity escaping; correct concepts, periods and units; exact rounded fact values;
-  duplicate period suppression; conflicting-period rejection; invalid years and framework;
-  missing entities and nonfinite facts.
-- Authentication lifecycle: registration/login/logout, expired and revoked sessions, Secure
-  HttpOnly SameSite cookies, viewer write denial, admin-only member provisioning, closed
-  registration, origin validation, conflicting demo/auth modes.
-- Cross-tenant inventory, line, classification, audit, comparative, portfolio and supplier
-  access denial. Independent supplier memory with the same supplier key in two workspaces.
-- Reviewer identity cannot be forged in authenticated classification review.
-- Supplier invitation creation, unauthenticated external access by capability, input
-  validation, submission locking, changes requested, resubmission, acceptance, review
-  identity, revoked/expired/invalid tokens and token absence from internal lists.
-- Additive historical database migration can run twice and preserves legacy ownership.
-- Browser: real cookies and forms, separate supplier browser context, PCAF save/reload,
-  XBRL download, acceptance, second-workspace isolation and logout.
+Frontend tools require Node 22 **on PATH**, including worker processes. An initial attempt
+invoked Node 22 only for the Angular parent; Vitest workers failed to start. Re-running
+with the Node 22 binary directory on PATH passed all 13 unit tests. Browser tests ran
+against the compiled application and real HTTP servers, not mocked component screenshots.
 
-## Limitations and evidence interpretation
+## What the security checks exercise
 
-- The XBRL module deliberately tags four core E1-6 numeric metrics. It is **not a complete
-  ESRS/ESEF filing**. Arelle's informational missing-disclosure messages are expected and
-  are not suppressed to imply completeness. See `docs/XBRL_VALIDATION.json` and the
-  reproducible `examples/esrs_sample.xbrl`.
-- PCAF implements supplied-data attribution, not every estimation option or certification.
-- Auth is opt-in for legacy compatibility. Use HTTPS and `OPENSCOPE_AUTH_ENABLED=1` for
-  private workspaces. The running preview is intentionally a **shared public demo**, not
-  a private authenticated environment. Do not upload confidential data to the preview.
-- No mail transport, MFA/SSO, password recovery or independent penetration test is claimed.
-- SQLite was tested. PostgreSQL-specific operational behavior was not exercised.
-- No Docker daemon test or GitHub-hosted CI run was performed in this environment.
+- Authentication/registration defaults, mandatory verification/MFA gating, secure provisioning.
+- Verification, activation, generic recovery responses, expiry/single use, session lifecycle.
+- TOTP setup/confirmation and encrypted storage, hashed recovery codes, concurrent reuse.
+- Password reset/change, MFA recovery, session revocation and deactivation boundaries.
+- Shared DB rate counters across restarts/concurrent database engines.
+- Encrypted SMTP outbox leases, delivery, TLS transport invocation and body erasure using
+  a fake transport, **not a real email provider or inbox**.
+- Real PostgreSQL non-owner/NOBYPASSRLS runtime: omitted-tenant-predicate raw SQL cannot
+  reveal other tenants; forged inserts and parent links fail; updates/deletes cannot see
+  another tenant; pool/transaction settings reset; elevated runtime roles fail startup.
+- Tenant boundary remains effective even after an extra permissive policy is introduced.
+- Actual supplier capability HTTP access resolves minimal identity then uses tenant RLS.
+- Browser authenticator enrollment → recovery-code sign-in → all-other-session revocation;
+  existing workspace/PCAF/XBRL/supplier/second-tenant workflow continues working.
 
-See `docs/ENTERPRISE_FEATURES.md` for setup, method boundaries and verification commands.
+## Important limits
+
+Read the [coverage matrix](audit/AUDIT.md) and [deployment threat model](IDENTITY_DEPLOYMENT.md).
+This is an implemented engineering increment, not an external penetration test, production
+rollout, hosted CI result or certification. Database admins and arbitrary application-code
+compromise are outside the RLS boundary; SQLite has ORM filters but no RLS. No real SMTP
+provider, SSO, passkey/WebAuthn, automated encryption-key rotation or external audit sink
+was validated. Docker smoke expectations were updated for secure defaults but the image
+was not rebuilt locally in this increment.
+
+PCAF remains supplied-emissions attribution for seven classes: asset-specific estimation,
+valuation dates, currency/FX controls and broader methodology evidence remain open.
+Supplier uploads/delivery/history/incorporation remain open. XBRL remains four partial
+2024 E1-6 tags, not a filing package or complete ESRS mapping. The historical
+`XBRL_VALIDATION.json` / `examples/esrs_sample.xbrl` record an earlier Arelle 2.48.1 sample
+run against the official taxonomy, with 883 expected missing-disclosure informational
+messages. That external taxonomy validation was **not rerun** for this increment; current
+Python tests do validate the strengthened export boundaries and arithmetic conflicts.
+
+## Reproduce
+
+```sh
+pip install -e '.[dev]'
+ruff check . && ruff format --check . && mypy src
+python scripts/audit_factors.py --check
+# Isolated test owner only; fixture creates/drops a random schema and role:
+export OPENSCOPE_TEST_POSTGRES_OWNER='postgresql+psycopg://.../openscope_test'
+python scripts/verify_backend.py
+cd web
+# Ensure supported Node 22 is on PATH for parent AND workers.
+npm ci
+npm run gen:api
+npx prettier --check 'src/**/*.{ts,css}'
+npx tsc --noEmit -p tsconfig.app.json
+npx ng test --watch=false
+npx ng build
+npx playwright install chromium
+npx playwright test
+npx playwright test --config playwright.workspaces.config.ts
+```
+
+The PostgreSQL owner URL must never point to a customer database. Hosted CI has a dedicated
+PostgreSQL 17 service job; its success is not claimed until it runs on the user's fork.

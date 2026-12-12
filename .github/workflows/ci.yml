@@ -91,8 +91,8 @@ jobs:
           docker run -d --name os -p 8000:8000 openscope:ci
           for i in $(seq 1 30); do curl -sf localhost:8000/api/health && break; sleep 1; done
           curl -sf localhost:8000/ | grep -q "<app-root"
-          curl -sf -X POST localhost:8000/api/demo | grep -q inventory_id
-          curl -sf localhost:8000/api/inventories | grep -q "DESNZ"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/api/demo)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/inventories)" = "401"
           docker logs os
       - name: Smoke test the image as deployed on Render (custom $PORT, public demo)
         run: |
@@ -102,3 +102,26 @@ jobs:
           curl -sf localhost:9000/api/meta | grep -q '"public_demo":true'
           curl -sf localhost:9000/api/inventories | grep -q "DESNZ"
           docker logs demo
+
+  postgres-isolation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: openscope_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d openscope_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      OPENSCOPE_TEST_POSTGRES_OWNER: postgresql+psycopg://postgres:postgres@localhost:5432/openscope_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e '.[dev]'
+      - run: pytest tests/test_postgres_isolation.py
+      - run: python scripts/audit_factors.py --check

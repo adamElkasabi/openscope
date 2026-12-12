@@ -32,7 +32,8 @@ ILL = EmissionFactor(
 
 def period(t1: float, t2: float, t3: float, *, year: int = 2025, gwp: str = "AR6",
            factor: str = "R", market: bool = True) -> Period:  # fmt: skip
-    calc = Calculator(FactorRegistry([REF, ILL]))
+    market_factor = REF.model_copy(update={"factor_id": "RM", "co2e_kg": 0.5})
+    calc = Calculator(FactorRegistry([REF, ILL, market_factor]))
     acts = [
         ActivityRecord(activity_id="s1", quantity=t1 * 1000, unit="kWh", scope=Scope.SCOPE_1,
                        factor_id=factor),
@@ -43,8 +44,8 @@ def period(t1: float, t2: float, t3: float, *, year: int = 2025, gwp: str = "AR6
     ]  # fmt: skip
     if market:
         acts.append(
-            ActivityRecord(activity_id="s2m", quantity=t2 * 500, unit="kWh", scope=Scope.SCOPE_2,
-                           scope2_method=Scope2Method.MARKET_BASED, factor_id="R", site="HQ")
+            ActivityRecord(activity_id="s2m", quantity=t2 * 1000, unit="kWh", scope=Scope.SCOPE_2,
+                           scope2_method=Scope2Method.MARKET_BASED, factor_id="RM", site="HQ")
         )  # fmt: skip
     return Period(Inventory(calc.calculate_many(acts).results), year, gwp)
 
@@ -148,7 +149,7 @@ def test_cli_exit_code_reflects_blockers(tmp_path: Path) -> None:
 
 
 def test_api_disclosure_and_export(tmp_path: Path) -> None:
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 'd.db'}", demo_dir=EX)
+    settings = Settings(auth_enabled=False, db_url=f"sqlite:///{tmp_path / 'd.db'}", demo_dir=EX)
     settings.add_demo_defaults()
     c = TestClient(create_app(settings))
     inv = c.post("/api/demo").json()["inventory_id"]

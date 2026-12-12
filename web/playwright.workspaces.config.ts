@@ -15,6 +15,11 @@ export default defineConfig({
     timeout: 120000,
     env: {
       OPENSCOPE_AUTH_ENABLED: '1',
+      // Isolated test key; never use this deterministic value outside this fixture.
+      OPENSCOPE_SECURITY_KEY: Buffer.alloc(32, 7).toString('base64'),
+      OPENSCOPE_REGISTRATION_ENABLED: '1',
+      OPENSCOPE_REQUIRE_MFA: '0',
+      OPENSCOPE_REQUIRE_VERIFIED_EMAIL: '0',
       OPENSCOPE_COOKIE_SECURE: '0',
       OPENSCOPE_PUBLIC_DEMO: '0',
       OPENSCOPE_DB_URL: `sqlite:///${join(tmpdir(), `openscope-workspaces-${process.pid}.db`)}`,

@@ -24,6 +24,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.exc import StaleDataError
 
 from openscope import __version__, disclosure, targets
 from openscope.api import db, schemas
@@ -44,7 +45,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     if settings.auth_enabled and settings.public_demo:
         raise ValueError("Authenticated mode and public demo mode are mutually exclusive")
-    database = db.Database(settings.db_url)
+    database = db.Database(
+        settings.db_url,
+        initialize=(not settings.db_url.startswith("postgresql") or settings.db_auto_migrate),
+    )
+    if settings.auth_enabled:
+        from openscope.api.rls import verify_runtime
+
+        verify_runtime(database.engine)
     service = Service(settings)
     if settings.public_demo:
         # fresh (ephemeral) database on every start: make sure visitors see data
@@ -85,6 +93,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.exception_handler(OpenScopeError)
     async def _bad_input(_: Request, exc: OpenScopeError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+    @app.exception_handler(StaleDataError)
+    async def _identity_race(_: Request, _exc: StaleDataError) -> JSONResponse:
+        return JSONResponse(
+            status_code=409, content={"detail": "Concurrent identity action; retry"}
+        )
 
     def get_session(request: Request) -> Iterator[Session]:
         with database.sessions() as session:

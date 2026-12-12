@@ -114,7 +114,7 @@ def test_renderers() -> None:
 
 
 def test_api_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    settings = Settings(db_url=f"sqlite:///{tmp_path / 't.db'}", demo_dir=EX)
+    settings = Settings(auth_enabled=False, db_url=f"sqlite:///{tmp_path / 't.db'}", demo_dir=EX)
     settings.add_demo_defaults()
     c = TestClient(create_app(settings))
     inv = c.post("/api/demo").json()["inventory_id"]

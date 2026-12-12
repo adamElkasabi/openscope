@@ -7,11 +7,13 @@ kWh will usually appear twice in the input (once per method).
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any
 
-from openscope import quality
+from openscope import quality, units
+from openscope.errors import OpenScopeError
 from openscope.models import EmissionResult, FactorStatus, Scope, Scope2Method, Scope3Category
 
 
@@ -39,6 +41,42 @@ class Inventory:
         mb_sites = {r.site for r in self._scope2(Scope2Method.MARKET_BASED)}
         lb_sites = {r.site for r in self._scope2(Scope2Method.LOCATION_BASED)}
         return sorted(s or "(no site)" for s in lb_sites - mb_sites)
+
+    def scope2_coverage_gaps(self) -> list[str]:
+        """Flag incomplete dual reporting; do not guess allocation across meters/periods.
+
+        Equality of site energy is necessary, not proof of matching contractual boundaries.
+        Location-only sites use the existing documented grid fallback and are not gaps.
+        """
+        totals: dict[tuple[str | None, Scope2Method | None], float] = defaultdict(float)
+        unknown: set[str | None] = set()
+        for r in self.results:
+            if r.scope != Scope.SCOPE_2:
+                continue
+            try:
+                energy = (
+                    r.energy_kwh
+                    if r.energy_kwh is not None
+                    else units.convert(r.quantity, r.unit, "kWh")
+                )
+            except OpenScopeError:
+                unknown.add(r.site)
+                continue
+            totals[r.site, r.scope2_method] += energy
+        sites = {r.site for r in self._scope2(Scope2Method.LOCATION_BASED)} & {
+            r.site for r in self._scope2(Scope2Method.MARKET_BASED)
+        }
+        return sorted(
+            site or "(no site)"
+            for site in sites
+            if site in unknown
+            or not math.isclose(
+                totals[site, Scope2Method.LOCATION_BASED],
+                totals[site, Scope2Method.MARKET_BASED],
+                rel_tol=1e-6,
+                abs_tol=1e-6,
+            )
+        )
 
     def _scope2_market_results(self) -> list[EmissionResult]:
         mb = self._scope2(Scope2Method.MARKET_BASED)

@@ -1,3 +1,5 @@
+> Historical first-pass plan, superseded by [the audit](audit/AUDIT.md) and [identity deployment](IDENTITY_DEPLOYMENT.md).
+
 # Implementation plan
 
 Baseline: 872a6e2e57eb5c35a5f38504ae7595b6ef37bc47 (v0.13.0).

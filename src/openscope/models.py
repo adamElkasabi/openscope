@@ -106,7 +106,7 @@ class EmissionFactor(BaseModel):
     re-calculation under a different GWP set.
     """
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, allow_inf_nan=False)
 
     factor_id: str
     name: str
@@ -164,6 +164,8 @@ class EmissionFactor(BaseModel):
 class ActivityRecord(BaseModel):
     """One line of activity data: a fuel bill, a meter reading, a ledger line…"""
 
+    model_config = ConfigDict(allow_inf_nan=False)
+
     activity_id: str
     description: str = ""
     quantity: float = Field(ge=0)
@@ -201,6 +203,8 @@ class ActivityRecord(BaseModel):
 
 class EmissionResult(BaseModel):
     """The outcome of applying one factor to one activity, with a full audit trail."""
+
+    model_config = ConfigDict(allow_inf_nan=False)
 
     activity_id: str
     scope: Scope

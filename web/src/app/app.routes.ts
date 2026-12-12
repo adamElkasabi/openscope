@@ -83,11 +83,21 @@ const pages: Routes = [
     title: 'Workspace · openscope',
     loadComponent: () => import('./pages/account').then((m) => m.AccountPage),
   },
+  {
+    path: 'security',
+    title: 'Account security · openscope',
+    loadComponent: () => import('./pages/security').then((m) => m.SecurityPage),
+  },
+  {
+    path: 'recover',
+    title: 'Account recovery · openscope',
+    loadComponent: () => import('./pages/recover').then((m) => m.RecoverPage),
+  },
   { path: '**', redirectTo: 'overview' },
 ];
 
 export const routes: Routes = pages.map((route) =>
-  ['account', 'supplier-portal', '**', ''].includes(route.path ?? '')
+  ['account', 'recover', 'supplier-portal', '**', ''].includes(route.path ?? '')
     ? route
     : { ...route, canActivate: [workspaceGuard] },
 );

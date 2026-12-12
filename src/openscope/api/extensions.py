@@ -137,6 +137,14 @@ def router(
             status="invited",
         )
         session.add(row)
+        session.flush()
+        session.add(
+            db.SupplierCapability(
+                token_hash=digest(token),
+                tenant_id=session.info.get("tenant_id", "legacy"),
+                request_id=row.id,
+            )
+        )
         session.commit()
         # Returned only at creation; fragment avoids putting secrets in server/access logs.
         return {**supplier_out(row), "portal_path": f"/supplier-portal#token={token}"}
@@ -181,7 +189,7 @@ def router(
         session.commit()
         return supplier_out(row)
 
-    # Deliberately use a non-tenant session ONLY to resolve the single high-entropy capability.
+    # Resolve a high-entropy capability globally, then enforce tenant ORM and PostgreSQL RLS.
     # Return no internal identifiers, emails, tenant data or review metadata to the supplier.
     def portal_session(
         authorization: Annotated[str | None, Header()] = None,
@@ -191,10 +199,12 @@ def router(
         token = authorization[7:]
         if len(token) > 128:
             raise HTTPException(404, "Invitation unavailable")
-        with Session(database.engine) as s:
-            row = s.scalar(
-                select(db.SupplierRequest).where(db.SupplierRequest.token_hash == digest(token))
-            )
+        with database.sessions() as s:
+            capability = s.get(db.SupplierCapability, digest(token))
+            if capability is None:
+                raise HTTPException(404, "Invitation expired, revoked or invalid")
+            db.bind_tenant(s, capability.tenant_id)
+            row = s.get(db.SupplierRequest, capability.request_id)
             if row is None or row.status == "revoked" or row.expires_at <= time.time():
                 raise HTTPException(404, "Invitation expired, revoked or invalid")
             yield s, row
