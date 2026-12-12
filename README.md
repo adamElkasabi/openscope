@@ -392,5 +392,22 @@ compliance is claimed. See [version and completeness controls](docs/XBRL_CONTROL
 Incomplete energy-source totals and renewable share are withheld rather than tagged as
 complete E1-5 facts, independently for current, prior and base periods.
 
+### Coverage and assurance boundary
+
+Implemented controls are not independent accounting assurance or complete regulatory
+coverage. XBRL covers 35 application mappings across 20 numeric concepts, with formula
+evaluation disabled and `filing_compliant=false`. PCAF supports the original seven of
+the pinned standard's ten asset classes, not the entire standard.
+
+Production operation still requires restricted PostgreSQL roles, maintained antivirus,
+working email delivery and scheduled workers, encryption-key management, and tested
+backups/recovery. MFA and RLS implementation alone do not establish deployment readiness.
+Supplier incorporation creates approved **company-level allocated estimates**, not
+product-level cradle-to-gate carbon footprints. Independent review must establish
+boundaries, allocation suitability, evidence quality and coverage before reliance.
+
+Purchased heat is counted once across Scope 2 reporting methods, independently from
+electricity; see [the heat regression and its limits](docs/HEAT_ENERGY_VERIFICATION.md).
+
 See [setup, API contracts, methodology, security and limitations](docs/ENTERPRISE_FEATURES.md)
 and the [implementation plan](docs/IMPLEMENTATION_PLAN.md).

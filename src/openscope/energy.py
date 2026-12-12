@@ -3,9 +3,11 @@
 Energy covers own operations: Scope 1 fuels and Scope 2 purchased electricity and heat.
 Scope 3 is excluded.
 
-Purchased electricity appears twice in a dual-reported inventory (location-based and
+Purchased electricity and heat can appear twice in a dual-reported inventory (location-based and
 market-based rows for the same kWh). Physical consumption is taken from the location-based
-rows of each site, or the market-based rows where a site has none. The renewable part is the
+rows of each site, or the market-based rows where a site has none, independently for
+electricity and heat. This is site-level selection, not meter/period matching. The renewable
+electricity part is the
 energy covered by renewable energy attribute certificates on the market-based rows, capped at
 the site's consumption. The rest of the purchased electricity is split into fossil, nuclear and
 renewable using, in order of preference: the generation mix published with the market-based
@@ -139,9 +141,19 @@ def energy_mix(inventory: Inventory, grid_mix: GridMix | None = None) -> EnergyM
     fossil = renewable_fuel = heat = 0.0
     missing = 0
     by_site: dict[str | None, _Site] = defaultdict(_Site)
+    heat_by_site: dict[tuple[str | None, bool], float] = defaultdict(float)
+    heat_lb_sites: set[str | None] = set()
     for r in inventory.results:
         if r.scope == Scope.SCOPE_3 or r.energy_source == EnergySource.NON_ENERGY:
             continue
+        # Keep row presence independent of quantity/content. An unknown LB heat
+        # quantity must not silently become an MB estimate; disclosure stays withheld.
+        if (
+            r.scope == Scope.SCOPE_2
+            and r.energy_source == EnergySource.HEAT
+            and r.scope2_method != Scope2Method.MARKET_BASED
+        ):
+            heat_lb_sites.add(r.site)
         if r.energy_kwh is None:
             missing += 1
             continue
@@ -152,7 +164,10 @@ def energy_mix(inventory: Inventory, grid_mix: GridMix | None = None) -> EnergyM
         elif src == EnergySource.RENEWABLE_FUEL:
             renewable_fuel += mwh
         elif src == EnergySource.HEAT:
-            heat += mwh
+            if r.scope == Scope.SCOPE_2:
+                heat_by_site[r.site, r.scope2_method == Scope2Method.MARKET_BASED] += mwh
+            else:
+                heat += mwh
         elif src in (EnergySource.ELECTRICITY, EnergySource.RENEWABLE_ELECTRICITY):
             site = by_site[r.site]
             if r.scope2_method == Scope2Method.MARKET_BASED:
@@ -167,6 +182,11 @@ def energy_mix(inventory: Inventory, grid_mix: GridMix | None = None) -> EnergyM
                 _add_mix(site.lb_mix, mwh, r.supply_mix)
         else:
             missing += 1
+
+    # Select physical purchased heat separately from electricity: an electricity
+    # LB row cannot suppress MB-only heat at the same site (or vice versa).
+    heat_sites = {site for site, _ in heat_by_site}
+    heat += sum(heat_by_site[site, site not in heat_lb_sites] for site in heat_sites)
 
     total_el = certified = 0.0
     split = [0.0, 0.0, 0.0]
