@@ -9,9 +9,10 @@ from dataclasses import dataclass, field
 
 from openscope import quality
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
+from openscope.accounting.domain.ports import FactorReader
 from openscope.factors import FactorRegistry
+from openscope.factors.domain.edition import generic_id
 from openscope.factors.domain.models import EmissionFactor, FactorStatus
-from openscope.factors.registry import generic_id
 from openscope.shared import units
 from openscope.shared.errors import FactorError, OpenScopeError
 from openscope.shared.gwp import GWPSet, gwp
@@ -85,13 +86,13 @@ class Calculator:
 
     def __init__(
         self,
-        registry: FactorRegistry | None = None,
+        registry: FactorReader | None = None,
         gwp_set: GWPSet | str = GWPSet.AR6,
         reporting_year: int | None = None,
         spend_normaliser: SpendNormaliser | None = None,
         derive_cat3: bool = False,
     ) -> None:
-        self.registry = registry if registry is not None else FactorRegistry.bundled()
+        self.registry: FactorReader = registry if registry is not None else FactorRegistry.bundled()
         self.gwp_set = GWPSet(gwp_set)
         self.reporting_year = reporting_year
         self.spend_normaliser = spend_normaliser

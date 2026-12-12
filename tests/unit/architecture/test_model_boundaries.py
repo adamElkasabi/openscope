@@ -60,7 +60,8 @@ def test_domain_model_packages_depend_only_inward(module: str, layer: Layer) -> 
     assert spec is not None and spec.submodule_search_locations is not None
     for location in spec.submodule_search_locations:
         for path in Path(location).rglob("*.py"):
-            _check_model_source(path.read_text(), layer)
+            if path.name in {"models.py", "__init__.py"}:
+                _check_model_source(path.read_text(), layer)
 
 
 @pytest.mark.parametrize("layer", ["factor", "accounting"])

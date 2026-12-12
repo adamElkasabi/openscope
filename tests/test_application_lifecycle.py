@@ -9,7 +9,7 @@ from support_resources import release_application_test_resources
 from openscope.api.app import create_app
 from openscope.api.service import Service
 from openscope.api.settings import Settings
-from openscope.factors import FactorRegistry
+from openscope.factors.domain.registry import FactorRegistry
 
 
 def discarded_app(path: Path) -> tuple[ReferenceType[Service], ReferenceType[FactorRegistry]]:

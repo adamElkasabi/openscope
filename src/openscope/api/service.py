@@ -15,7 +15,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openscope import Calculator, FactorRegistry, Inventory, __version__, disclosure, targets, units
+from openscope import Calculator, Inventory, __version__, disclosure, targets, units
 from openscope import classify as cl
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db, schemas
@@ -24,6 +24,11 @@ from openscope.classify.memory import MemoryEntry, SupplierMemory
 from openscope.energy import GridMix
 from openscope.engine import BatchResult
 from openscope.factors.domain.models import EmissionFactor
+from openscope.infrastructure.datasets.factors import (
+    load_bundled_factors,
+    load_factor_dataset,
+)
+from openscope.infrastructure.files.factors import load_factor_csv
 from openscope.io import read_activities
 from openscope.pathway import PathwayResult, Scenario
 from openscope.pathway import run as run_pathway
@@ -65,11 +70,11 @@ def _to_factor_out(f: EmissionFactor) -> schemas.FactorOut:
 class Service:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        reg = FactorRegistry.bundled()
+        reg = load_bundled_factors()
         for name in settings.datasets:
-            reg = reg.merge(FactorRegistry.dataset(name))
+            reg = reg.merge(load_factor_dataset(name))
         for path in settings.factor_files:
-            reg = reg.merge(FactorRegistry.from_csv(path))
+            reg = reg.merge(load_factor_csv(path))
         self.registry = reg
         self.rules = cl.RuleSet.default()
         for path in settings.rule_files:

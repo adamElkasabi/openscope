@@ -9,7 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from openscope.factors import FactorRegistry
+from openscope.infrastructure.files.factors import load_factor_csv
 
 root = Path(__file__).resolve().parents[1]
 manifest = root / "docs/audit/factor_manifest.json"
@@ -20,7 +20,7 @@ choice.add_argument("--write", action="store_true")
 args = parser.parse_args()
 rows = []
 for path in sorted((root / "src/openscope/factors/data").glob("*.csv")):
-    factors = list(FactorRegistry.from_csv(path))
+    factors = list(load_factor_csv(path))
     rows.append(
         {
             "file": str(path.relative_to(root)),

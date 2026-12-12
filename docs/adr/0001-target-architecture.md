@@ -1,6 +1,6 @@
 # ADR-001 — Domain packages, inward dependencies and staged migration
 
-**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites passed; shared-kernel leaves 1a–1d and domain-model ownership (step 2) are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md) and [MODELS.md](../refactoring/MODELS.md). Other target packages remain staged work.**
+**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites passed; shared-kernel leaves 1a–1d, domain-model ownership (step 2) and factor-registry separation (step 3) are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md) and [FACTORS.md](../refactoring/FACTORS.md). Other target packages remain staged work.**
 
 Audited worktree: `/home/user/openscope-docs-fix`, commit
 `dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in
@@ -73,9 +73,9 @@ src/openscope/
     gwp.py
   factors/
     domain/{models,registry,edition}.py
-    ports.py                     # FactorReader/FactorLoader contracts
+    # No speculative provider-owned port; consumers own demonstrated contracts.
   accounting/
-    domain/{models,calculator,inventory,energy,quality}.py
+    domain/{models,calculator,inventory,energy,quality,ports}.py
     application/{calculate_inventory,ports}.py
   classify/
     domain/{models,rules,memory,review,evaluation}.py
@@ -153,6 +153,26 @@ infrastructure -> application/domain ports (implements them)
   coverage/precondition, authorization and conflict failures. HTTP/CLI mappings happen
   at the edge; provider/database errors are translated without leaking secrets.
 
+### Abstraction admission rules (clarified during step 3)
+
+The migration stages are **verification checkpoints, not mandatory runtime layers**.
+Do not create every directory/type in the sketch unless the current behavior needs
+it. Direct calls to simple calculations, lookup methods and local loader functions
+are preferred to one-method wrappers, repositories and use-case classes.
+
+- A port needs a named current consumer and a real boundary with demonstrated
+  interchangeable behavior, lifecycle needs or a test double. Define only the
+  operations consumed; do not expose a registry/database interface wholesale.
+- Reuse by two modules alone is not admission to `shared`. A shared item must be a
+  small, stable, framework/I/O-independent cross-domain concept without a natural
+  feature owner. Factor edition/lookup policies belong to factors, not shared.
+- Do not introduce generic Repository/Service/UseCase wrappers, empty port modules,
+  or duplicated transport/domain DTOs to satisfy the diagram. Use a concrete
+  function or immutable value directly when no external dependency is involved.
+- Step 3 therefore adds only the accounting-owned three-operation `FactorReader`.
+  Dataset and CSV loaders remain direct adapter functions; the suggested unused
+  `FactorLoader`/provider-owned port module is intentionally not created.
+
 ### Tests
 
 ```text
@@ -220,7 +240,7 @@ before beginning Phase 2; no migration starts against a silently waived gate.
 | 0a–0b | Angular unit runner baseline; test helpers/annotations and `tests/conftest.py` | Diagnose the repeated Vitest worker-start timeout without bypassing assertions; then resolve all 421 typing errors without relaxing strict mode; establish every required gate green before moves |
 | 1a–1d | `errors.py`; `units.py`; `gwp.py`; `money.py` | One leaf at a time into `shared`; move money CSV readers to file adapters; preserve numerical/rounding behavior |
 | 2 | `models.py` | Split shared reporting enums, factor value types and accounting records; no arithmetic changes; immutable values deliberately scoped |
-| 3 | `factors/registry.py`, `factors/__init__.py`, `factors/data/*` | Separate in-memory registry/edition policy and loader Protocol from bundled/CSV adapters; verify packaged asset hashes |
+| 3 | `factors/registry.py`, `factors/__init__.py`, `factors/data/*` | Separate in-memory registry/edition policy from bundled/CSV adapters; calculator-owned FactorReader only; no unused loader Protocol; verify packaged asset hashes |
 | 4a–4d | `quality.py`; `engine.py`; `inventory.py`; `energy.py` | One accounting module at a time, calculator consumes factor-reader port; preserve Category 3 and energy regressions |
 | 5a–5d | `classify/models.py`, `rules.py`, `memory.py`, `pipeline.py`, `llm.py`, `ledger.py`, `review.py`, `evaluate.py`, facade/data | First models/pure rules; then memory/review; then pipeline+ports; then AI/file adapters. No live-model call required |
 | 6a–6b | `pathway.py`; `targets.py` | Planning models/math first, then target policy and report composition; remove planning -> disclosure model coupling |

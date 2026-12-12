@@ -11,8 +11,8 @@ from openscope.accounting.domain.models import ActivityRecord
 from openscope.disclosure import Period, build
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
+from openscope.factors.domain.edition import generic_id
 from openscope.factors.domain.models import EmissionFactor
-from openscope.factors.registry import generic_id
 from openscope.inventory import Inventory
 from openscope.shared.errors import FactorError
 from openscope.shared.reporting import Scope

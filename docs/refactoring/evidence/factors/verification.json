@@ -1,0 +1,55 @@
+{
+  "milestone": "ADR-001 step 3: factor policy and adapters",
+  "status": "complete",
+  "baseline": "52d483a4d444b12376381a2730ba576a0b419f2c",
+  "anti_ceremony": {
+    "new_protocols": 1,
+    "protocol": "accounting.domain.ports.FactorReader",
+    "operations": [
+      "get",
+      "resolve",
+      "__contains__"
+    ],
+    "new_repositories": 0,
+    "new_use_case_wrappers": 0,
+    "new_loader_protocols": 0,
+    "new_shared_modules": 0
+  },
+  "backend": {
+    "mode": "normal single-process pytest",
+    "passed": 624,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "postgresql_restricted_role_passed": 8
+  },
+  "static": {
+    "ruff": "passed",
+    "format": "passed",
+    "mypy_src_tests": "passed:125 files",
+    "scoped_google_docs_annotations": "passed",
+    "source_dependency_guards": "passed"
+  },
+  "factor_audit": {
+    "datasets": 6,
+    "factors": 9363,
+    "manifest": "unchanged, check passed",
+    "independent_publication_verification": false
+  },
+  "api": "fresh OpenAPI and generated TS byte-identical",
+  "frontend": {
+    "prettier": "passed",
+    "typescript": "passed",
+    "angular_unit_passed": 13,
+    "production_build": "passed",
+    "public_playwright_passed": 27,
+    "authenticated_playwright_passed": 5
+  },
+  "packaging": "wheel import/dataset/model/export/raw-byte/legacy/calculation checks passed",
+  "legacy_default": "Calculator() convenience still supported; injected readers do not load files",
+  "hosted_ci": "not run",
+  "deployment": "not run",
+  "live_demo": "untouched",
+  "new_accounting_methods": false,
+  "reporting_profiles_and_activity_evidence_lineage": "pending"
+}

@@ -16,8 +16,14 @@ from pathlib import Path
 from openscope import __version__
 from openscope.energy import GridMix
 from openscope.engine import Calculator
-from openscope.factors import FactorRegistry
 from openscope.factors.domain.models import EmissionFactor
+from openscope.factors.domain.registry import FactorRegistry
+from openscope.infrastructure.datasets.factors import (
+    available_factor_datasets,
+    load_bundled_factors,
+    load_factor_dataset,
+)
+from openscope.infrastructure.files.factors import load_factor_csv, write_factor_csv
 from openscope.infrastructure.files.money import load_fx_csv, load_price_index_csv
 from openscope.inventory import Inventory
 from openscope.io import dumps_json, read_activities, write_results
@@ -28,11 +34,11 @@ from openscope.shared.money import FXTable, PriceIndex, SpendNormaliser
 def _registry(
     extra: list[str] | None, no_bundled: bool, datasets: list[str] | None = None
 ) -> FactorRegistry:
-    reg = FactorRegistry() if no_bundled else FactorRegistry.bundled()
+    reg = FactorRegistry() if no_bundled else load_bundled_factors()
     for name in datasets or []:
-        reg = reg.merge(FactorRegistry.dataset(name))
+        reg = reg.merge(load_factor_dataset(name))
     for path in extra or []:
-        reg = reg.merge(FactorRegistry.from_csv(path))
+        reg = reg.merge(load_factor_csv(path))
     return reg
 
 
@@ -119,8 +125,8 @@ def cmd_factors(args: argparse.Namespace) -> int:
 
 
 def cmd_datasets(args: argparse.Namespace) -> int:
-    for name in FactorRegistry.available_datasets():
-        print(f"{name:<14} {len(FactorRegistry.dataset(name)):>6} factors")
+    for name in available_factor_datasets():
+        print(f"{name:<14} {len(load_factor_dataset(name)):>6} factors")
     return 0
 
 
@@ -129,7 +135,8 @@ def cmd_import_desnz(args: argparse.Namespace) -> int:
 
     report = desnz.read_workbook(args.workbook, args.year)
     reg = FactorRegistry(report.factors)
-    reg.to_csv(
+    write_factor_csv(
+        reg,
         args.out,
         header_comment=(
             f"Imported from {Path(args.workbook).name} by openscope {__version__}.\n"
@@ -153,7 +160,8 @@ def cmd_import_aib(args: argparse.Namespace) -> int:
 
     report = aib.read_workbook(args.workbook, args.year)
     reg = FactorRegistry(report.factors)
-    reg.to_csv(
+    write_factor_csv(
+        reg,
         args.out,
         header_comment=(
             f"Imported from {Path(args.workbook).name} by openscope {__version__}.\n"
@@ -179,7 +187,8 @@ def cmd_import_eea(args: argparse.Namespace) -> int:
 
     report = eea.read_json(args.json_file, args.first_year)
     reg = FactorRegistry(report.factors)
-    reg.to_csv(
+    write_factor_csv(
+        reg,
         args.out,
         header_comment=(
             f"Imported from {Path(args.json_file).name} by openscope {__version__}.\n"
@@ -208,7 +217,8 @@ def cmd_import_useeio(args: argparse.Namespace) -> int:
 
     report = useeio.import_factors(args.by_ghg, args.co2e)
     reg = FactorRegistry(report.factors)
-    reg.to_csv(
+    write_factor_csv(
+        reg,
         args.out,
         header_comment=(
             f"Imported from {Path(args.by_ghg).name} by openscope {__version__}.\n"

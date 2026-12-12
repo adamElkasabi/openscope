@@ -109,3 +109,10 @@ controls, immutable calculation snapshots and organization-wide activity-to-evid
 to-disclosure lineage are still pending. Revised ESRS and remaining PCAF methods stay
 separate, reference-tested milestones. No additional accounting/filing coverage,
 assurance, production readiness or real scanner/mail capability is claimed.
+
+
+## Subsequent factor milestone
+
+The next step above has since completed separately: [factor registry and adapters](FACTORS.md).
+Its **624-test** normal session passed, including 8 real PostgreSQL cases. The prior
+model-only verification above remains the historical result for its commit.
