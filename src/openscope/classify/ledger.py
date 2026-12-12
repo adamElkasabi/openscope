@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from openscope.classify.models import LedgerLine
+from openscope.classify.domain.models import LedgerLine
 from openscope.shared.errors import OpenScopeError
 
 ALIASES: dict[str, tuple[str, ...]] = {

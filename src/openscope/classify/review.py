@@ -21,8 +21,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from openscope.accounting.domain.models import ActivityRecord
-from openscope.classify.memory import MemoryEntry, SupplierMemory
-from openscope.classify.models import (
+from openscope.classify.domain.models import (
     Classification,
     ClassifiedLine,
     Decision,
@@ -30,6 +29,7 @@ from openscope.classify.models import (
     Source,
     Status,
 )
+from openscope.classify.memory import MemoryEntry, SupplierMemory
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.reporting import CalculationMethod, Scope, Scope3Category
 

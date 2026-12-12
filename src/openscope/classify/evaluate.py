@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from openscope.classify.models import ClassifiedLine, Decision, Status
+from openscope.classify.domain.models import ClassifiedLine, Decision, Status
 
 
 @dataclass

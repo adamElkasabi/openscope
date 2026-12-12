@@ -116,3 +116,10 @@ immutable evidence model. PCAF remains 7 of 10 asset classes; supported XBRL sta
 
 Commit is local/unpushed; hosted CI, deployment, Docker and external Arelle runs
 were not performed. The genuine demo on port 8000 was not modified or restarted.
+
+
+## Subsequent larger increment
+
+Accounting energy 4d and classification models/pure rules 5a have now completed as
+separate fully gated checkpoints: [ENERGY.md](ENERGY.md) and
+[CLASSIFICATION.md](CLASSIFICATION.md). Inventory-only results above are historical.

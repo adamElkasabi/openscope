@@ -6,9 +6,7 @@ from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from openscope.classify.llm import LLMClassifier
-from openscope.classify.memory import SupplierMemory
-from openscope.classify.models import (
+from openscope.classify.domain.models import (
     Classification,
     ClassifiedLine,
     Decision,
@@ -16,7 +14,9 @@ from openscope.classify.models import (
     Source,
     Status,
 )
-from openscope.classify.rules import RuleSet
+from openscope.classify.domain.rules import RuleSet
+from openscope.classify.llm import LLMClassifier
+from openscope.classify.memory import SupplierMemory
 
 UNCLASSIFIED = Classification(
     decision=Decision.UNSURE,

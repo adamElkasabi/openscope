@@ -1,6 +1,6 @@
 # ADR-001 — Domain packages, inward dependencies and staged migration
 
-**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites passed; shared-kernel leaves 1a–1d, domain-model ownership (step 2), factor-registry separation (step 3) and accounting quality/calculator/inventory (steps 4a–4c) are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md) and [QUALITY.md](../refactoring/QUALITY.md) [CALCULATOR.md](../refactoring/CALCULATOR.md) and [INVENTORY.md](../refactoring/INVENTORY.md). Other target packages remain staged work.**
+**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites, shared-kernel leaves 1a–1d, domain-model ownership (2), factor separation (3), accounting leaves 4a–4d and deterministic classification 5a are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md), [QUALITY.md](../refactoring/QUALITY.md), [CALCULATOR.md](../refactoring/CALCULATOR.md), [INVENTORY.md](../refactoring/INVENTORY.md), [ENERGY.md](../refactoring/ENERGY.md) and [CLASSIFICATION.md](../refactoring/CLASSIFICATION.md). Other target packages remain staged work.**
 
 Audited worktree: `/home/user/openscope-docs-fix`, commit
 `dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in
@@ -328,3 +328,13 @@ The user approved the target tree, dependency rules, baseline repairs and bounde
 order. The read-only audit made no source changes. Baseline repair is tracked separately
 in [the implementation ledger](../refactoring/BASELINE_REPAIR.md); production file moves
 must not start until all required checks pass.
+
+
+### Larger user-authorized increment: 4d plus 5a
+
+The user requested a slightly larger next milestone after inventory. Energy 4d
+was fully verified (1,177 normal backend cases plus the full frontend suite) and
+committed as `5826ac1` **before** classification changes. Step 5a then independently
+passed 1,228 normal backend cases and full frontend gates. This is two verified
+checkpoints, not a merger of unchecked domains. Classification 5b–5d and all later
+rows remain pending. No additional mandatory runtime layers were introduced.

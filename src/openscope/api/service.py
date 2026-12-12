@@ -18,17 +18,19 @@ from sqlalchemy.orm import Session
 from openscope import __version__, disclosure, targets, units
 from openscope import classify as cl
 from openscope.accounting.domain.calculator import BatchResult, Calculator
+from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db, schemas
 from openscope.api.settings import Settings
 from openscope.classify.memory import MemoryEntry, SupplierMemory
-from openscope.energy import GridMix
 from openscope.factors.domain.models import EmissionFactor
+from openscope.infrastructure.datasets.classification_rules import load_default_rules
 from openscope.infrastructure.datasets.factors import (
     load_bundled_factors,
     load_factor_dataset,
 )
+from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv
 from openscope.io import read_activities
 from openscope.pathway import PathwayResult, Scenario
@@ -77,9 +79,9 @@ class Service:
         for path in settings.factor_files:
             reg = reg.merge(load_factor_csv(path))
         self.registry = reg
-        self.rules = cl.RuleSet.default()
+        self.rules = load_default_rules()
         for path in settings.rule_files:
-            self.rules = self.rules + cl.RuleSet.from_csv(path)
+            self.rules = self.rules + load_rule_csv(path)
         self.spend_factors = [
             f for f in reg if units.get_unit(f.activity_unit).dimension.startswith("currency:")
         ]

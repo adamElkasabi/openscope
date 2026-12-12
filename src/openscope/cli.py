@@ -15,15 +15,18 @@ from pathlib import Path
 
 from openscope import __version__
 from openscope.accounting.domain.calculator import Calculator
+from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
-from openscope.energy import GridMix
+from openscope.classify.domain.rules import RuleSet
 from openscope.factors.domain.models import EmissionFactor
 from openscope.factors.domain.registry import FactorRegistry
+from openscope.infrastructure.datasets.classification_rules import load_default_rules
 from openscope.infrastructure.datasets.factors import (
     available_factor_datasets,
     load_bundled_factors,
     load_factor_dataset,
 )
+from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv, write_factor_csv
 from openscope.infrastructure.files.money import load_fx_csv, load_price_index_csv
 from openscope.io import dumps_json, read_activities, write_results
@@ -347,9 +350,9 @@ def cmd_classify(args: argparse.Namespace) -> int:
 
     reg = _registry(args.factors, args.no_bundled, args.dataset)
     lines = cl.read_ledger(args.ledger, default_currency=args.currency)
-    rules = cl.RuleSet() if args.no_default_rules else cl.RuleSet.default()
+    rules = RuleSet() if args.no_default_rules else load_default_rules()
     for path in args.rules or []:
-        rules = rules + cl.RuleSet.from_csv(path)
+        rules = rules + load_rule_csv(path)
     memory = cl.SupplierMemory.load(args.memory) if args.memory else None
     llm = None
     if args.llm:

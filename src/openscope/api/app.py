@@ -28,13 +28,13 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
 from openscope import __version__, disclosure, targets
+from openscope.accounting.domain.energy import GridMix
 from openscope.api import db, schemas
 from openscope.api.auth import AuthMiddleware
 from openscope.api.auth import router as auth_router
 from openscope.api.protection import SecurityHeadersMiddleware, WriteRateLimitMiddleware
 from openscope.api.service import NotFound, Service
 from openscope.api.settings import Settings
-from openscope.energy import GridMix
 from openscope.pathway import Scenario
 from openscope.shared.errors import OpenScopeError
 

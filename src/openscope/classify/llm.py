@@ -22,7 +22,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from openscope.classify.models import Classification, Decision, LedgerLine, Source
+from openscope.classify.domain.models import Classification, Decision, LedgerLine, Source
 from openscope.factors.domain.models import EmissionFactor
 from openscope.shared.reporting import Scope3Category
 

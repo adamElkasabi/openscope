@@ -34,9 +34,9 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 
+from openscope.accounting.domain.energy import GridMix, biogenic_t, energy_mix
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import EmissionResult
-from openscope.energy import GridMix, biogenic_t, energy_mix
 from openscope.shared.reporting import (
     CalculationMethod,
     EnergySource,

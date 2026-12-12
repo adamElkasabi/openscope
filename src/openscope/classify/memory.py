@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from openscope.classify.models import Classification, Decision, LedgerLine, Source
+from openscope.classify.domain.models import Classification, Decision, LedgerLine, Source
 from openscope.shared.reporting import Scope3Category
 
 _SUFFIXES = re.compile(
