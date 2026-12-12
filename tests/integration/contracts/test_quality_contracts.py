@@ -9,8 +9,8 @@ import pytest
 
 from openscope import quality as legacy
 from openscope.accounting.domain import quality
+from openscope.accounting.domain.calculator import Calculator
 from openscope.accounting.domain.models import EmissionResult
-from openscope.engine import Calculator
 from openscope.factors.domain.models import EmissionFactor
 from openscope.infrastructure.datasets.factors import load_bundled_factors, load_factor_dataset
 from openscope.inventory import Inventory

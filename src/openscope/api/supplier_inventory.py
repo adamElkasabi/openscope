@@ -17,10 +17,10 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.orm import Session
 
 from openscope import Inventory
+from openscope.accounting.domain.calculator import BatchResult
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db
 from openscope.api.service import Service
-from openscope.engine import BatchResult
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=2000)]
 

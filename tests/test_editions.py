@@ -7,9 +7,9 @@ from datetime import date
 
 import pytest
 
+from openscope.accounting.domain.calculator import Calculator
 from openscope.accounting.domain.models import ActivityRecord
 from openscope.disclosure import Period, build
-from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
 from openscope.factors.domain.edition import generic_id
 from openscope.factors.domain.models import EmissionFactor

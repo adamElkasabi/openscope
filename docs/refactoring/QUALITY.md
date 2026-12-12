@@ -94,3 +94,11 @@ activity-level evidence lineage, new ESRS/PCAF methods or immutable calculation
 snapshots. Filing-compliance/assurance/alpha/operator caveats remain unchanged.
 No hosted CI, deployment, Docker or external Arelle run is claimed. The live demo on
 port 8000 was neither modified nor restarted.
+
+
+## Subsequent calculator leaf
+
+The next calculator step (4b) has completed separately: [CALCULATOR.md](CALCULATOR.md).
+Its final normal session passed **800 tests**, including 8 real PostgreSQL cases.
+The canonical calculator now requires a reader; only the compatibility constructor
+supplies default data. Earlier quality-only results above remain historical.

@@ -68,7 +68,13 @@ def test_factor_policy_guard_rejects_adapters_frameworks_and_facades(source: str
 def test_each_migrated_domain_file_has_an_explicit_boundary_guard() -> None:
     expected = {
         "openscope.factors.domain": {"__init__.py", "models.py", "registry.py", "edition.py"},
-        "openscope.accounting.domain": {"__init__.py", "models.py", "ports.py", "quality.py"},
+        "openscope.accounting.domain": {
+            "__init__.py",
+            "models.py",
+            "ports.py",
+            "quality.py",
+            "calculator.py",
+        },
     }
     for module, names in expected.items():
         spec = importlib.util.find_spec(module)

@@ -4,9 +4,9 @@ from typing import NoReturn
 
 import pytest
 
+from openscope.accounting.domain.calculator import Calculator
 from openscope.accounting.domain.models import ActivityRecord
 from openscope.accounting.domain.ports import FactorReader
-from openscope.engine import Calculator
 from openscope.factors.domain.models import EmissionFactor
 from openscope.factors.domain.registry import FactorRegistry
 from openscope.shared.errors import FactorError

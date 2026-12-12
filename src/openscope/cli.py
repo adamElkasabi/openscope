@@ -14,8 +14,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from openscope import __version__
+from openscope.accounting.domain.calculator import Calculator
 from openscope.energy import GridMix
-from openscope.engine import Calculator
 from openscope.factors.domain.models import EmissionFactor
 from openscope.factors.domain.registry import FactorRegistry
 from openscope.infrastructure.datasets.factors import (

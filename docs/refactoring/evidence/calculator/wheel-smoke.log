@@ -1,0 +1,21 @@
+Wheel import: openscope.accounting.domain.calculator
+Wheel import: openscope.engine
+Wheel import: openscope.cli
+Original complete scenario via core and compatibility calculator: per-gas-AR5
+Original complete scenario via core and compatibility calculator: per-gas-AR6
+Original complete scenario via core and compatibility calculator: aggregate-scope-basis-warning
+Original complete scenario via core and compatibility calculator: batch-mixed-errors
+Original complete scenario via core and compatibility calculator: duplicate-activity
+Original complete scenario via core and compatibility calculator: overflow
+Original complete scenario via core and compatibility calculator: unsupported-gas
+Original complete scenario via core and compatibility calculator: derived-fuel
+Original complete scenario via core and compatibility calculator: manual-upstream-prevents-duplicate
+Original complete scenario via core and compatibility calculator: scope-two-upstream-once
+Original complete scenario via core and compatibility calculator: scope-two-mismatch
+Original complete scenario via core and compatibility calculator: edition-fallbacks
+Original complete scenario via core and compatibility calculator: spend-fx-price
+Original complete scenario via core and compatibility calculator: spend-no-fx
+Original complete scenario via core and compatibility calculator: spend-price-warning
+Original complete scenario via core and compatibility calculator: spend-missing-year
+Genuine old calculator/batch/error pickles, public defaults, annotations and method identities passed
+WHEEL_SMOKE_PASSED

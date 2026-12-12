@@ -15,14 +15,14 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openscope import Calculator, Inventory, __version__, disclosure, targets, units
+from openscope import Inventory, __version__, disclosure, targets, units
 from openscope import classify as cl
+from openscope.accounting.domain.calculator import BatchResult, Calculator
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db, schemas
 from openscope.api.settings import Settings
 from openscope.classify.memory import MemoryEntry, SupplierMemory
 from openscope.energy import GridMix
-from openscope.engine import BatchResult
 from openscope.factors.domain.models import EmissionFactor
 from openscope.infrastructure.datasets.factors import (
     load_bundled_factors,
