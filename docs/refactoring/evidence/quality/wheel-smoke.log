@@ -1,0 +1,9 @@
+Wheel import: openscope.accounting.domain.quality
+Wheel import: openscope.quality
+Wheel import: openscope.engine
+Wheel import: openscope.inventory
+All 90 pre-migration scoring cases passed from wheel
+Full inventory/result/trace fingerprint from wheel: demo_activities.csv
+Full inventory/result/trace fingerprint from wheel: uk_demo_activities.csv
+Legacy identity and historical function globals resolve correctly
+WHEEL_SMOKE_PASSED

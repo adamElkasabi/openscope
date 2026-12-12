@@ -1,0 +1,685 @@
+{
+  "baseline": "7debcc6",
+  "examples": {
+    "demo_activities.csv": {
+      "gwp": "AR6",
+      "ordered_result_sha256": "975dbf7a7d576294651fe4691f946579065bcf285aeaf0f68f2025ebda7f71ad",
+      "reporting_year": 2025,
+      "summary": {
+        "data_quality_score": 3.91,
+        "illustrative_factor_share": 0.7554,
+        "line_items": 15,
+        "scope1_tco2e": 164.047,
+        "scope2_location_tco2e": 340.0,
+        "scope2_market_fallback_sites": [],
+        "scope2_market_tco2e": 175.0,
+        "scope3_by_category_tco2e": {
+          "1. Purchased goods and services": 48.25,
+          "2. Capital goods": 54.0,
+          "4. Upstream transportation and distribution": 41.0,
+          "5. Waste generated in operations": 9.0,
+          "6. Business travel": 179.3
+        },
+        "scope3_tco2e": 331.55,
+        "total_tco2e": 670.597
+      }
+    },
+    "uk_demo_activities.csv": {
+      "gwp": "AR5",
+      "ordered_result_sha256": "40e2d3100a4ed188f1415f49c2cb5f6c8d9ed003cbaca47e47e68e76c26ab3cb",
+      "reporting_year": 2025,
+      "summary": {
+        "data_quality_score": 3.0,
+        "illustrative_factor_share": 0.0,
+        "line_items": 14,
+        "scope1_tco2e": 271.186,
+        "scope2_location_tco2e": 150.458,
+        "scope2_market_fallback_sites": [
+          "Warehouse"
+        ],
+        "scope2_market_tco2e": 44.252,
+        "scope3_by_category_tco2e": {
+          "1. Purchased goods and services": 0.612,
+          "4. Upstream transportation and distribution": 52.848,
+          "5. Waste generated in operations": 11.452,
+          "6. Business travel": 143.483,
+          "7. Employee commuting": 16.689
+        },
+        "scope3_tco2e": 225.084,
+        "total_tco2e": 540.523
+      }
+    }
+  },
+  "matrix": [
+    {
+      "factor_year": null,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2019,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2020,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2021,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2025,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2026,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "reference"
+    },
+    {
+      "factor_year": null,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2019,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2020,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2021,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2025,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2026,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": null,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2019,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2020,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2021,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2025,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2026,
+      "method": "supplier_specific",
+      "reporting_year": 2025,
+      "score": 1,
+      "status": "custom"
+    },
+    {
+      "factor_year": null,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2019,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2020,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2021,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2025,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2026,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "reference"
+    },
+    {
+      "factor_year": null,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2019,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2020,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2021,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2025,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2026,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": null,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2019,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2020,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2021,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2025,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2026,
+      "method": "hybrid",
+      "reporting_year": 2025,
+      "score": 2,
+      "status": "custom"
+    },
+    {
+      "factor_year": null,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2019,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2020,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2021,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2025,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2026,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "reference"
+    },
+    {
+      "factor_year": null,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2019,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2020,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2021,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2025,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2026,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": null,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2019,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2020,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2021,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2025,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2026,
+      "method": "average_data",
+      "reporting_year": 2025,
+      "score": 3,
+      "status": "custom"
+    },
+    {
+      "factor_year": null,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2019,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2020,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2021,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2025,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2026,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "reference"
+    },
+    {
+      "factor_year": null,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2019,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2020,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2021,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2025,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2026,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": null,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2019,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2020,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2021,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2025,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2026,
+      "method": "spend_based",
+      "reporting_year": 2025,
+      "score": 4,
+      "status": "custom"
+    },
+    {
+      "factor_year": null,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2019,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2020,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2021,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2025,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "reference"
+    },
+    {
+      "factor_year": 2026,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "reference"
+    },
+    {
+      "factor_year": null,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2019,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2020,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2021,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2025,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": 2026,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "illustrative"
+    },
+    {
+      "factor_year": null,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2019,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2020,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2021,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2025,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "custom"
+    },
+    {
+      "factor_year": 2026,
+      "method": "estimated",
+      "reporting_year": 2025,
+      "score": 5,
+      "status": "custom"
+    }
+  ]
+}

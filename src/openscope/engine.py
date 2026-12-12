@@ -7,7 +7,7 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
-from openscope import quality
+from openscope.accounting.domain import quality
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.accounting.domain.ports import FactorReader
 from openscope.factors import FactorRegistry

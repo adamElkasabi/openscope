@@ -12,7 +12,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Any
 
-from openscope import quality
+from openscope.accounting.domain import quality
 from openscope.accounting.domain.models import EmissionResult
 from openscope.factors.domain.models import FactorStatus
 from openscope.shared import units

@@ -111,3 +111,11 @@ still pending. Shared remains the existing small kernel; factor policy stays in
 factors. No new ESRS/PCAF coverage, assurance, filing compliance, production readiness,
 real scanner/mail capability, hosted CI, deployment or external Arelle run is claimed.
 The genuine demo on port 8000 was neither modified nor restarted.
+
+
+## Subsequent accounting leaf
+
+The next bounded quality-policy leaf (4a) has since completed separately:
+[QUALITY.md](QUALITY.md), with **743 passing tests** in a normal session including
+8 real PostgreSQL cases. The factor-stage results above remain historical evidence
+for that earlier commit; calculator/inventory/energy migration is still pending.

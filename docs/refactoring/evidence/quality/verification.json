@@ -1,0 +1,53 @@
+{
+  "milestone": "ADR-001 step 4a: accounting quality policy",
+  "status": "complete",
+  "baseline": "7debcc685896f393f88e857a8e7c2ed19c68a437",
+  "design": {
+    "canonical_module": "openscope.accounting.domain.quality",
+    "direct_functions": [
+      "score",
+      "weighted_score"
+    ],
+    "new_protocols": 0,
+    "new_wrapper_classes": 0,
+    "new_shared_modules": 0
+  },
+  "backend": {
+    "mode": "normal single-process pytest",
+    "passed": 743,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "real_postgres_restricted_role_passed": 8
+  },
+  "static": {
+    "ruff": "passed",
+    "format": "passed",
+    "scoped_google_docs_annotations": "passed",
+    "mypy_src_tests": "passed:129 files",
+    "domain_boundary_guards": "passed"
+  },
+  "api": "fresh OpenAPI and generated TypeScript byte-identical",
+  "frontend": {
+    "prettier": "passed",
+    "typescript": "passed",
+    "production_build": "passed",
+    "angular_unit_passed": 13,
+    "public_playwright_passed": 27,
+    "authenticated_playwright_passed": 5
+  },
+  "preservation": {
+    "quality_ast": "identical excluding imports/docs/exports",
+    "score_matrix_cases": 90,
+    "complete_example_inventories": 2,
+    "additional_weighting_comparisons": 400,
+    "factor_manifest": "6 datasets / 9363 factors unchanged; check passed"
+  },
+  "packaging": "isolated built-wheel imports/legacy globals/matrix/complete example fingerprints passed",
+  "methodology_expansion": false,
+  "hosted_ci": "not run",
+  "deployment": "not run",
+  "live_demo": "untouched",
+  "next_architecture_leaf": "4b calculator",
+  "reporting_profiles_and_activity_evidence_lineage": "pending"
+}
