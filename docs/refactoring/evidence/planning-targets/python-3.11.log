@@ -1,0 +1,193 @@
+Python 3.11.18
+All checks passed!
+228 files already formatted
+All checks passed!
+Success: no issues found in 185 source files
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.11.18-final-0 _______________
+
+Name                                                              Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------------------
+src/openscope/__init__.py                                            10      0   100%
+src/openscope/accounting/__init__.py                                  1      0   100%
+src/openscope/accounting/domain/__init__.py                           1      0   100%
+src/openscope/accounting/domain/calculator.py                       180      5    97%   323, 344-346, 427
+src/openscope/accounting/domain/energy.py                           157      1    99%   54
+src/openscope/accounting/domain/inventory.py                         73      0   100%
+src/openscope/accounting/domain/models.py                            67      0   100%
+src/openscope/accounting/domain/ports.py                              7      0   100%
+src/openscope/accounting/domain/quality.py                           20      0   100%
+src/openscope/api/__init__.py                                         0      0   100%
+src/openscope/api/app.py                                            194      2    99%   87, 424
+src/openscope/api/auth.py                                           378     68    82%   64-69, 71-72, 90, 170-171, 173, 217, 222, 259, 286-288, 300, 316, 355, 366, 380, 383-384, 407-408, 413-425, 433, 437-438, 461, 466, 477-485, 513-520, 556-559, 574-579
+src/openscope/api/db.py                                             292      4    99%   331, 346, 487-488
+src/openscope/api/extensions.py                                     106      2    98%   166, 187
+src/openscope/api/identity_security.py                              138     11    92%   34, 37-38, 48-49, 105, 122, 163, 176, 231, 244
+src/openscope/api/manage.py                                          64     36    44%   32, 35, 56-95, 99
+src/openscope/api/protection.py                                      53      2    96%   104-105
+src/openscope/api/rls.py                                             43      3    93%   32, 151, 153
+src/openscope/api/schemas.py                                        263      0   100%
+src/openscope/api/service.py                                        267     12    96%   117-121, 365, 371-372, 485, 526, 596, 611
+src/openscope/api/settings.py                                        58      1    98%   123
+src/openscope/api/supplier_engagement.py                            321     16    95%   84, 86, 88, 118, 122, 124, 202, 332, 336, 360, 382, 387, 424, 490, 516, 609
+src/openscope/api/supplier_evidence.py                              111     19    83%   52-57, 62-67, 70, 74, 96-97, 127-128, 130, 174
+src/openscope/api/supplier_inventory.py                             124      9    93%   91, 96, 120, 130, 144, 146, 154, 156, 220
+src/openscope/classify/__init__.py                                   18      0   100%
+src/openscope/classify/application/__init__.py                        1      0   100%
+src/openscope/classify/application/classify_ledger.py                49      0   100%
+src/openscope/classify/application/ports.py                           6      0   100%
+src/openscope/classify/domain/__init__.py                             1      0   100%
+src/openscope/classify/domain/evaluation.py                          48      0   100%
+src/openscope/classify/domain/memory.py                              32      0   100%
+src/openscope/classify/domain/models.py                              44      0   100%
+src/openscope/classify/domain/review.py                              58      0   100%
+src/openscope/classify/domain/rules.py                               31      0   100%
+src/openscope/classify/evaluate.py                                    8      0   100%
+src/openscope/classify/ledger.py                                      5      0   100%
+src/openscope/classify/llm.py                                        11      0   100%
+src/openscope/classify/memory.py                                     14      0   100%
+src/openscope/classify/models.py                                      7      0   100%
+src/openscope/classify/pipeline.py                                    6      0   100%
+src/openscope/classify/review.py                                     22      0   100%
+src/openscope/classify/rules.py                                      20      2    90%   40-42
+src/openscope/cli.py                                                366     69    81%   64, 76-77, 107, 109, 126-129, 139-147, 157-178, 204, 233-235, 239-257, 294, 299-319, 329-330, 368, 384, 398-404, 576-578, 582
+src/openscope/disclosure.py                                         259      2    99%   318, 513
+src/openscope/energy.py                                               8      0   100%
+src/openscope/engine.py                                              13      0   100%
+src/openscope/errors.py                                               2      0   100%
+src/openscope/factors/__init__.py                                     2      0   100%
+src/openscope/factors/data/__init__.py                                0      0   100%
+src/openscope/factors/domain/__init__.py                              1      0   100%
+src/openscope/factors/domain/edition.py                              28      0   100%
+src/openscope/factors/domain/models.py                               51      0   100%
+src/openscope/factors/domain/registry.py                             56      0   100%
+src/openscope/factors/registry.py                                    27      0   100%
+src/openscope/gwp.py                                                  2      0   100%
+src/openscope/importers/__init__.py                                   0      0   100%
+src/openscope/importers/aib.py                                      112      9    92%   70, 78-79, 92, 108, 118, 162, 215, 219
+src/openscope/importers/desnz.py                                    201     14    93%   130-131, 187, 239, 260, 262, 264, 285, 294, 296, 316, 322, 365, 378
+src/openscope/importers/eea.py                                       77      5    94%   84, 102, 120, 155-156
+src/openscope/importers/useeio.py                                    70      0   100%
+src/openscope/infrastructure/__init__.py                              1      0   100%
+src/openscope/infrastructure/ai/__init__.py                           1      0   100%
+src/openscope/infrastructure/ai/anthropic.py                        115      0   100%
+src/openscope/infrastructure/datasets/__init__.py                     1      0   100%
+src/openscope/infrastructure/datasets/classification_rules.py         7      0   100%
+src/openscope/infrastructure/datasets/factors.py                     24      0   100%
+src/openscope/infrastructure/files/__init__.py                        1      0   100%
+src/openscope/infrastructure/files/classification_evaluation.py       8      0   100%
+src/openscope/infrastructure/files/classification_ledger.py          56      0   100%
+src/openscope/infrastructure/files/classification_memory.py          14      0   100%
+src/openscope/infrastructure/files/classification_review.py          38      0   100%
+src/openscope/infrastructure/files/classification_rules.py           31      0   100%
+src/openscope/infrastructure/files/factors.py                        56      0   100%
+src/openscope/infrastructure/files/money.py                          16      0   100%
+src/openscope/infrastructure/serialization/__init__.py                0      0   100%
+src/openscope/infrastructure/serialization/planning_targets.py       44      0   100%
+src/openscope/inventory.py                                            2      0   100%
+src/openscope/io.py                                                  38      5    87%   46-47, 97-99
+src/openscope/models.py                                               4      0   100%
+src/openscope/money.py                                               25      0   100%
+src/openscope/pathway.py                                             16      0   100%
+src/openscope/pcaf.py                                                61      1    98%   88
+src/openscope/pcaf_v2.py                                            554     37    93%   267, 269, 283, 345, 398, 402, 404, 406, 422, 437, 440, 442, 513, 518, 520, 522, 560, 567, 569, 573, 579, 602, 608, 613, 618, 632, 643, 649, 658, 664, 724, 728, 730, 749, 770, 932, 980
+src/openscope/planning/__init__.py                                    0      0   100%
+src/openscope/planning/domain/__init__.py                             0      0   100%
+src/openscope/planning/domain/models.py                             119      1    99%   61
+src/openscope/planning/domain/pathways.py                           111      0   100%
+src/openscope/planning/domain/target_models.py                       53      0   100%
+src/openscope/planning/domain/targets.py                             93      0   100%
+src/openscope/quality.py                                              2      0   100%
+src/openscope/shared/__init__.py                                      2      0   100%
+src/openscope/shared/errors.py                                       10      0   100%
+src/openscope/shared/gwp.py                                          16      0   100%
+src/openscope/shared/money.py                                        53      0   100%
+src/openscope/shared/reporting.py                                    43      0   100%
+src/openscope/shared/units.py                                        41      0   100%
+src/openscope/shared/validation.py                                   12      0   100%
+src/openscope/targets.py                                             22      0   100%
+src/openscope/units.py                                                2      0   100%
+src/openscope/xbrl.py                                               246     18    93%   116, 232-234, 265, 295, 313, 324, 337, 348, 383, 393-396, 401, 407, 409
+src/openscope/xbrl_catalog.py                                        37      0   100%
+-----------------------------------------------------------------------------------------------
+TOTAL                                                              6559    354    95%
+1664 passed in 111.82s (0:01:51)
+Using Python 3.11.18 environment at: /var/tmp/openscope-ci-3.11
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anthropic==2.20.0
+anyio==4.16.0
+ast-serialize==0.13.1
+certifi==2026.11.20
+cffi==2.1.1
+click==8.5.1
+coverage==7.18.0
+cryptography==51.0.1
+docstring-parser==0.18.0
+et-xmlfile==2.0.0
+fastapi==0.168.0
+h11==0.16.0
+httpcore==1.0.9
+httpcore2==2.18.1
+httptools==0.9.0
+httpx==0.29.0
+httpx2==2.18.1
+idna==3.22
+iniconfig==2.3.1
+jiter==0.19.0
+librt==0.17.0
+mypy==2.4.1
+mypy-extensions==1.2.0
+openpyxl==3.1.5
+-e file:///home/user/openscope-docs-fix
+opentelemetry-api==1.46.1
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
+pycparser==3.12
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+pyotp==2.12.5
+pytest==9.2.0
+pytest-cov==7.1.0
+python-dotenv==1.2.4
+python-multipart==0.0.34
+pyyaml==6.0.4
+ruff==0.17.7
+sniffio==1.3.1
+sqlalchemy==2.1.10
+starlette==1.10.0
+truststore==0.10.5
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.56.0
+uvloop==0.24.0
+watchfiles==1.3.0
+websockets==17.4

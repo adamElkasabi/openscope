@@ -118,3 +118,11 @@ PCAF stays 7 of 10; XBRL stays partial 2024 Set 1 (35 mappings / 20 numeric conc
 formulas disabled, `filing_compliant=false`). No new methods, coverage, assurance,
 revised-taxonomy or filing-compliance claim. Hosted CI, Docker, external Arelle and
 deployment were not run. The genuine demo on port 8000 is untouched; commits local.
+
+
+### Successor checkpoint
+
+Planning 6a–6b is now complete in two separately gated commits; see
+[PLANNING_PATHWAYS.md](PLANNING_PATHWAYS.md) and
+[PLANNING_TARGETS.md](PLANNING_TARGETS.md). The next boundary is PCAF 7a, not another
+classification or planning extraction. The earlier evidence above remains historical.

@@ -27,7 +27,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
-from openscope import __version__, disclosure, targets
+from openscope import __version__, disclosure
 from openscope.accounting.domain.energy import GridMix
 from openscope.api import db, schemas
 from openscope.api.auth import AuthMiddleware
@@ -35,7 +35,8 @@ from openscope.api.auth import router as auth_router
 from openscope.api.protection import SecurityHeadersMiddleware, WriteRateLimitMiddleware
 from openscope.api.service import NotFound, Service
 from openscope.api.settings import Settings
-from openscope.pathway import Scenario
+from openscope.infrastructure.serialization import planning_targets as target_renderers
+from openscope.planning.domain.models import Scenario
 from openscope.shared.errors import OpenScopeError
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -304,9 +305,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """ESRS E1-4 GHG emission reduction targets for the scenario, as a file."""
         d = service.targets(service.get_inventory(session, inventory_id), scenario)
         body, media = {
-            "csv": (targets.to_csv, "text/csv"),
-            "md": (targets.to_markdown, "text/markdown"),
-            "json": (targets.to_json, "application/json"),
+            "csv": (target_renderers.to_csv, "text/csv"),
+            "md": (target_renderers.to_markdown, "text/markdown"),
+            "json": (target_renderers.to_json, "application/json"),
         }[format]
         name = f"openscope-esrs-e1-4-{d.base_year}-{d.target_year}.{format}"
         return Response(

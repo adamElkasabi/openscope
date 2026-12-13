@@ -1,0 +1,10 @@
+Wheel import: openscope.planning.domain.models
+Wheel import: openscope.planning.domain.pathways
+Wheel import: openscope.pathway
+Wheel import: openscope.targets
+Wheel import: openscope.planning.domain.target_models
+Wheel import: openscope.planning.domain.targets
+Wheel import: openscope.shared.validation
+Wheel import: openscope.infrastructure.serialization.planning_targets
+60 full planning/target/report captures,15 invalid scenarios,3 exact schemas,12 genuine old pickles passed
+PLANNING_WHEEL_SMOKE_PASSED

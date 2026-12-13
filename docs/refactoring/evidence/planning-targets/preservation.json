@@ -1,0 +1,40 @@
+{
+  "baseline": "b43565e5b541dd22df1edbce361abbe558f9331b",
+  "phase": "planning-targets",
+  "preserved_definition_asts": [
+    "src/openscope/targets.py:Milestone",
+    "src/openscope/targets.py:Target",
+    "src/openscope/targets.py:LeverContribution",
+    "src/openscope/targets.py:TargetDisclosure",
+    "src/openscope/targets.py:_gases",
+    "src/openscope/targets.py:_ambition",
+    "src/openscope/targets.py:_milestone_years",
+    "src/openscope/targets.py:build",
+    "src/openscope/targets.py:_checks",
+    "src/openscope/targets.py:_basis",
+    "src/openscope/targets.py:_t",
+    "src/openscope/targets.py:_share",
+    "src/openscope/targets.py:to_markdown",
+    "src/openscope/targets.py:to_csv",
+    "src/openscope/targets.py:to_json"
+  ],
+  "preserved_constant_asts": [
+    "TITLE",
+    "MILESTONE_STEP",
+    "FIRST_MILESTONE",
+    "SCOPE3_MATERIALITY"
+  ],
+  "protected_files_byte_identical": 268,
+  "preexisting_test_functions_unchanged": 422,
+  "all_original_capture_hashes_unchanged": true,
+  "allowed_preexisting_source_and_workflow_changes": [
+    ".github/workflows/ci.yml",
+    "src/openscope/api/app.py",
+    "src/openscope/api/service.py",
+    "src/openscope/cli.py",
+    "src/openscope/disclosure.py",
+    "src/openscope/targets.py",
+    "tests/unit/architecture/test_planning_boundaries.py"
+  ],
+  "normalization": "Only class/function docstrings; target and readiness type fields, policy and renderer bodies exact. API/CLI ASTs differ only in imports and exact renderer-alias references. Existing guard test functions unchanged, with one allowlist entry added."
+}

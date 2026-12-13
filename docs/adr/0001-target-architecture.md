@@ -1,6 +1,6 @@
 # ADR-001 — Domain packages, inward dependencies and staged migration
 
-**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites, shared-kernel leaves 1a–1d, domain-model ownership (2), factor separation (3), accounting leaves 4a–4d and classification models/rules and memory/review/evaluation 5a–5d are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md), [QUALITY.md](../refactoring/QUALITY.md), [CALCULATOR.md](../refactoring/CALCULATOR.md), [INVENTORY.md](../refactoring/INVENTORY.md), [ENERGY.md](../refactoring/ENERGY.md) and [CLASSIFICATION.md](../refactoring/CLASSIFICATION.md) and [REVIEW.md](../refactoring/REVIEW.md) and [PIPELINE.md](../refactoring/PIPELINE.md) and [ADAPTERS.md](../refactoring/ADAPTERS.md). Other target packages remain staged work.**
+**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites, shared-kernel leaves 1a–1d, domain-model ownership (2), factor separation (3), accounting leaves 4a–4d and classification 5a–5d plus planning 6a–6b are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md), [QUALITY.md](../refactoring/QUALITY.md), [CALCULATOR.md](../refactoring/CALCULATOR.md), [INVENTORY.md](../refactoring/INVENTORY.md), [ENERGY.md](../refactoring/ENERGY.md) and [CLASSIFICATION.md](../refactoring/CLASSIFICATION.md) and [REVIEW.md](../refactoring/REVIEW.md) and [PIPELINE.md](../refactoring/PIPELINE.md) and [ADAPTERS.md](../refactoring/ADAPTERS.md). See also [PLANNING_PATHWAYS.md](../refactoring/PLANNING_PATHWAYS.md) and [PLANNING_TARGETS.md](../refactoring/PLANNING_TARGETS.md). Other target packages remain staged work.**
 
 Audited worktree: `/home/user/openscope-docs-fix`, commit
 `dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in
@@ -360,3 +360,25 @@ role PostgreSQL tests and all frontend/build/browser gates. **Classification ste
 5a–5d are complete**, with temporary compatibility APIs retained. Only the actual
 one-operation Classifier port was added; no repositories/use-case/shared wrappers.
 Next remains planning steps 6a–6b; no planning or standards work was bundled here.
+
+
+### Planning 6a completion
+
+Planning model and pathway math ownership is complete in `planning/domain`, with
+exact old-module aliases and direct API/CLI imports. It adds no application wrapper
+or unused port. Each supported Python version (3.11, 3.12, 3.13) passed **1,645 full
+pytest cases**, including eight actual PostgreSQL isolation cases, followed by all
+frontend/API/build/browser and wheel gates. Step 6b remains pending at this commit.
+See [PLANNING_PATHWAYS.md](../refactoring/PLANNING_PATHWAYS.md).
+
+
+### Planning 6b completion and stopping point
+
+The target values/policy and JSON/CSV/Markdown adapter are separated. Just the
+existing Check/Level values moved to `shared/validation.py`, removing planning's
+disclosure dependency without duplicate models or an application wrapper. All
+three supported Python versions passed **1,664 full pytest cases**, including eight
+actual PostgreSQL cases each, plus the complete API/frontend/build/browser and
+fresh-wheel gates. Original per-version captures were not regenerated. **Planning
+6a–6b is complete; 7a is next.** No PCAF, revised-standards, taxonomy/mapping or
+coverage work was bundled. See [PLANNING_TARGETS.md](../refactoring/PLANNING_TARGETS.md).

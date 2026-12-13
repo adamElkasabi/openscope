@@ -44,24 +44,13 @@ from openscope.shared.reporting import (
     Scope2Method,
     Scope3Category,
 )
+from openscope.shared.validation import Check as Check
+from openscope.shared.validation import Level as Level
 
 
 class Framework(StrEnum):
     ESRS = "esrs"
     ISSB = "issb"
-
-
-class Level(StrEnum):
-    BLOCKER = "blocker"  # would not survive assurance
-    WARNING = "warning"  # needs action or explanation
-    INFO = "info"  # disclose / explain
-
-
-@dataclass
-class Check:
-    level: Level
-    code: str
-    message: str
 
 
 @dataclass

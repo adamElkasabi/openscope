@@ -260,7 +260,8 @@ def cmd_import_useeio(args: argparse.Namespace) -> int:
 def cmd_pathway(args: argparse.Namespace) -> int:
     import dataclasses
 
-    from openscope.pathway import Scenario, run
+    from openscope.planning.domain.models import Scenario
+    from openscope.planning.domain.pathways import run
 
     calc = Calculator(
         _registry(args.factors, args.no_bundled, args.dataset),
@@ -276,10 +277,15 @@ def cmd_pathway(args: argparse.Namespace) -> int:
     inventory = Inventory(batch.results)
     result = run(inventory, scenario, descriptions)
     if args.e1_4:
-        from openscope import targets
+        from openscope.infrastructure.serialization import planning_targets as target_renderers
+        from openscope.planning.domain import targets
 
         d = targets.build(inventory, scenario, result, args.year)
-        render = {"md": targets.to_markdown, "csv": targets.to_csv, "json": targets.to_json}
+        render = {
+            "md": target_renderers.to_markdown,
+            "csv": target_renderers.to_csv,
+            "json": target_renderers.to_json,
+        }
         text = render[args.e1_4](d)
         if args.out:
             Path(args.out).write_text(text, encoding="utf-8")
