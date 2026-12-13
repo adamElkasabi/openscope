@@ -152,3 +152,10 @@ activity-evidence lineage remain pending. PCAF stays 7 of 10; XBRL remains parti
 `filing_compliant=false`. No assurance, revised-taxonomy or filing-compliance claim.
 Hosted CI, external Arelle, Docker and deployment were not run. The genuine live
 demo on port 8000 was not modified or restarted. Commits remain local/unpushed.
+
+
+## Subsequent classification completion
+
+Pipeline and adapter checkpoints 5c–5d have now completed, separately gated:
+[PIPELINE.md](PIPELINE.md) and [ADAPTERS.md](ADAPTERS.md). Earlier pending descriptions
+above are historical. Next is planning; the memory/review behavior is unchanged.

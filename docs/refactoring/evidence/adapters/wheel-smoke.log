@@ -1,0 +1,11 @@
+Wheel import: openscope.infrastructure.ai.anthropic
+Cold wheel import: openscope.infrastructure.ai.anthropic
+Wheel import: openscope.infrastructure.files.classification_ledger
+Cold wheel import: openscope.infrastructure.files.classification_ledger
+Wheel import: openscope.classify.llm
+Cold wheel import: openscope.classify.llm
+Wheel import: openscope.classify.ledger
+Cold wheel import: openscope.classify.ledger
+21 full provider payload/result/usage/error cases;12 ledger cases;SDK-free app import;local factory;2 old pickles passed
+17 pipeline cases;900 status outcomes;old config pickle passed from final wheel
+WHEEL_SMOKE_PASSED

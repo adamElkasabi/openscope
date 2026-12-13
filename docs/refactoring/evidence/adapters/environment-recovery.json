@@ -1,0 +1,16 @@
+{
+  "interrupted_run": "Final 5d gate stopped before pytest when workspace filesystem disconnected",
+  "observed_errors": [
+    "mypy SQLite cache: sqlite3.OperationalError: locking protocol",
+    "log file: Transport endpoint is not connected",
+    "test PostgreSQL process: bus error then pg_control Transport endpoint is not connected"
+  ],
+  "source_recovery": "Git/source files readable and all 397 old tests plus139 protected-file preservation rechecked",
+  "rerun_configuration": {
+    "strict_mypy": "same src/tests strict configuration;cache moved to /var/tmp/openscope-adapters-mypy",
+    "test_postgres": "fresh PostgreSQL17 cluster in /var/tmp/openscope-adapters-pg-data, UNIX socket only;restricted roles still created/tested by original fixtures"
+  },
+  "checks_waived": 0,
+  "demo_modified_or_restarted": false,
+  "demo_root_http_status": 200
+}

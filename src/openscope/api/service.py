@@ -24,14 +24,20 @@ from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
 from openscope.api import db, schemas
 from openscope.api.settings import Settings
+from openscope.classify.application.classify_ledger import (
+    PipelineConfig,
+    classify_ledger,
+)
 from openscope.classify.domain.memory import MemoryEntry, SupplierMemory
 from openscope.classify.domain.review import apply_review, to_activities
 from openscope.factors.domain.models import EmissionFactor
+from openscope.infrastructure.ai.anthropic import LLMClassifier
 from openscope.infrastructure.datasets.classification_rules import load_default_rules
 from openscope.infrastructure.datasets.factors import (
     load_bundled_factors,
     load_factor_dataset,
 )
+from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv
 from openscope.io import read_activities
@@ -348,16 +354,16 @@ class Service:
             self._check_name(name)
         path = _save_upload(content)
         try:
-            lines = cl.read_ledger(path, default_currency=currency)
+            lines = read_ledger(path, default_currency=currency)
         finally:
             path.unlink(missing_ok=True)
         llm = None
         if use_llm:
             if not self.llm_available():
                 raise OpenScopeError("Claude classification is not enabled on this server")
-            llm = cl.LLMClassifier.from_env(self.spend_factors, model=self.settings.llm_model)
-        classified = cl.classify_ledger(
-            lines, self.rules, self._memory(session), llm, cl.PipelineConfig(threshold=threshold)
+            llm = LLMClassifier.from_env(self.spend_factors, model=self.settings.llm_model)
+        classified = classify_ledger(
+            lines, self.rules, self._memory(session), llm, PipelineConfig(threshold=threshold)
         )
         usage: dict[str, Any] = {}
         if llm is not None:

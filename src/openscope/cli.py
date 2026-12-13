@@ -18,11 +18,17 @@ from openscope import __version__
 from openscope.accounting.domain.calculator import Calculator
 from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
+from openscope.classify.application.classify_ledger import (
+    PipelineConfig,
+    classify_ledger,
+    summarise,
+)
 from openscope.classify.domain.evaluation import evaluate
 from openscope.classify.domain.review import apply_review, to_activities
 from openscope.classify.domain.rules import RuleSet
 from openscope.factors.domain.models import EmissionFactor
 from openscope.factors.domain.registry import FactorRegistry
+from openscope.infrastructure.ai.anthropic import LLMClassifier
 from openscope.infrastructure.datasets.classification_rules import load_default_rules
 from openscope.infrastructure.datasets.factors import (
     available_factor_datasets,
@@ -30,6 +36,7 @@ from openscope.infrastructure.datasets.factors import (
     load_factor_dataset,
 )
 from openscope.infrastructure.files.classification_evaluation import read_labels
+from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.infrastructure.files.classification_memory import (
     load_supplier_memory,
     save_supplier_memory,
@@ -359,25 +366,24 @@ def cmd_disclose(args: argparse.Namespace) -> int:
 
 
 def cmd_classify(args: argparse.Namespace) -> int:
-    from openscope import classify as cl
 
     reg = _registry(args.factors, args.no_bundled, args.dataset)
-    lines = cl.read_ledger(args.ledger, default_currency=args.currency)
+    lines = read_ledger(args.ledger, default_currency=args.currency)
     rules = RuleSet() if args.no_default_rules else load_default_rules()
     for path in args.rules or []:
         rules = rules + load_rule_csv(path)
     memory = load_supplier_memory(args.memory) if args.memory else None
     llm = None
     if args.llm:
-        llm = cl.LLMClassifier.from_env(
+        llm = LLMClassifier.from_env(
             _spend_factors(reg), model=args.model, effort=args.effort, batch_size=args.batch_size
         )
-    classified = cl.classify_ledger(
-        lines, rules, memory, llm, cl.PipelineConfig(threshold=args.threshold)
+    classified = classify_ledger(
+        lines, rules, memory, llm, PipelineConfig(threshold=args.threshold)
     )
     write_review_csv(classified, args.out)
 
-    s = cl.summarise(classified)
+    s = summarise(classified)
     print(f"Classified {s['lines']} ledger lines -> {args.out}")
     print(f"  by status: {s['by_status']}")
     print(f"  by source: {s['by_source']}")

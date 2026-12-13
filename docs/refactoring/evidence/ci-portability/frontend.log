@@ -1,0 +1,100 @@
+wrote /home/user/openscope-docs-fix/docs/refactoring/evidence/ci-portability/openapi.generated.json
+✨ openapi-typescript 7.13.0
+🚀 /home/user/openscope-docs-fix/docs/refactoring/evidence/ci-portability/openapi.generated.json → /home/user/openscope-docs-fix/docs/refactoring/evidence/ci-portability/schema.generated.d.ts [282.9ms]
+5fca6860ea9a99418b9fc8fd895385ac48c0cfd243eb62c992b34ba289b18d26  web/openapi.json
+5fca6860ea9a99418b9fc8fd895385ac48c0cfd243eb62c992b34ba289b18d26  /home/user/openscope-docs-fix/docs/refactoring/evidence/ci-portability/openapi.generated.json
+799c872f6e7361ddecf92b4158c642f50350f10c8e8e1afbda15261dbcfb4630  web/src/app/api/schema.d.ts
+799c872f6e7361ddecf92b4158c642f50350f10c8e8e1afbda15261dbcfb4630  /home/user/openscope-docs-fix/docs/refactoring/evidence/ci-portability/schema.generated.d.ts
+API_CONTRACTS_BYTE_IDENTICAL
+Checking formatting...
+All matched files use Prettier code style!
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.573 seconds] - 2026-12-13T10:33:02.574Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/user/openscope-docs-fix/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m src/app/pages/lines.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 146[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m src/app/app.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m src/app/charts/options.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m src/app/core/format.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 10:33:03
+[2m   Duration [22m 1.70s[2m (environment 55%, setup 17%, tests 13%, import 7%, transform 6%, worker 1%)[22m
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names           |  Raw size | Estimated transfer size
+main-BRSHHKTT.js    | main            | 305.59 kB |                83.33 kB
+styles-ATBSZDTV.css | styles          |  19.03 kB |                 4.11 kB
+
+                    | Initial total   | 324.62 kB |                87.43 kB
+
+Lazy chunk files    | Names           |  Raw size | Estimated transfer size
+chunk-DPIJIgKF.js   | -               | 591.71 kB |               169.83 kB
+chunk-CASEzIg-.js   | -               |  46.57 kB |                 9.86 kB
+chunk-7AoX0ySW.js   | pathways        |  23.32 kB |                 6.73 kB
+chunk-Bx_mTnPU.js   | suppliers       |  17.38 kB |                 4.71 kB
+chunk-DfiL-AFi.js   | review          |  13.05 kB |                 4.14 kB
+chunk-Lp5UVzkN.js   | supplier-portal |  12.42 kB |                 3.46 kB
+chunk-D9fzuVk7.js   | disclosure      |  12.06 kB |                 4.01 kB
+chunk-_iaR7NMZ.js   | tagging         |  12.02 kB |                 3.37 kB
+chunk-BtH_o2EB.js   | overview        |  11.27 kB |                 3.63 kB
+chunk-C5PJ-cbh.js   | pcaf            |  10.85 kB |                 3.55 kB
+chunk-BJ-fkYcy.js   | security        |   9.58 kB |                 2.76 kB
+chunk-BHuRNdtt.js   | account         |   7.71 kB |                 2.35 kB
+chunk-C9BLJYKY.js   | -               |   6.12 kB |                 2.13 kB
+chunk-BRzFmiXD.js   | upload          |   5.91 kB |                 2.07 kB
+chunk-CuhKCc76.js   | lines           |   5.66 kB |                 2.20 kB
+...and 3 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [8.126 seconds] - 2026-12-13T10:33:13.510Z
+
+Output location: /home/user/openscope-docs-fix/web/dist/web
+
+
+Running 27 tests using 1 worker
+
+  ✓   1 [desktop] › e2e/flows.spec.ts:5:5 › overview shows the demo inventory with charts and the workflow strip (1.7s)
+  ✓   2 [desktop] › e2e/flows.spec.ts:27:5 › line explorer expands the audit trail of a calculation (921ms)
+  ✓   3 [desktop] › e2e/flows.spec.ts:49:5 › scope 3 review: override a line, see it in the audit log, export it (1.1s)
+  ✓   4 [desktop] › e2e/flows.spec.ts:84:5 › review requires a reviewer name before recording a decision (471ms)
+  ✓   5 [desktop] › e2e/flows.spec.ts:91:5 › pathways: demo scenario, Scope 3 shortfall, edit a lever and re-run (2.9s)
+  ✓   6 [desktop] › e2e/flows.spec.ts:129:5 › disclosure: ESRS table with comparatives, download and IFRS S2 toggle (727ms)
+  ✓   7 [desktop] › e2e/flows.spec.ts:178:5 › factor browser searches official datasets (455ms)
+  ✓   8 [desktop] › e2e/platform.spec.ts:3:5 › public demo: deletes are blocked and security headers are sent (143ms)
+  ✓   9 [desktop] › e2e/platform.spec.ts:15:5 › public demo banner is shown (235ms)
+  ✓  10 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, light): overview (1.3s)
+  ✓  11 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, light): review (1.6s)
+  ✓  12 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, light): pathways (1.9s)
+  ✓  13 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, light): disclosure (1.4s)
+  ✓  14 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, light): factors (1.7s)
+  ✓  15 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, light): upload (883ms)
+  ✓  16 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, dark): overview (1.3s)
+  ✓  17 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, dark): review (1.5s)
+  ✓  18 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, dark): pathways (2.0s)
+  ✓  19 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, dark): disclosure (1.4s)
+  ✓  20 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, dark): factors (1.7s)
+  ✓  21 [desktop] › e2e/platform.spec.ts:22:9 › accessibility (axe, dark): upload (852ms)
+  ✓  22 [mobile] › e2e/mobile.spec.ts:4:7 › fits a phone screen without horizontal scrolling: overview (800ms)
+  ✓  23 [mobile] › e2e/mobile.spec.ts:4:7 › fits a phone screen without horizontal scrolling: review (448ms)
+  ✓  24 [mobile] › e2e/mobile.spec.ts:4:7 › fits a phone screen without horizontal scrolling: pathways (760ms)
+  ✓  25 [mobile] › e2e/mobile.spec.ts:4:7 › fits a phone screen without horizontal scrolling: disclosure (409ms)
+  ✓  26 [mobile] › e2e/mobile.spec.ts:4:7 › fits a phone screen without horizontal scrolling: factors (420ms)
+  ✓  27 [mobile] › e2e/mobile.spec.ts:4:7 › fits a phone screen without horizontal scrolling: upload (402ms)
+
+  27 passed (45.2s)
+
+Running 5 tests using 1 worker
+
+  ✓  1 [workspace-chromium] › e2e-workspaces/pcaf.spec.ts:3:5 › versioned PCAF methods, rejection, saved evidence and download work in browser (1.9s)
+  ✓  2 [workspace-chromium] › e2e-workspaces/security.spec.ts:4:5 › authenticator enrollment, recovery-code sign-in and revocation work in browsers (2.7s)
+  ✓  3 [workspace-chromium] › e2e-workspaces/suppliers.spec.ts:5:5 › private evidence upload, scan, review, preview, apply and reversal work in browser (4.9s)
+  ✓  4 [workspace-chromium] › e2e-workspaces/workflows.spec.ts:3:5 › workspace login, PCAF, XBRL, supplier portal and tenant isolation work in a real browser (3.3s)
+  ✓  5 [workspace-chromium] › e2e-workspaces/xbrl.spec.ts:6:5 › versioned XBRL coverage, validation, stale-input gates and evidence download work (2.3s)
+
+  5 passed (19.2s)
+ALL_FRONTEND_CHECKS_PASSED

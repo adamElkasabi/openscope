@@ -1,5 +1,16 @@
 """AI-assisted classification of ledger spend into GHG Protocol Scope 3 categories."""
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from openscope.infrastructure.ai.anthropic import LLMClassifier as LLMClassifier
+    from openscope.infrastructure.files.classification_ledger import read_ledger as read_ledger
+
+from openscope.classify.application.classify_ledger import (
+    PipelineConfig,
+    classify_ledger,
+    summarise,
+)
 from openscope.classify.domain.models import (
     Classification,
     ClassifiedLine,
@@ -8,10 +19,7 @@ from openscope.classify.domain.models import (
     Status,
 )
 from openscope.classify.evaluate import evaluate, read_labels
-from openscope.classify.ledger import read_ledger
-from openscope.classify.llm import LLMClassifier
 from openscope.classify.memory import SupplierMemory
-from openscope.classify.pipeline import PipelineConfig, classify_ledger, summarise
 from openscope.classify.review import (
     append_audit_log,
     apply_review,
@@ -42,3 +50,21 @@ __all__ = [
     "to_activities",
     "write_review_csv",
 ]
+
+
+def __getattr__(name: str) -> object:
+    """Resolve the two concrete adapter exports lazily, preserving public import names."""
+    if name == "LLMClassifier":
+        from openscope.infrastructure.ai.anthropic import LLMClassifier
+
+        return LLMClassifier
+    if name == "read_ledger":
+        from openscope.infrastructure.files.classification_ledger import read_ledger
+
+        return read_ledger
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    """Include lazy adapter exports in ordinary public namespace discovery."""
+    return sorted(set(globals()) | set(__all__))

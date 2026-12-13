@@ -1,6 +1,6 @@
 # ADR-001 — Domain packages, inward dependencies and staged migration
 
-**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites, shared-kernel leaves 1a–1d, domain-model ownership (2), factor separation (3), accounting leaves 4a–4d and classification models/rules and memory/review/evaluation 5a–5b are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md), [QUALITY.md](../refactoring/QUALITY.md), [CALCULATOR.md](../refactoring/CALCULATOR.md), [INVENTORY.md](../refactoring/INVENTORY.md), [ENERGY.md](../refactoring/ENERGY.md) and [CLASSIFICATION.md](../refactoring/CLASSIFICATION.md) and [REVIEW.md](../refactoring/REVIEW.md). Other target packages remain staged work.**
+**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites, shared-kernel leaves 1a–1d, domain-model ownership (2), factor separation (3), accounting leaves 4a–4d and classification models/rules and memory/review/evaluation 5a–5d are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md), [QUALITY.md](../refactoring/QUALITY.md), [CALCULATOR.md](../refactoring/CALCULATOR.md), [INVENTORY.md](../refactoring/INVENTORY.md), [ENERGY.md](../refactoring/ENERGY.md) and [CLASSIFICATION.md](../refactoring/CLASSIFICATION.md) and [REVIEW.md](../refactoring/REVIEW.md) and [PIPELINE.md](../refactoring/PIPELINE.md) and [ADAPTERS.md](../refactoring/ADAPTERS.md). Other target packages remain staged work.**
 
 Audited worktree: `/home/user/openscope-docs-fix`, commit
 `dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in
@@ -349,3 +349,14 @@ requires an explicit timestamp; legacy/API/CLI boundaries provide defaults. Exis
 partial-memory-on-error and mutable audit behavior is documented, not presented as
 transactional or immutable lineage. Pipeline orchestration/consumer contracts (5c)
 and provider/remaining ledger adapters (5d) remain pending. See REVIEW.md above.
+
+
+### Classification completion: 5c and 5d
+
+User requested increased pace/scope. The pipeline (5c) passed its full gate and
+was committed as `177c386` (1,445 normal backend cases) before the provider/ledger
+adapter move (5d), which passed 1,487 normal cases. Each includes 8 actual restricted-
+role PostgreSQL tests and all frontend/build/browser gates. **Classification steps
+5a–5d are complete**, with temporary compatibility APIs retained. Only the actual
+one-operation Classifier port was added; no repositories/use-case/shared wrappers.
+Next remains planning steps 6a–6b; no planning or standards work was bundled here.

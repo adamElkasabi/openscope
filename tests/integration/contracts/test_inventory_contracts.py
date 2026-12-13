@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support_assertions import assert_snapshot_equal
 
 import openscope
 from openscope import inventory as legacy
@@ -16,6 +17,23 @@ from openscope.shared.reporting import Scope2Method
 
 _BASELINE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/inventory-before.json").read_text()
+)
+
+
+# Only sum()-based totals and their derived share vary across Python 3.11/3.12+.
+# Categories, quality, rendered summaries and every structural value stay exact.
+_SUM_PATHS = frozenset(
+    (name,)
+    for name in (
+        "scope1_t",
+        "scope2_default_t",
+        "scope2_location_t",
+        "scope2_market_t",
+        "scope3_t",
+        "total_default_t",
+        "total_location_t",
+        "illustrative_share",
+    )
 )
 
 
@@ -56,14 +74,16 @@ def test_complete_original_inventory_output(case: dict[str, Any]) -> None:
     rows = [EmissionResult.model_validate(row) for row in case["results"]]
     # A one-shot iterable exercises materialization, including the empty inventory.
     inventory = Inventory(iter(rows))
-    assert _snapshot(inventory) == case["expected"]
+    assert_snapshot_equal(_snapshot(inventory), case["expected"], float_paths=_SUM_PATHS)
     assert all(actual is original for actual, original in zip(inventory.results, rows, strict=True))
 
 
 def test_genuine_legacy_pickle_lookup_and_new_canonical_pickle_round_trip() -> None:
     inventory = pickle.loads(base64.b64decode(_BASELINE["legacy_inventory_pickle"]))
     assert type(inventory) is Inventory
-    assert _snapshot(inventory) == _BASELINE["legacy_inventory_expected"]
+    assert_snapshot_equal(
+        _snapshot(inventory), _BASELINE["legacy_inventory_expected"], float_paths=_SUM_PATHS
+    )
     restored = pickle.loads(pickle.dumps(inventory, protocol=4))
     assert type(restored) is Inventory
     assert _snapshot(restored) == _snapshot(inventory)
