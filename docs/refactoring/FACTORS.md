@@ -73,7 +73,7 @@ against the pure one: **200 generated trials / 1,733 resolve cases**, including
 fallback notes, exact/missing IDs, search, mutation, merge and duplicate failures.
 The old implementation is not copied into the application or normal test suite.
 
-[Preservation manifest](evidence/factors/preservation.json): eight unchanged pure
+Preservation manifest (local artifact: `evidence/factors/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)): eight unchanged pure
 registry method ASTs, five unchanged CSV helper ASTs, every non-constructor calculator
 method unchanged. **298 existing test function bodies/decorators** are retained,
 except explicit model-versus-policy guard dispatch. Its old model predicate is
@@ -100,7 +100,7 @@ No old reference fixture or reviewed factor manifest was rewritten.
 The wheel smoke imports all new surfaces from the wheel, verifies every dataset's
 model and CSV fingerprints, checks all six raw packaged CSV bytes, exercises the
 legacy pickle/API, and calculates **53.1171 kg CO2e** for the existing natural-gas
-smoke case. Logs/JUnit/verification are under [evidence/factors/](evidence/factors/).
+smoke case. Logs/JUnit/verification are under evidence/factors/ (local artifact: `evidence/factors/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Completion boundary
 

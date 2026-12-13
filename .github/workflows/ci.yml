@@ -17,12 +17,25 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
+      - name: Generated evidence is not source
+        run: |
+          test -z "$(git ls-files -- docs/refactoring/evidence \
+            'docs/refactoring/baseline-repair-*.json' docs/XBRL_VALIDATION.json \
+            'docs/audit/*.json' ':(exclude)docs/audit/factor_manifest.json')"
       - run: ruff check .
       - run: ruff format --check .
       - name: Migrated domain and adapter Google docstrings and annotations
-        run: ruff check src/openscope/shared src/openscope/infrastructure src/openscope/money.py src/openscope/factors/domain src/openscope/accounting src/openscope/models.py src/openscope/factors/registry.py src/openscope/factors/__init__.py src/openscope/quality.py src/openscope/engine.py src/openscope/inventory.py src/openscope/energy.py src/openscope/classify/domain src/openscope/classify/models.py src/openscope/classify/rules.py src/openscope/classify/memory.py src/openscope/classify/review.py src/openscope/classify/evaluate.py src/openscope/classify/application src/openscope/classify/pipeline.py src/openscope/classify/llm.py src/openscope/classify/ledger.py src/openscope/planning src/openscope/pathway.py src/openscope/targets.py --select D,ANN --config 'lint.pydocstyle.convention="google"'
+        run: ruff check src/openscope/shared src/openscope/infrastructure src/openscope/money.py src/openscope/factors/domain src/openscope/accounting src/openscope/models.py src/openscope/factors/registry.py src/openscope/factors/__init__.py src/openscope/quality.py src/openscope/engine.py src/openscope/inventory.py src/openscope/energy.py src/openscope/classify/domain src/openscope/classify/models.py src/openscope/classify/rules.py src/openscope/classify/memory.py src/openscope/classify/review.py src/openscope/classify/evaluate.py src/openscope/classify/application src/openscope/classify/pipeline.py src/openscope/classify/llm.py src/openscope/classify/ledger.py src/openscope/planning src/openscope/pathway.py src/openscope/targets.py src/openscope/pcaf/schemas src/openscope/pcaf/domain src/openscope/pcaf/legacy src/openscope/pcaf/dispatch.py src/openscope/pcaf/__init__.py src/openscope/pcaf_v2.py --select D,ANN --config 'lint.pydocstyle.convention="google"'
       - run: mypy src tests
-      - run: pytest --cov=openscope --cov-report=term-missing
+      - run: pytest --cov=openscope --cov-report=term-missing --junitxml=.cache/verification/pytest.xml
+      - name: Publish Python verification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-verification-${{ matrix.python-version }}
+          path: .cache/verification/
+          if-no-files-found: ignore
+          retention-days: 7
 
   web:
     runs-on: ubuntu-latest

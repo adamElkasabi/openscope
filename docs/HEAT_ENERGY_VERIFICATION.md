@@ -42,7 +42,7 @@ new claim of complete boundary matching or independently assured accounting is m
 - The three-period test asserts **100 / 80 / 60 MWh**, not 200 / 160 / 120; current
   intensity is **10**, source totals remain null, and actual XBRL energy facts are
   **60 / 80 / 100**. Scope 2 location and market GHG totals each remain 20 tCO2e.
-- [Full backend acceptance](audit/heat_energy_test_results.json): **447 passed,
+- Full backend acceptance (local artifact: `audit/heat_energy_test_results.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)): **447 passed,
   0 failures, 0 errors, 0 skipped**, including all **8 real PostgreSQL** tests.
   Fresh pytest process per file with unchanged assertions.
 - Ruff check/formatting, mypy (51 source files), and `git diff --check` passed.

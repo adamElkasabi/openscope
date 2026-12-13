@@ -45,7 +45,7 @@ The 3,500 MWh physical total and known 2,000 MWh fossil fuel component remain av
 
 ## Verification evidence
 
-- [Full backend results](audit/energy_completeness_test_results.json): **434 passed,
+- Full backend results (local artifact: `audit/energy_completeness_test_results.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)): **434 passed,
   0 failures, 0 errors, 0 skipped**, including all **8 real PostgreSQL** isolation,
   concurrency and workflow cases. Fresh pytest process per file, unchanged assertions.
 - **18 new regression cases** in `tests/test_energy_completeness.py`: two partial-coverage
@@ -58,10 +58,10 @@ The 3,500 MWh physical total and known 2,000 MWh fossil fuel component remain av
 - Regenerated OpenAPI compared byte-identical with `web/openapi.json`: no HTTP schema
   shape change. No frontend code changed; frontend/build/browser suites were not rerun
   for this correction.
-- [Broad Arelle rerun](audit/energy_fix_broad_xbrl_validation.json): **105 facts**, no
+- Broad Arelle rerun (local artifact: `audit/energy_fix_broad_xbrl_validation.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)): **105 facts**, no
   errors/warnings offline with pinned official Set 1 taxonomy and UTR. The deliberately
   broken unit reference was detected (`xbrl.4.6.2:numericUnit`).
-- [Incomplete-energy Arelle run](audit/energy_completeness_external_validation.json):
+- Incomplete-energy Arelle run (local artifact: `audit/energy_completeness_external_validation.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)):
   **31 facts**, current partial electricity / prior unclassified heat / base missing
   energy content; no errors or warnings offline. XML SHA-256:
   `6eb1655f00ccf5c4de60a234208323004c3951b2133cfb2e4495e74a9b6e4ae3`.

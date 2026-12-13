@@ -72,11 +72,11 @@ example command; either use its existing install or explicitly relocate it first
 The next increment must diagnose test/app resource retention or obtain a successful
 normal pytest run on an adequately resourced runner. It must not silently substitute
 the per-file mode's passing result for that missing same-session evidence. See the
-[machine-readable verification](baseline-repair-verification.json).
+machine-readable verification (local artifact: `baseline-repair-verification.json`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 Final results are recorded in `baseline-repair-tests.json` and the accompanying
 verification summary. Every original top-level test function name and parametrization
-is retained: [preservation manifest](baseline-repair-preservation.json). Production
+is retained: preservation manifest (local artifact: `baseline-repair-preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)). Production
 source, frontend source and `tests/reference/` are byte-unchanged against `dcf495a`.
 
 A normal single-process pytest run was also attempted three times (including allocator

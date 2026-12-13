@@ -60,7 +60,7 @@ supplies a local synthetic client instead of environment credentials.
 
 ## Preservation evidence
 
-[Preservation manifest](evidence/adapters/preservation.json):
+Preservation manifest (local artifact: `evidence/adapters/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)):
 
 - All **397 pre-existing test functions** retained unchanged.
 - **139 protected files** byte-identical, including completed domains/application,
@@ -91,13 +91,13 @@ failure, which also stopped the temporary test PostgreSQL process. Strict mypy's
 cache and a fresh isolated UNIX-socket test PostgreSQL cluster were placed in
 `/var/tmp`, and the **entire gate was rerun** with the same assertions and restricted
 role fixtures. No tests/checks were skipped or waived. See
-[environment-recovery.json](evidence/adapters/environment-recovery.json). Source
+environment-recovery.json (local artifact: `evidence/adapters/environment-recovery.json`; see [evidence policy](EVIDENCE_POLICY.md)). Source
 preservation was rechecked, and the untouched live demo still returned HTTP 200.
 
 The final built-wheel smoke replays all 21 provider payload/result/usage/error
 cases, 12 ledger cases, factory/empty-batch behavior and two original pickles. It
 also reruns 17 pipeline captures, 900 status outcomes and the original config pickle.
-Evidence: [evidence/adapters/](evidence/adapters/).
+Evidence: evidence/adapters/ (local artifact: `evidence/adapters/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Classification migration status and next boundary
 

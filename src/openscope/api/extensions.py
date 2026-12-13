@@ -12,10 +12,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from openscope import pcaf, pcaf_v2, xbrl, xbrl_catalog
+from openscope import xbrl, xbrl_catalog
 from openscope.api import db
 from openscope.api.service import Service
 from openscope.api.settings import Settings
+from openscope.pcaf import _v2 as pcaf_methods
+from openscope.pcaf.dispatch import calculate as calculate_portfolio
+from openscope.pcaf.schemas import v1, v2
 
 
 class XbrlOptions(BaseModel):
@@ -41,25 +44,21 @@ def router(
 
     @api.get("/pcaf/methodology", tags=["PCAF"])
     def methodology() -> dict[str, Any]:
-        return pcaf_v2.coverage_matrix()
+        return pcaf_methods.coverage_matrix()
 
     @api.get("/pcaf/templates", tags=["PCAF"])
     def pcaf_templates() -> dict[str, Any]:
-        return pcaf_v2.templates()
+        return pcaf_methods.templates()
 
     @api.post("/pcaf/calculate", tags=["PCAF"])
-    def calculate(body: pcaf_v2.Portfolio | pcaf.Portfolio, session: SessionDep) -> dict[str, Any]:
-        if isinstance(body, pcaf_v2.Portfolio):
+    def calculate(body: v2.Portfolio | v1.Portfolio, session: SessionDep) -> dict[str, Any]:
+        if isinstance(body, v2.Portfolio):
             check_frozen_valuations(body, session, reserve=False)
-        return (
-            pcaf_v2.calculate(body) if isinstance(body, pcaf_v2.Portfolio) else pcaf.calculate(body)
-        )
+        return calculate_portfolio(body)
 
     @api.post("/pcaf/portfolios", status_code=201, tags=["PCAF"])
-    def save_portfolio(
-        body: pcaf_v2.Portfolio | pcaf.Portfolio, session: SessionDep
-    ) -> dict[str, Any]:
-        if isinstance(body, pcaf_v2.Portfolio):
+    def save_portfolio(body: v2.Portfolio | v1.Portfolio, session: SessionDep) -> dict[str, Any]:
+        if isinstance(body, v2.Portfolio):
             check_frozen_valuations(body, session, reserve=True)
         row = db.PortfolioRow(data=body.model_dump(mode="json"), result=calculate(body, session))
         session.add(row)
@@ -152,7 +151,7 @@ def router(
     return api
 
 
-def check_frozen_valuations(body: pcaf_v2.Portfolio, session: Session, *, reserve: bool) -> None:
+def check_frozen_valuations(body: v2.Portfolio, session: Session, *, reserve: bool) -> None:
     """Unique tenant/property/origination ledger serializes concurrent first snapshots.
 
     Nested transaction isolates a concurrent unique-key conflict without aborting the
@@ -160,7 +159,7 @@ def check_frozen_valuations(body: pcaf_v2.Portfolio, session: Session, *, reserv
     """
     tenant = session.info.get("tenant_id", "legacy")
     for e in body.exposures:
-        if not isinstance(e, pcaf_v2.Included) or not isinstance(e.asset, pcaf_v2.Building):
+        if not isinstance(e, v2.Included) or not isinstance(e.asset, v2.Building):
             continue
         if e.valuation is None:
             continue

@@ -1,0 +1,68 @@
+# Refactor completion gates — no permanent mid-migration state
+
+This is an acceptance checklist, not a claim that pending work is complete.
+The accepted dependency direction and independently gated order remain in
+[ADR-001](../adr/0001-target-architecture.md).
+
+## Step 13: delete compatibility implementations and aliases
+
+Temporary shims are not the final architecture. Step 13 must **delete** these old
+source modules after their consumers have migrated, rather than merely deprecating
+them again:
+
+- `errors.py`, `gwp.py`, `money.py`, `units.py`, `models.py`, `engine.py`,
+  `inventory.py`, `energy.py`, `quality.py`, `pathway.py`, `targets.py`.
+- Old `classify/{models,rules,memory,review,evaluate,pipeline,llm,ledger}.py` aliases.
+- Any root `pcaf_v2.py` compatibility module introduced during PCAF migration and
+  later old entry modules created for disclosure/XBRL/API moves.
+
+Before deletion:
+
+1. Finish the owning domain and adapter migrations. Move remaining `io.py` and
+   `importers/` file/provider implementations into explicit infrastructure adapters,
+   each with its own gate; do not leave them as unassigned root-level debt.
+2. Migrate API/CLI/workers, public facade imports, scripts, examples, tests, demo
+   launchers, packaging and deployment consumers to canonical owners.
+3. Record the intentional old-import-path break and release/migration guidance.
+   Preserve historical stored-data interpretation deliberately; do not silently
+   reinterpret financial/accounting inputs to make old pickles or snapshots load.
+4. Delete the listed compatibility modules. Verify they are absent in both the source
+   tree and a fresh wheel, and add negative import/source checks so they cannot return.
+5. Run all supported Python versions and the complete API/frontend/browser,
+   PostgreSQL, factor/resource packaging and applicable XBRL gates after deletion.
+
+The small intentional top-level library facade and real feature packages are not
+accidental shims and are not deleted indiscriminately. No deletion is claimed now.
+
+## Remaining large-module ownership
+
+| Work | Completion gate |
+|---|---|
+| PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d; retain explicit historical version semantics |
+| Disclosure, XBRL catalog/export/validation | 8a–8d; keep edition/mapping/filing limits honest |
+| Identity/API authentication and management | 9a–9c; preserve implemented security |
+| Supplier workflow/evidence/incorporation | 10a–10c; preserve isolation/history/atomicity |
+| Persistence, RLS and service orchestration | 11a–11c; no hidden schema migration |
+| API transport/configuration/routers/composition | 12a–12c |
+| Remaining importers/`io.py`, CLI/entry points and shim deletion | Step 13, independently gated substeps |
+| Angular feature ownership, transport/state/presentation and strict tooling | 14a–14i |
+| Test/harness/CI/documentation closure | Step 15 |
+
+## Mixed test layout must end
+
+Existing flat tests are retained during extraction; their references/assertions are
+not deleted or weakened to make the tree look finished. Move each remaining flat
+`tests/test_*.py` into the appropriate mirrored unit/integration/contract location
+as its feature becomes independent. First extract cross-test helper imports into
+small typed fixture/support modules; do not merely relocate the same coupling.
+
+**Step 15 cannot pass with flat `tests/test_*.py` files remaining.** Root `conftest.py`
+and intentionally shared fixture/support modules may remain. The closure gate must
+check the tracked tree, preserve test identity/coverage and independent correctness
+references, and run full single-process suites, not just collection or sharded runs.
+
+## Evidence hygiene is immediate, not a final cleanup promise
+
+Apply [EVIDENCE_POLICY.md](EVIDENCE_POLICY.md) now: concise reports/references tracked;
+raw verification output in CI artifacts or ignored local folders. No further raw
+run-log/JUnit/verification-dump directories are to be committed.

@@ -65,7 +65,7 @@ field freeze, editable records, trace/default retention, tonne conversion, publi
 identity, JSON/pickle roundtrips and three fresh-process import orders. Boundary
 negative cases cover frameworks, filesystem, legacy facades and reversed dependencies.
 
-[Preservation manifest](evidence/models/preservation.json): all **9 moved class
+Preservation manifest (local artifact: `evidence/models/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)): all **9 moved class
 ASTs** and the category-label table are identical excluding documentation; **32
 existing caller modules** are AST-identical excluding imports/documentation; all
 **281 pre-existing test function bodies/decorators** remain under that same import-
@@ -93,8 +93,8 @@ from the wheel (not source), loaded baseline JSON and historical pickles, verifi
 class identity, loaded bundled factors and calculated **22.98 kg CO2e**, preserving
 100 kWh and `(0.5, 0.2, 0.3)` supply mix in the smoke case.
 
-Full logs, JUnit and [verification JSON](evidence/models/verification.json) are
-tracked under [evidence/models/](evidence/models/). Hosted CI, Docker, deployment and
+Full logs, JUnit and verification JSON (local artifact: `evidence/models/verification.json`; see [evidence policy](EVIDENCE_POLICY.md)) are
+tracked under evidence/models/ (local artifact: `evidence/models/`; see [evidence policy](EVIDENCE_POLICY.md)). Hosted CI, Docker, deployment and
 an external Arelle run are not claimed; XBRL implementation/assets were not changed.
 The genuine demo on port 8000 was not modified or restarted.
 

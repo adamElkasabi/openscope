@@ -106,7 +106,7 @@ This repair does not claim to resolve that separate resource-lifecycle concern.
 
 ### Evidence and rerun
 
-Raw results (the two largest 3.13 files are losslessly gzip-compressed) are in [`evidence/ci-portability/`](evidence/ci-portability/):
+Raw results (the two largest 3.13 files are losslessly gzip-compressed) are in `evidence/ci-portability/` (local artifact: `evidence/ci-portability/`; see [evidence policy](EVIDENCE_POLICY.md)):
 
 - `before-py311-coverage.log` / `before-py311.xml`: entire reproduced failure set.
 - `before-py312-contracts.log`: 339 inventory/energy contract tests passed before repair.

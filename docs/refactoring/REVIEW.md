@@ -99,7 +99,7 @@ conversion, evaluation denominators/precision/error order and no-I/O policy call
 Real file tests verify BOM handling, trimmed edits, error origins and distinct
 missing/corrupt/invalid files. The legacy optional clock is tested with fixed time.
 
-[Preservation manifest](evidence/review/preservation.json) verifies:
+Preservation manifest (local artifact: `evidence/review/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)) verifies:
 
 - Memory policy, review decisions/activity conversion, evaluation arithmetic and
   CSV/JSONL bodies are AST-identical excluding docs/imports, with the explicit
@@ -137,7 +137,7 @@ legacy classification initializer is not claimed to be fully decoupled yet.
 Wheel smoke replays all review cases via both APIs, evaluation, exact file bytes,
 old pickles and optional timestamp behavior. It additionally verifies API/CLI
 canonical identities and reruns prior classification schema/rule/40-line-ledger/
-8-pickle contracts. Evidence: [evidence/review/](evidence/review/).
+8-pickle contracts. Evidence: evidence/review/ (local artifact: `evidence/review/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Completion boundary
 

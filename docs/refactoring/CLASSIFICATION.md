@@ -67,7 +67,7 @@ classification values, unmutated source amounts, and prompt-field boundaries wit
 no file/resource access. All preexisting fake-client workflow tests still execute;
 no live-model API call, customer data transfer or classification-accuracy expansion.
 
-[Preservation manifest](evidence/classification/preservation.json): complete model
+Preservation manifest (local artifact: `evidence/classification/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)): complete model
 AST, Rule class and four pure RuleSet methods are identical excluding imports/docs/
 exports. CSV parser body is identical except returning the ordered list instead
 of constructing cls. Nine caller modules change imports only, except API/CLI
@@ -105,7 +105,7 @@ The isolated wheel smoke imports nine modules from the built wheel, verifies fiv
 cold import orders, replays all model/rule/CSV/sample-ledger/pickle contracts, and
 rechecks all 118 energy snapshots plus 18 downstream report fingerprint sets from
 the final wheel. Raw logs/JUnit and verification JSON are under
-[evidence/classification/](evidence/classification/).
+evidence/classification/ (local artifact: `evidence/classification/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Completion boundary
 

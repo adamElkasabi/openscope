@@ -34,7 +34,7 @@ Remove/adapt this integration when the framework changes, rerunning regressions.
   restricted NOBYPASSRLS runtime roles. No per-file runner or allocator workaround.
 - Ruff check/format passed (113 files); strict `mypy src tests` passed (85 files).
 
-Evidence: [logs, probe measurements and full JUnit](evidence/lifecycle/).
+Evidence: logs, probe measurements and full JUnit (local artifact: `evidence/lifecycle/`; see [evidence policy](EVIDENCE_POLICY.md)).
 No production/frontend/reference inputs changed. The demo on port 8000 was untouched.
 No architecture migration, reporting edition control or new lineage workflow is
 claimed in this prerequisite commit. Hosted CI has not been run.

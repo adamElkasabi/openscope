@@ -31,7 +31,7 @@ The CI result above is pinned to that commit/run, not a promise about the moving
 | Wheel | Built `openscope-0.14.0-py3-none-any.whl` using `pip wheel --no-deps --no-build-isolation` |
 | Patch whitespace | `git diff --check` passed |
 
-Machine-readable backend result: [supplier_test_results.json](audit/supplier_test_results.json). It records every test file and skip/failure count. Existing identity/PCAF/calculation regressions were run, not replaced by only new supplier tests. The constrained 2 GiB verification host needs backend and browser suites run **sequentially**: one concurrent repeat stalled under memory pressure, was stopped, then the authenticated browser suite was rerun alone. Acceptance counts refer to completed clean runs, not that interrupted repeat.
+Machine-readable backend result: supplier_test_results.json (local artifact: `audit/supplier_test_results.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)). It records every test file and skip/failure count. Existing identity/PCAF/calculation regressions were run, not replaced by only new supplier tests. The constrained 2 GiB verification host needs backend and browser suites run **sequentially**: one concurrent repeat stalled under memory pressure, was stopped, then the authenticated browser suite was rerun alone. Acceptance counts refer to completed clean runs, not that interrupted repeat.
 
 ## Explicit pass/fail gates
 

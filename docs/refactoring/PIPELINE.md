@@ -37,7 +37,7 @@ factor integrity (6 datasets / 9,363 factors), byte-identical fresh OpenAPI/type
 Prettier/TypeScript/build, **13 Angular**, **27 public browser**, **5 workspace browser**
 checks passed. Built-wheel imports and all pipeline captures pass.
 
-Evidence: [evidence/pipeline/](evidence/pipeline/). This checkpoint passed and was
+Evidence: evidence/pipeline/ (local artifact: `evidence/pipeline/`; see [evidence policy](EVIDENCE_POLICY.md)). This checkpoint passed and was
 committed before 5d provider/ledger changes. No live-model calls, methods/standards
 expansion, immutable snapshots, hosted CI or deployment. Demo port 8000 untouched.
 

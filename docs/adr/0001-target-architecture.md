@@ -1,6 +1,6 @@
 # ADR-001 — Domain packages, inward dependencies and staged migration
 
-**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites, shared-kernel leaves 1a–1d, domain-model ownership (2), factor separation (3), accounting leaves 4a–4d and classification 5a–5d plus planning 6a–6b are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md), [QUALITY.md](../refactoring/QUALITY.md), [CALCULATOR.md](../refactoring/CALCULATOR.md), [INVENTORY.md](../refactoring/INVENTORY.md), [ENERGY.md](../refactoring/ENERGY.md) and [CLASSIFICATION.md](../refactoring/CLASSIFICATION.md) and [REVIEW.md](../refactoring/REVIEW.md) and [PIPELINE.md](../refactoring/PIPELINE.md) and [ADAPTERS.md](../refactoring/ADAPTERS.md). See also [PLANNING_PATHWAYS.md](../refactoring/PLANNING_PATHWAYS.md) and [PLANNING_TARGETS.md](../refactoring/PLANNING_TARGETS.md). Other target packages remain staged work.**
+**Status: ACCEPTED by the user. Baseline/lifecycle prerequisites, shared-kernel leaves 1a–1d, domain-model ownership (2), factor separation (3), accounting leaves 4a–4d and classification 5a–5d plus planning 6a–6b and PCAF schemas/dispatch 7a are complete and independently gated. See [SHARED_KERNEL.md](../refactoring/SHARED_KERNEL.md), [MODELS.md](../refactoring/MODELS.md), [FACTORS.md](../refactoring/FACTORS.md), [QUALITY.md](../refactoring/QUALITY.md), [CALCULATOR.md](../refactoring/CALCULATOR.md), [INVENTORY.md](../refactoring/INVENTORY.md), [ENERGY.md](../refactoring/ENERGY.md) and [CLASSIFICATION.md](../refactoring/CLASSIFICATION.md) and [REVIEW.md](../refactoring/REVIEW.md) and [PIPELINE.md](../refactoring/PIPELINE.md) and [ADAPTERS.md](../refactoring/ADAPTERS.md). See also [PLANNING_PATHWAYS.md](../refactoring/PLANNING_PATHWAYS.md) and [PLANNING_TARGETS.md](../refactoring/PLANNING_TARGETS.md). See [PCAF_SCHEMAS.md](../refactoring/PCAF_SCHEMAS.md) for the bounded 7a move. Other target packages remain staged work.**
 
 Audited worktree: `/home/user/openscope-docs-fix`, commit
 `dcf495a2c398fce1baee8c47f56e0158560db216`. The original read-only audit evidence lives in
@@ -382,3 +382,33 @@ actual PostgreSQL cases each, plus the complete API/frontend/build/browser and
 fresh-wheel gates. Original per-version captures were not regenerated. **Planning
 6a–6b is complete; 7a is next.** No PCAF, revised-standards, taxonomy/mapping or
 coverage work was bundled. See [PLANNING_TARGETS.md](../refactoring/PLANNING_TARGETS.md).
+
+
+### Required closure and evidence policy
+
+The user confirmed that shims, large pending modules and mixed test layout are
+expected only mid-refactor. Step 13 **must delete** the old compatibility modules
+after consumer migration; merely leaving permanent deprecations does not pass.
+Remaining `io.py`/`importers/` adapters are explicit Step 13 work. Step 15 must
+finish the mirrored test layout with no flat `tests/test_*.py` remaining, while
+retaining all correctness/security assertions. See the concrete
+[completion checklist](../refactoring/COMPLETION_CHECKLIST.md).
+
+Generated logs, JUnit and verification JSON are no longer tracked. Keep concise
+milestone summaries and authoritative fixtures; use CI artifacts or ignored local
+output per [evidence policy](../refactoring/EVIDENCE_POLICY.md). This cleanup does
+not rewrite historical commits or alter reference data.
+
+
+### PCAF 7a completion
+
+Explicit schemas.v1/v2, isolated historical v1 arithmetic and a direct typed version
+dispatcher are complete. The intentional public pcaf package facade preserves v1;
+the root pcaf_v2 module is alias-only and must be deleted at Step 13. Remaining v2
+methods/coverage/template reading stay together in the explicitly transitional
+`pcaf/_v2.py` until separately gated 7b–7d; they are not claimed as fully migrated.
+All three supported Python versions passed **1,853 full pytest cases**, including
+eight actual PostgreSQL tests each, plus API/frontend/browser, factor and installed-
+wheel gates. No methodology coverage changed. Raw verification output is ignored
+or published as CI artifacts, not tracked. See
+[PCAF_SCHEMAS.md](../refactoring/PCAF_SCHEMAS.md). Next is **7b, valuation policy**.

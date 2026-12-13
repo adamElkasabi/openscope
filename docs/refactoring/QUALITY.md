@@ -46,7 +46,7 @@ the actual workflow). Every serialized calculation result, provenance/trace and
 inventory summary matches its pre-migration fingerprint. This is a compatibility
 reference, not independent certification of the scoring method.
 
-[Preservation manifest](evidence/quality/preservation.json):
+Preservation manifest (local artifact: `evidence/quality/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)):
 
 - Entire quality policy AST, including the base map, is identical after excluding
   documentation, imports and explicit exports.
@@ -79,8 +79,8 @@ reference, not independent certification of the scoring method.
 The wheel smoke imports the canonical policy, compatibility module, engine and
 inventory **from the wheel**, checks all 90 historical scores, verifies historical
 function globals, and reproduces both complete inventory/result/trace fingerprints.
-Full logs, JUnit and [verification JSON](evidence/quality/verification.json) are
-tracked under [evidence/quality/](evidence/quality/).
+Full logs, JUnit and verification JSON (local artifact: `evidence/quality/verification.json`; see [evidence policy](EVIDENCE_POLICY.md)) are
+tracked under evidence/quality/ (local artifact: `evidence/quality/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Completion boundary
 

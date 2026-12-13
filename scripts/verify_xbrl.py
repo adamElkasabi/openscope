@@ -77,7 +77,7 @@ def main() -> None:
     parser.add_argument("--download-package", action="store_true")
     parser.add_argument("--prepare-online", action="store_true")
     parser.add_argument(
-        "--output", type=Path, default=Path("docs/audit/xbrl_external_validation.json")
+        "--output", type=Path, default=Path(".cache/verification/xbrl_external_validation.json")
     )
     args = parser.parse_args()
     if args.download_package:

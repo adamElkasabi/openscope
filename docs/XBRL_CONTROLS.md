@@ -46,7 +46,7 @@ zero values and unaffected periods) remain exportable. This does not certify inv
 coverage, self-generated non-fuel renewables, or filing completeness.
 
 
-Each taxonomy/mapping change requires a reviewed profile/version update, official concept/type/period/dimension evidence, independent validation and new tests. Source hashes for the official core schema and E1-5/E1-6 definition linkbases are recorded in [the independent report](audit/xbrl_external_validation.json). No fabricated extension concepts are used to disguise missing mappings.
+Each taxonomy/mapping change requires a reviewed profile/version update, official concept/type/period/dimension evidence, independent validation and new tests. Source hashes for the official core schema and E1-5/E1-6 definition linkbases are recorded in the independent report (local artifact: `audit/xbrl_external_validation.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)). No fabricated extension concepts are used to disguise missing mappings.
 
 ## Coverage: 35 source-metric mappings, not 35 separate taxonomy concepts
 

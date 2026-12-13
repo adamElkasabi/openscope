@@ -28,7 +28,7 @@ The earlier implementation's 200-test report is historical, not this increment's
 
 The backend acceptance result comes from `python scripts/verify_backend.py`, with
 `OPENSCOPE_TEST_POSTGRES_OWNER` set to the local isolated owner URL. All assertions run;
-[per-file machine-readable results](audit/test_results.json) are checked in. Single-process
+per-file machine-readable results (local artifact: `audit/test_results.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)) are checked in. Single-process
 attempts exceeded this sandbox's 2 GB memory near the end and are **not** presented as
 successful runs. The per-file process boundary bounds retained application registries.
 A test-only garbage collection fixture releases dependency-closure cycles between API tests.

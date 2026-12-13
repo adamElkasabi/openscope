@@ -57,7 +57,7 @@ identity, existing name conventions, default/positional configuration and old pi
 The earlier independent accounting references, Category 3 and heat/electricity
 regressions remain unchanged and pass in the full session.
 
-[Preservation manifest](evidence/calculator/preservation.json): all **seven**
+Preservation manifest (local artifact: `evidence/calculator/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)): all **seven**
 non-constructor calculator methods, three helpers and two dataclass definitions
 are AST-identical excluding documentation. Core constructor changes are limited
 to requiring the reader and removing its fallback; other assignments are identical.
@@ -85,8 +85,8 @@ files** remain byte-identical. The new module has its own negative dependency gu
 The wheel smoke imports the core, compatibility and CLI modules from the wheel,
 verifies the CLI uses the core, executes all 16 scenarios through both constructors,
 loads all three genuine old pickle types and checks method identity/default data.
-Full logs, JUnit and [verification JSON](evidence/calculator/verification.json) are
-under [evidence/calculator/](evidence/calculator/).
+Full logs, JUnit and verification JSON (local artifact: `evidence/calculator/verification.json`; see [evidence policy](EVIDENCE_POLICY.md)) are
+under evidence/calculator/ (local artifact: `evidence/calculator/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Completion boundary
 

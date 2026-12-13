@@ -44,7 +44,7 @@ remain unchanged and pass.
   to the explicit domain inventory; **119 protected files** byte-identical.
 - Factor manifest: **6 datasets / 9,363 factors** verified.
 
-Logs/JUnit/hashes: [evidence/energy/](evidence/energy/).
+Logs/JUnit/hashes: evidence/energy/ (local artifact: `evidence/energy/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 **Accounting steps 4a–4d are complete.** In the same user-authorized larger increment,
 classification step 5a follows only after this checkpoint passed. No standards or

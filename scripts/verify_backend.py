@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--report", default="docs/audit/test_results.json")
+parser.add_argument("--report", default=".cache/verification/test_results.json")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 logs = root / ".cache/verification"

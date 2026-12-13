@@ -26,8 +26,8 @@ This increment implements the scoped [plan and pass/fail gates](XBRL_PLAN.md). P
 | Factor provenance audit | Passed: 6 datasets, 9,363 factors |
 | Wheel | Built `openscope-0.15.0-py3-none-any.whl` |
 
-Backend per-file counts: [xbrl_test_results.json](audit/xbrl_test_results.json).
-Independent evidence, hashes and limitations: [xbrl_external_validation.json](audit/xbrl_external_validation.json).
+Backend per-file counts: xbrl_test_results.json (local artifact: `audit/xbrl_test_results.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)).
+Independent evidence, hashes and limitations: xbrl_external_validation.json (local artifact: `audit/xbrl_external_validation.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)).
 Synthetic source: [xbrl_validation_fixture.json](../examples/xbrl_validation_fixture.json). No real supplier/customer data was used in independent processor validation.
 
 The test count is local evidence, not an estimate inferred from CI job status. Full regressions include identity, supplier uploads/delivery/incorporation, PCAF, factor/calculation and disclosure cases. Tests are run sequentially with memory-intensive browser/build/processor steps on the constrained host. A cold production build initially exceeded the tool's waiting window but the existing process completed successfully; it was not counted as a completed build until its completion log was checked.

@@ -11,3 +11,10 @@ results*.csv
 openscope.db
 
 .cache/
+
+# Generated verification evidence belongs in CI artifacts or local ignored folders.
+/docs/refactoring/evidence/
+/docs/refactoring/baseline-repair-*.json
+/docs/audit/*.json
+!/docs/audit/factor_manifest.json
+/docs/XBRL_VALIDATION.json

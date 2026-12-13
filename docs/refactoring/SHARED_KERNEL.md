@@ -19,7 +19,7 @@ expanded by this milestone. Each leaf receives its own full gates before the nex
   PostgreSQL** cases, zero skips/failures/errors. Fresh OpenAPI and generated TS
   byte-identical. Prettier, TypeScript, Angular **13 unit tests** and production
   build passed; **27 public-demo + 5 authenticated Playwright** passed.
-- [Evidence and preservation manifest](evidence/shared-units/): pure implementation
+- Evidence and preservation manifest (local artifact: `evidence/shared-units/`; see [evidence policy](EVIDENCE_POLICY.md)): pure implementation
   AST comparison excludes documentation/imports/exports only; frontend, reference
   and dataset bytes unchanged. No hosted CI or deployment claimed.
 
@@ -37,7 +37,7 @@ expanded by this milestone. Each leaf receives its own full gates before the nex
   cases, zero skips/failures/errors. Fresh OpenAPI/generated TS byte-identical;
   Prettier/TypeScript/production build, **13 Angular unit**, **27 public + 5
   authenticated browser tests** passed.
-- [Evidence and full-table AST preservation](evidence/shared-gwp/).
+- Evidence and full-table AST preservation (local artifact: `evidence/shared-gwp/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## 1d — money arithmetic and file adapters — complete
 
@@ -72,8 +72,8 @@ expanded by this milestone. Each leaf receives its own full gates before the nex
 - Built a wheel with no dependency resolution/build isolation. In isolated Python,
   imported every moved/compatibility module from the wheel, loaded bundled factors
   and calculated a real gas-factor result (**53.1171 kg CO2e** for the smoke case).
-- [Evidence](evidence/shared-money/) includes JUnit, full logs, wheel smoke and
-  the [machine-readable milestone summary](evidence/shared-money/milestone-verification.json).
+- Evidence (local artifact: `evidence/shared-money/`; see [evidence policy](EVIDENCE_POLICY.md)) includes JUnit, full logs, wheel smoke and
+  the machine-readable milestone summary (local artifact: `evidence/shared-money/milestone-verification.json`; see [evidence policy](EVIDENCE_POLICY.md)).
   Pure arithmetic AST and extracted CSV row/parse AST are unchanged. All 269
   pre-existing test function bodies/decorators from the preceding leaf remain,
   apart from the explicitly stronger boundary check and the CSV call-site update.

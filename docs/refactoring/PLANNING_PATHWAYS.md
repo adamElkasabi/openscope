@@ -76,7 +76,7 @@ Frontend, API contracts, examples, factors, PCAF, XBRL, identity and supplier po
 were not edited. CI extends the migrated-code docstring/annotation check to planning
 and the pathway aliases without removing earlier paths or Python matrix entries.
 
-Evidence: [`evidence/planning-pathways/`](evidence/planning-pathways/).
+Evidence: `evidence/planning-pathways/` (local artifact: `evidence/planning-pathways/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Completed verification
 

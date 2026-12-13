@@ -68,7 +68,7 @@ original references, accounting, factors, classification, PCAF, XBRL, identity,
 suppliers, frontend/API contracts and examples. CI extends migrated-code style to
 the target alias module; prior paths and supported Python versions remain enabled.
 
-Evidence: [`evidence/planning-targets/`](evidence/planning-targets/).
+Evidence: `evidence/planning-targets/` (local artifact: `evidence/planning-targets/`; see [evidence policy](EVIDENCE_POLICY.md)).
 
 ## Completed verification
 

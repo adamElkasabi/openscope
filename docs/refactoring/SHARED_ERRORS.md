@@ -39,7 +39,7 @@ Prerequisite: `191f81b` resolved the mandatory same-session test gate.
 | Public demo desktop + mobile Playwright | **27 passed** |
 | Authenticated workspace Playwright | **5 passed** |
 
-Logs/JUnit/preservation assertions: [evidence/shared-errors/](evidence/shared-errors/).
+Logs/JUnit/preservation assertions: evidence/shared-errors/ (local artifact: `evidence/shared-errors/`; see [evidence policy](EVIDENCE_POLICY.md)).
 For the 28 changed pre-existing implementation/caller files other than the explicit
 legacy shim, AST comparison confirms only import-path and top-level import-order
 changes. Frontend sources, API contracts and reference inputs are unchanged.

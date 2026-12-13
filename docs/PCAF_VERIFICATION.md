@@ -25,7 +25,7 @@ not add supplier or XBRL functionality.
 | Bundled factor manifest | **6 datasets / 9,363 factors** unchanged |
 | Python wheel packaging check | Built successfully; includes `openscope/pcaf_templates.json` |
 
-Per-file totals: [pcaf_test_results.json](audit/pcaf_test_results.json). The backend runner
+Per-file totals: pcaf_test_results.json (local artifact: `audit/pcaf_test_results.json`; see [evidence policy](refactoring/EVIDENCE_POLICY.md)). The backend runner
 uses independent pytest processes per file to bound retained app/factor registries on this
 2 GB sandbox; it does not alter assertions, select a smaller test subset, or skip PostgreSQL.
 The earlier 244-test audit/identity results are retained separately for historical evidence.

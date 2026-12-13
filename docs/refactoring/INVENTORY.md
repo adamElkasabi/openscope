@@ -60,7 +60,7 @@ empty/cancelled totals, stable ordering, result identity and mutability. A runti
 I/O trap verifies direct aggregation needs no files/resources. Existing independent
 accounting, energy, Category 3 and disclosure reference tests remain passing.
 
-[Preservation manifest](evidence/inventory/preservation.json) proves:
+Preservation manifest (local artifact: `evidence/inventory/preservation.json`; see [evidence policy](EVIDENCE_POLICY.md)) proves:
 
 - The **entire original module AST** is identical after excluding imports,
   documentation and the added export list: all **17 method bodies/signatures**.
@@ -97,8 +97,8 @@ production. This is a module boundary check, not whole-root-package isolation.
 The isolated wheel smoke verifies nine modules load from the built wheel,
 canonical identity in every inventory consumer, all 218 snapshots, retained result
 identity and genuine legacy/new pickle round trips. Raw logs/JUnit, preservation
-hashes and [verification JSON](evidence/inventory/verification.json) are in
-[evidence/inventory/](evidence/inventory/). The delivery evidence archive also
+hashes and verification JSON (local artifact: `evidence/inventory/verification.json`; see [evidence policy](EVIDENCE_POLICY.md)) are in
+evidence/inventory/ (local artifact: `evidence/inventory/`; see [evidence policy](EVIDENCE_POLICY.md)). The delivery evidence archive also
 contains the capture, preservation, full-gate and wheel scripts.
 
 ## Completion and next boundary
