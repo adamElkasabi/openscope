@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 from openscope.reporting.domain.models import Disclosure, Framework
-from openscope.xbrl_catalog import (
+from openscope.reporting.domain.xbrl_catalog import (
     BASE_AXIS,
     BASE_MEMBER,
     CURRENCIES,

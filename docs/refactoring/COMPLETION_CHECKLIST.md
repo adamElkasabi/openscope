@@ -14,7 +14,8 @@ them again:
   `inventory.py`, `energy.py`, `quality.py`, `pathway.py`, `targets.py`.
 - Old `classify/{models,rules,memory,review,evaluate,pipeline,llm,ledger}.py` aliases.
 - Any root `pcaf_v2.py` compatibility module introduced during PCAF migration and
-  later old entry modules created for disclosure/XBRL/API moves.
+  later old entry modules created for disclosure/XBRL/API moves, including the
+  alias-only root `xbrl_catalog.py`.
 
 Before deletion:
 
@@ -39,7 +40,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | Work | Completion gate |
 |---|---|
 | PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d complete; retain historical versions; later shim/persistence/API closure still required; see [PCAF_ORCHESTRATION.md](PCAF_ORCHESTRATION.md) |
-| Disclosure, XBRL catalog/export/validation | 8a models/metrics and 8b readiness complete; 8c/8d catalog/export/validation pending; see [DISCLOSURE_READINESS.md](DISCLOSURE_READINESS.md); keep edition/mapping/filing limits honest |
+| Disclosure, XBRL catalog/export/validation | 8a models/metrics, 8b readiness and 8c profile/mapping catalog complete; 8d export/validation/bundle ownership pending; see [XBRL_CATALOG.md](XBRL_CATALOG.md); keep edition/mapping/filing limits honest |
 | Identity/API authentication and management | 9a–9c; preserve implemented security |
 | Supplier workflow/evidence/incorporation | 10a–10c; preserve isolation/history/atomicity |
 | Persistence, RLS and service orchestration | 11a–11c; no hidden schema migration |

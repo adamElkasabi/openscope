@@ -509,3 +509,23 @@ Python 3.13 SQLite ResourceWarnings remain visible, not suppressed. See
 Next is separately gated **8c, profile/mapping catalog**; 8d export/validation/
 bundling, other pending large-module migrations, actual Step 13 shim deletion and
 mandatory Step 15 flat-test closure remain unfinished. XBRL coverage is unchanged.
+
+
+### Completed gate 8c: pinned profile and mapping catalog
+
+The existing in-memory catalog now has one canonical owner in
+`reporting/domain/xbrl_catalog.py`: frozen Mapping values, exact profile selection,
+35 ordered mappings, 25 currencies, pinned package/UTR metadata and honest partial-
+export boundaries. Root `xbrl_catalog.py` is aliases only and still requires actual
+Step 13 deletion. Exporter/API/verification-script consumers use the canonical
+catalog; their executable logic is unchanged. No new taxonomy or filing coverage.
+
+Pre-edit references cover 66 downstream cases per interpreter, 45 exact taxonomy
+rejections, 35 genuine old mapping pickles, catalog order/metadata and HTTP response
+bytes. The complete catalog AST is unchanged except added docstrings. Full gates
+pass **3,056 tests on each Python 3.11/3.12/3.13**, including **11 real PostgreSQL
+cases** each; wheel, API bytes, factor and complete frontend/browser checks pass.
+Python 3.13 SQLite ResourceWarnings remain visible, not suppressed. See
+[XBRL_CATALOG.md](../refactoring/XBRL_CATALOG.md). Next is independently gated
+**8d, export/validation/bundle use cases and adapters**. Pending large-module work,
+Step 13 actual shim deletion and Step 15 remaining-flat-test closure stay open.

@@ -19,6 +19,7 @@ _ALLOWED = {
     "collections",
     "collections.abc",
     "re",
+    "typing",
     "openscope.accounting.domain.models",
     "openscope.reporting.domain.models",
     "openscope.accounting.domain.inventory",
@@ -49,6 +50,7 @@ def test_reporting_domain_is_bounded_pure_policy() -> None:
         "domain/metrics.py",
         "domain/readiness.py",
         "domain/basis.py",
+        "domain/xbrl_catalog.py",
     }
     for path in root.rglob("*.py"):
         _check(path.read_text())
@@ -59,6 +61,7 @@ def test_reporting_domain_is_bounded_pure_policy() -> None:
     [
         "from openscope.disclosure import Disclosure",
         "from openscope.xbrl import export",
+        "from openscope.xbrl_catalog import Mapping",
         "from openscope.inventory import Inventory",
         "import json",
         "import csv",
@@ -85,6 +88,7 @@ def test_reporting_guard_rejects_facades_adapters_and_io(source: str) -> None:
         "openscope.reporting.domain.metrics",
         "openscope.reporting.domain.readiness",
         "openscope.reporting.domain.basis",
+        "openscope.reporting.domain.xbrl_catalog",
     ],
 )
 def test_cold_domain_import_does_not_load_disclosure_xbrl_or_adapters(module: str) -> None:
@@ -92,7 +96,7 @@ def test_cold_domain_import_does_not_load_disclosure_xbrl_or_adapters(module: st
 import importlib, sys
 importlib.import_module({module!r})
 assert not any(name in sys.modules for name in (
-    'openscope.disclosure', 'openscope.xbrl', 'fastapi', 'sqlalchemy',
+    'openscope.disclosure', 'openscope.xbrl', 'openscope.xbrl_catalog', 'fastapi', 'sqlalchemy',
     'openscope.api.service', 'openscope.cli', 'openscope.energy', 'openscope.inventory',
 ))
 """
@@ -177,3 +181,58 @@ def test_legacy_disclosure_no_longer_owns_readiness_or_basis_implementations() -
         "to_json",
     }
     assert not any(isinstance(node, ast.ClassDef) for node in tree.body)
+
+
+def test_canonical_catalog_has_only_standard_library_dependencies() -> None:
+    spec = importlib.util.find_spec("openscope.reporting.domain.xbrl_catalog")
+    assert spec is not None and spec.origin is not None
+    for node in ast.walk(ast.parse(Path(spec.origin).read_text())):
+        if isinstance(node, ast.ImportFrom):
+            assert not node.level and node.module in {"dataclasses", "typing"}
+        elif isinstance(node, ast.Import):
+            assert all(alias.name in {"dataclasses", "typing"} for alias in node.names)
+
+
+def test_legacy_catalog_is_alias_only_without_wrappers_or_registry_copy() -> None:
+    spec = importlib.util.find_spec("openscope.xbrl_catalog")
+    assert spec is not None and spec.origin is not None
+    for node in ast.parse(Path(spec.origin).read_text()).body:
+        if isinstance(node, ast.Expr):
+            assert isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
+        elif isinstance(node, ast.ImportFrom):
+            assert node.module == "openscope.reporting.domain.xbrl_catalog"
+        else:
+            assert isinstance(node, ast.Assign)
+            assert len(node.targets) == 1
+            assert isinstance(node.targets[0], ast.Name) and node.targets[0].id == "__all__"
+            assert isinstance(node.value, ast.List)
+
+
+def test_production_and_verification_script_catalog_consumers_use_canonical_owner() -> None:
+    spec = importlib.util.find_spec("openscope")
+    assert spec is not None and spec.submodule_search_locations is not None
+    root = Path(next(iter(spec.submodule_search_locations)))
+    repository = Path(__file__).resolve().parents[3]
+    for path in [*root.rglob("*.py"), *(repository / "scripts").rglob("*.py")]:
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                assert node.module != "openscope.xbrl_catalog", path
+                if node.module == "openscope":
+                    assert all(a.name != "xbrl_catalog" for a in node.names), path
+            elif isinstance(node, ast.Import):
+                assert all(a.name != "openscope.xbrl_catalog" for a in node.names), path
+
+
+def test_legacy_catalog_cold_import_does_not_load_exporter_or_adapters() -> None:
+    code = """
+import sys
+from openscope import xbrl_catalog as legacy
+from openscope.reporting.domain import xbrl_catalog as canonical
+assert legacy.Mapping is canonical.Mapping
+assert legacy.MAPPINGS is canonical.MAPPINGS
+assert not any(name in sys.modules for name in (
+    'openscope.disclosure', 'openscope.xbrl', 'openscope.api.extensions', 'fastapi', 'sqlalchemy',
+))
+"""
+    result = subprocess.run([sys.executable, "-c", code], text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr

@@ -8,7 +8,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
-from openscope import xbrl, xbrl_catalog
+from openscope import xbrl
 from openscope.api import db
 from openscope.api.service import Service
 from openscope.api.settings import Settings
@@ -18,6 +18,7 @@ from openscope.pcaf.application import snapshots
 from openscope.pcaf.application.ports import FrozenValuationConflict
 from openscope.pcaf.domain.coverage import coverage_matrix
 from openscope.pcaf.schemas import v1, v2
+from openscope.reporting.domain import xbrl_catalog
 
 
 class XbrlOptions(BaseModel):
