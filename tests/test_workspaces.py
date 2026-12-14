@@ -10,8 +10,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from support_assertions import json_object, required_element, required_text
-from support_types import JsonObject
+from support_assertions import required_element, required_text
+from support_identity import register
 from test_pcaf import portfolio
 
 from openscope.api import db
@@ -36,19 +36,6 @@ def app(tmp_path: Path) -> FastAPI:
     )
     settings.add_demo_defaults()
     return create_app(settings)
-
-
-def register(client: TestClient, email: str = "one@example.com") -> JsonObject:
-    r = client.post(
-        "/api/auth/register",
-        json={
-            "email": email,
-            "password": "long safe password 123",
-            "workspace": email.split("@")[0],
-        },
-    )
-    assert r.status_code == 201, r.text
-    return json_object(r)
 
 
 def test_auth_sessions_and_roles(app: FastAPI) -> None:

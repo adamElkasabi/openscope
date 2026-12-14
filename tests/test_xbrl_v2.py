@@ -13,8 +13,8 @@ from xml.etree import ElementTree as ET
 import pytest
 from fastapi.testclient import TestClient
 from support_assertions import required_element, required_text
+from support_identity import register
 from support_types import XbrlClients
-from test_workspaces import register
 
 from openscope.api.app import create_app
 from openscope.api.settings import Settings

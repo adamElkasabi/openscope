@@ -224,8 +224,8 @@ def test_pcaf_frozen_valuation_concurrency_and_rls(postgres: PostgresSetup) -> N
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
+    from support_identity import register
     from test_pcaf_v2_api import frozen
-    from test_workspaces import register
 
     runtime, _, url = postgres
     app = create_app(

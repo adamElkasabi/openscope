@@ -234,7 +234,7 @@ def test_even_sub_rounding_unknown_energy_withholds_totals() -> None:
 
 
 def test_http_disclosure_tagging_xml_and_bundle_apply_same_coverage_gate(tmp_path: Path) -> None:
-    from test_workspaces import register
+    from support_identity import register
 
     from openscope.api.app import create_app
     from openscope.api.settings import Settings

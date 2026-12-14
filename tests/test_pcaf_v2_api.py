@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from support_identity import register
 from support_types import JsonObject
 from test_pcaf_v2 import case
-from test_workspaces import register
 
 from openscope.api import db
 from openscope.api.app import create_app

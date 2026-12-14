@@ -580,3 +580,29 @@ for editing ownership, security-preservation details and verification results.
 Next is separately gated **9b, identity application use cases**. Concrete security/
 mail adapters (9c), other pending large modules, Step 13 actual shim deletion and
 Step 15 remaining-flat-test closure are not claimed complete.
+
+### Completed gate 9b: identity application use cases
+
+Identity login/logout/session/event, MFA/password, verification/recovery/activation,
+registration/membership/invitation/deactivation and operator-provisioning workflows
+now live in `identity/application/{sessions,enrollment,recovery,provisioning}.py`.
+Small shared helpers retain current-user/password checks and commit-before-cookie
+issuance. Immutable commands, failure categories and consumed ports keep HTTP/ORM/
+concrete crypto/ambient time/randomness out of application modules.
+
+The existing API DTOs, route declarations, middleware/access gate and CLI parser
+remain wired. Explicit API-local store/composition/error bridges retain original
+SQL locks/version guards, transaction scopes and legacy crypto/mail implementations;
+these are not completion of 9c or canonical persistence/API closure. Settings remain
+live. No identity feature, database schema, RLS, cookie or public API contract change.
+
+Pre-edit references on all three interpreters cover 24 complete HTTP/SQLite workflow
+scenarios, 81 responses/operator outcomes and persisted security/mail/audit effects.
+Independent port/failure tests and real bridge rollback/tenant tests supplement those
+frozen references. The hardening suite moved byte-for-byte to integration/identity;
+registration helpers now have a shared support owner instead of cross-test imports.
+See [IDENTITY_APPLICATION.md](../refactoring/IDENTITY_APPLICATION.md) for ownership,
+transaction rules and complete verification results. Next is independently gated
+**9c: concrete security/mail adapters**. Other large modules, canonical persistence/
+API closure, actual Step 13 shim deletion and Step 15 remaining-flat-test closure
+are not claimed complete.

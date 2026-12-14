@@ -16,8 +16,8 @@ from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from support_assertions import json_object
+from support_identity import register
 from support_types import ApiResponse, JsonObject, SupplierSetup
-from test_workspaces import register
 
 from openscope.api import db
 from openscope.api.app import create_app

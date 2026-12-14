@@ -14,42 +14,30 @@ from __future__ import annotations
 import argparse
 import getpass
 import json
-import secrets
 
 from cryptography.fernet import Fernet
-from sqlalchemy import select
 
-from openscope.api import db
+from openscope.api import auth, db
 from openscope.api.auth import Credentials, password_hash
-from openscope.api.identity_security import audit, deliver_mail
+from openscope.api.identity_composition import context
+from openscope.api.identity_security import deliver_mail
 from openscope.api.rls import install
 from openscope.api.settings import Settings
+from openscope.identity.application import provisioning
 
 
 def provision(database: db.Database, *, email: str, workspace: str, password: str) -> str:
     credentials = Credentials(email=email, password=password)
-    if not workspace.strip():
-        raise ValueError("Workspace name is required")
-    with database.sessions() as session:
-        if session.scalar(select(db.User).where(db.User.email == credentials.email)):
-            raise ValueError("Account already exists")
-        row = db.Workspace(id=secrets.token_hex(16), name=workspace)
-        session.add(row)
-        session.flush()
-        user = db.User(
-            id=secrets.token_hex(16),
-            tenant_id=row.id,
-            email=credentials.email,
-            password_hash=password_hash(password),
-            role="admin",
-            email_verified=True,
-            is_active=True,
-        )
-        session.add(user)
-        session.flush()
-        audit(session, user, "workspace.operator_provisioned")
-        session.commit()
-        return row.id
+    deps = context(
+        database,
+        Settings(),
+        hash_password=lambda value: password_hash(value),
+        match_password=lambda value, encoded: auth.password_matches(value, encoded),
+        dummy_hash=auth._DUMMY_HASH,
+    )
+    return provisioning.provision(
+        deps, email=credentials.email, workspace=workspace, password=password
+    )
 
 
 def main() -> None:

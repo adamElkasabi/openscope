@@ -41,8 +41,17 @@ def test_identity_has_only_the_approved_policy_owners() -> None:
         "domain/models.py",
         "domain/ports.py",
         "domain/policies.py",
+        "application/__init__.py",
+        "application/commands.py",
+        "application/models.py",
+        "application/ports.py",
+        "application/common.py",
+        "application/sessions.py",
+        "application/enrollment.py",
+        "application/recovery.py",
+        "application/provisioning.py",
     }
-    for path in root.rglob("*.py"):
+    for path in (root / "domain").rglob("*.py"):
         check(path.read_text())
 
 
@@ -125,3 +134,118 @@ def test_api_delegates_instead_of_copying_the_extracted_rules() -> None:
         }
         assert functions <= calls
         assert not functions & {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+
+
+_APP_ALLOWED = {
+    "__future__",
+    "contextlib",
+    "dataclasses",
+    "enum",
+    "typing",
+    "openscope.identity.application",
+    "openscope.identity.application.commands",
+    "openscope.identity.application.ports",
+    "openscope.identity.application.models",
+    "openscope.identity.application.common",
+    "openscope.identity.domain.policies",
+    "openscope.identity.domain.ports",
+}
+
+
+def check_application(source: str) -> None:
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom):
+            assert not node.level and node.module in _APP_ALLOWED
+        elif isinstance(node, ast.Import):
+            assert all(alias.name in _APP_ALLOWED for alias in node.names)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            assert node.func.id not in {"open", "__import__", "eval", "exec"}
+
+
+def test_identity_application_has_no_api_persistence_or_concrete_crypto_dependency() -> None:
+    spec = importlib.util.find_spec("openscope.identity.application")
+    assert spec is not None and spec.submodule_search_locations is not None
+    root = Path(next(iter(spec.submodule_search_locations)))
+    for path in root.rglob("*.py"):
+        check_application(path.read_text())
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from fastapi import HTTPException",
+        "from sqlalchemy.orm import Session",
+        "from openscope.api import db",
+        "from openscope.api.settings import Settings",
+        "from openscope.api.auth import Credentials",
+        "from openscope.api import identity_security",
+        "import pyotp",
+        "import secrets",
+        "import time",
+        "import smtplib",
+        "from cryptography.fernet import Fernet",
+        "from openscope.infrastructure.mail import smtp",
+        "from pathlib import Path",
+        "from .ports import Store",
+        "open('secret')",
+    ],
+)
+def test_application_guard_rejects_adapter_and_ambient_dependencies(source: str) -> None:
+    with pytest.raises(AssertionError):
+        check_application(source)
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "__init__",
+        "commands",
+        "ports",
+        "models",
+        "common",
+        "sessions",
+        "enrollment",
+        "recovery",
+        "provisioning",
+    ],
+)
+def test_cold_application_import_loads_no_legacy_adapter(module: str) -> None:
+    name = "openscope.identity.application" + ("." + module if module != "__init__" else "")
+    code = f"""
+import importlib, sys
+importlib.import_module({name!r})
+assert not any(n in sys.modules for n in (
+    'fastapi', 'sqlalchemy', 'pyotp', 'cryptography', 'smtplib', 'openscope.api.auth',
+    'openscope.api.identity_security', 'openscope.api.identity_store', 'openscope.api.settings',
+))
+"""
+    result = subprocess.run([sys.executable, "-c", code], text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
+
+
+def test_auth_router_has_no_sql_queries_mutation_or_transaction_implementation() -> None:
+    spec = importlib.util.find_spec("openscope.api.auth")
+    assert spec is not None and spec.origin is not None
+    tree = ast.parse(Path(spec.origin).read_text())
+    router = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "router")
+    for node in ast.walk(ast.Module(body=router.body, type_ignores=[])):
+        if isinstance(node, ast.Name):
+            assert node.id not in {
+                "db",
+                "select",
+                "IntegrityError",
+                "Session",
+                "pyotp",
+                "secrets",
+                "time",
+            }
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            assert node.func.attr not in {
+                "add",
+                "commit",
+                "flush",
+                "rollback",
+                "scalar",
+                "scalars",
+                "delete",
+            }
