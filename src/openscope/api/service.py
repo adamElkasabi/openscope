@@ -44,6 +44,7 @@ from openscope.io import read_activities
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import PathwayResult, Scenario
 from openscope.planning.domain.pathways import run as run_pathway
+from openscope.reporting.domain.models import Disclosure, Period
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.reporting import Scope3Category
 
@@ -540,9 +541,9 @@ class Service:
 
     # -- disclosure ------------------------------------------------------------------------------
     @staticmethod
-    def _period(row: db.Inventory) -> disclosure.Period:
+    def _period(row: db.Inventory) -> Period:
         results = [EmissionResult.model_validate(r.result) for r in row.lines]
-        return disclosure.Period(Inventory(results), row.reporting_year, row.gwp_set)
+        return Period(Inventory(results), row.reporting_year, row.gwp_set)
 
     def disclosure(
         self,
@@ -556,7 +557,7 @@ class Service:
         revenue_currency: str | None = None,
         ets_share: float | None = None,
         grid_mix: GridMix | None = None,
-    ) -> disclosure.Disclosure:
+    ) -> Disclosure:
         prior = self._period(self.get_inventory(session, prior_id)) if prior_id else None
         base = self._period(self.get_inventory(session, base_id)) if base_id else None
         return disclosure.build(

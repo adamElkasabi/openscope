@@ -31,157 +31,24 @@ import math
 import re
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass, field
-from enum import StrEnum
 
 from openscope.accounting.domain.energy import GridMix, biogenic_t, energy_mix
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import EmissionResult
+from openscope.reporting.domain.metrics import inventory_metrics as _metrics
+from openscope.reporting.domain.metrics import metric_value as _value
+from openscope.reporting.domain.models import Disclosure as Disclosure
+from openscope.reporting.domain.models import Framework as Framework
+from openscope.reporting.domain.models import Period as Period
+from openscope.reporting.domain.models import Row as Row
 from openscope.shared.reporting import (
     CalculationMethod,
     EnergySource,
     Scope,
-    Scope2Method,
     Scope3Category,
 )
 from openscope.shared.validation import Check as Check
 from openscope.shared.validation import Level as Level
-
-
-class Framework(StrEnum):
-    ESRS = "esrs"
-    ISSB = "issb"
-
-
-@dataclass
-class Row:
-    key: str
-    label: str
-    reference: str
-    unit: str
-    current: float | None
-    prior: float | None = None
-    base: float | None = None
-    indent: int = 0
-    note: str = ""
-    section: str = "E1-6"
-
-    @property
-    def change_vs_prior(self) -> float | None:
-        if self.current is None or not self.prior:
-            return None
-        return (self.current - self.prior) / self.prior
-
-    @property
-    def change_vs_base(self) -> float | None:
-        if self.current is None or not self.base:
-            return None
-        return (self.current - self.base) / self.base
-
-
-@dataclass
-class Period:
-    """One inventory with its reporting year (current, prior year or base year)."""
-
-    inventory: Inventory
-    year: int | None
-    gwp_set: str | None = None
-    descriptions: dict[str, str] = field(default_factory=dict)
-
-
-@dataclass
-class Disclosure:
-    framework: Framework
-    title: str
-    reporting_year: int | None
-    prior_year: int | None
-    base_year: int | None
-    rows: list[Row]
-    checks: list[Check]
-    basis: list[str]
-    revenue_currency: str | None
-
-    @property
-    def ready(self) -> bool:
-        return not any(c.level == Level.BLOCKER for c in self.checks)
-
-    def as_dict(self) -> dict[str, object]:
-        rows = []
-        for r in self.rows:
-            d = asdict(r)
-            d["change_vs_prior"] = r.change_vs_prior
-            d["change_vs_base"] = r.change_vs_base
-            rows.append(d)
-        return {
-            "framework": self.framework.value,
-            "title": self.title,
-            "reporting_year": self.reporting_year,
-            "prior_year": self.prior_year,
-            "base_year": self.base_year,
-            "ready": self.ready,
-            "rows": rows,
-            "checks": [asdict(c) for c in self.checks],
-            "basis": self.basis,
-            "revenue_currency": self.revenue_currency,
-        }
-
-
-# -- metrics ---------------------------------------------------------------------------------
-def _metrics(
-    inv: Inventory, net_revenue: float | None, grid_mix: GridMix | None = None
-) -> dict[str, float | None]:
-    s1 = inv.scope1_t()
-    s2l = inv.scope2_t(Scope2Method.LOCATION_BASED)
-    s2m = inv.scope2_t(Scope2Method.MARKET_BASED)
-    s3 = inv.scope3_t()
-    total_l, total_m = s1 + s2l + s3, s1 + s2m + s3
-    out: dict[str, float | None] = {
-        "scope1": s1,
-        "scope2_location": s2l,
-        "scope2_market": s2m,
-        "scope3": s3,
-        "total_location": total_l,
-        "total_market": total_m,
-        "biogenic_scope1": biogenic_t(inv, Scope.SCOPE_1),
-        "biogenic_scope2": biogenic_t(inv, Scope.SCOPE_2),
-        "biogenic_scope3": biogenic_t(inv, Scope.SCOPE_3),
-    }
-    for cat, v in inv.scope3_by_category_t().items():
-        out[f"scope3_cat_{int(cat)}"] = v
-    m = energy_mix(inv, grid_mix)
-    out |= {
-        "energy_fossil": m.fossil,
-        "energy_fossil_fuels": m.fossil_fuels,
-        "energy_nuclear": m.nuclear,
-        "energy_renewable": m.renewable,
-        "energy_renewable_fuels": m.renewable_fuels,
-        "energy_renewable_purchased": m.renewable_purchased,
-        "energy_self_generated": None,
-        "energy_undetermined": m.undetermined,
-        "energy_total": m.total,
-        "energy_renewable_share": (
-            m.renewable / m.total * 100 if m.total and m.renewable is not None else None
-        ),
-    }
-    if net_revenue:
-        # per million currency units, for readability
-        out["intensity_location"] = total_l / net_revenue * 1e6
-        out["intensity_market"] = total_m / net_revenue * 1e6
-        out["energy_intensity"] = m.total / net_revenue * 1e6
-    if m.lines_without_energy:
-        # Unknown quantities can affect any source component and the denominator.
-        # Keep only the explicitly labelled known undetermined-MWh diagnostic.
-        for key in out:
-            if key.startswith("energy_") and key != "energy_undetermined":
-                out[key] = None
-    return out
-
-
-def _value(metrics: dict[str, float | None] | None, key: str) -> float | None:
-    if metrics is None:
-        return None
-    return metrics.get(key, 0.0 if key.startswith("scope3_cat_") else None)
-
 
 # -- checks and basis of preparation ----------------------------------------------------------
 _YEAR = re.compile(r"\b(?:19|20)\d\d\b")

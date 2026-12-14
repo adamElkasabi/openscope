@@ -1,0 +1,155 @@
+"""Report values/metrics are canonical, pure, and independent of legacy orchestration."""
+
+import ast
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from openscope.accounting.domain.inventory import Inventory
+from openscope.reporting.domain.models import Disclosure, Framework, Period, Row
+from openscope.shared.validation import Check, Level
+
+_ALLOWED = {
+    "__future__",
+    "dataclasses",
+    "enum",
+    "openscope.accounting.domain.inventory",
+    "openscope.accounting.domain.energy",
+    "openscope.shared.reporting",
+    "openscope.shared.validation",
+}
+
+
+def _check(source: str) -> None:
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom):
+            assert not node.level and node.module in _ALLOWED
+        elif isinstance(node, ast.Import):
+            assert all(alias.name in _ALLOWED for alias in node.names)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            assert node.func.id not in {"open", "__import__", "eval", "exec"}
+
+
+def test_reporting_domain_is_bounded_pure_policy() -> None:
+    spec = importlib.util.find_spec("openscope.reporting")
+    assert spec is not None and spec.submodule_search_locations is not None
+    root = Path(next(iter(spec.submodule_search_locations)))
+    assert {str(p.relative_to(root)) for p in root.rglob("*.py")} == {
+        "__init__.py",
+        "domain/__init__.py",
+        "domain/models.py",
+        "domain/metrics.py",
+    }
+    for path in root.rglob("*.py"):
+        _check(path.read_text())
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from openscope.disclosure import Disclosure",
+        "from openscope.xbrl import export",
+        "from openscope.inventory import Inventory",
+        "import json",
+        "import csv",
+        "import io",
+        "from pathlib import Path",
+        "from fastapi import HTTPException",
+        "from sqlalchemy import Session",
+        "from .models import Period",
+        "open('report.csv')",
+        "__import__('csv')",
+        "eval('1')",
+        "exec('pass')",
+    ],
+)
+def test_reporting_guard_rejects_facades_adapters_and_io(source: str) -> None:
+    with pytest.raises(AssertionError):
+        _check(source)
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "openscope.reporting.domain.models",
+        "openscope.reporting.domain.metrics",
+    ],
+)
+def test_cold_domain_import_does_not_load_disclosure_xbrl_or_adapters(module: str) -> None:
+    code = f"""
+import importlib, sys
+importlib.import_module({module!r})
+assert not any(name in sys.modules for name in (
+    'openscope.disclosure', 'openscope.xbrl', 'fastapi', 'sqlalchemy',
+    'openscope.api.service', 'openscope.cli', 'openscope.energy', 'openscope.inventory',
+))
+"""
+    result = subprocess.run([sys.executable, "-c", code], text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
+
+
+def test_runtime_type_consumers_do_not_use_legacy_model_exports() -> None:
+    spec = importlib.util.find_spec("openscope")
+    assert spec is not None and spec.submodule_search_locations is not None
+    root = Path(next(iter(spec.submodule_search_locations)))
+    for path in root.rglob("*.py"):
+        if path.name == "disclosure.py":
+            continue
+        tree = ast.parse(path.read_text())
+        aliases: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module == "openscope.disclosure":
+                assert not {a.name for a in node.names} & {
+                    "Framework",
+                    "Row",
+                    "Period",
+                    "Disclosure",
+                    "_metrics",
+                    "_value",
+                }, path
+            if isinstance(node, ast.ImportFrom) and node.module == "openscope":
+                aliases.update(a.asname or a.name for a in node.names if a.name == "disclosure")
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and node.value.id in aliases
+            ):
+                assert node.attr not in {"Framework", "Row", "Period", "Disclosure"}, path
+
+
+def test_mutability_default_factories_and_live_readiness_projection() -> None:
+    first, second = Period(Inventory([]), 2025), Period(Inventory([]), 2024)
+    first.descriptions["scope1"] = "First period"
+    assert second.descriptions == {}
+    row = Row("scope1", "Scope 1", "ref", "tCO2e", 4, 2)
+    report = Disclosure(Framework.ESRS, "Title", 2025, 2024, None, [row], [], [], None)
+    assert report.ready
+    row.current = 6
+    assert report.as_dict()["rows"] == [
+        {
+            "key": "scope1",
+            "label": "Scope 1",
+            "reference": "ref",
+            "unit": "tCO2e",
+            "current": 6,
+            "prior": 2,
+            "base": None,
+            "indent": 0,
+            "note": "",
+            "section": "E1-6",
+            "change_vs_prior": 2.0,
+            "change_vs_base": None,
+        }
+    ]
+    report.checks.append(Check(Level.WARNING, "warning", "Warning"))
+    assert report.ready
+    report.checks.append(Check(Level.BLOCKER, "blocker", "Blocker"))
+    assert not report.ready
+    report.checks.pop()
+    assert report.ready
+    projected = report.as_dict()
+    assert projected["basis"] is report.basis

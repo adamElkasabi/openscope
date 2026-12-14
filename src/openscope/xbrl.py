@@ -16,7 +16,7 @@ from typing import Any
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
-from openscope.disclosure import Disclosure, Framework
+from openscope.reporting.domain.models import Disclosure, Framework
 from openscope.xbrl_catalog import (
     BASE_AXIS,
     BASE_MEMBER,

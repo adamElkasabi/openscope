@@ -37,6 +37,7 @@ from openscope.api.service import NotFound, Service
 from openscope.api.settings import Settings
 from openscope.infrastructure.serialization import planning_targets as target_renderers
 from openscope.planning.domain.models import Scenario
+from openscope.reporting.domain.models import Disclosure
 from openscope.shared.errors import OpenScopeError
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -217,7 +218,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         revenue_currency: str | None,
         ets_share: float | None,
         grid: tuple[float | None, float | None, float | None] = (None, None, None),
-    ) -> disclosure.Disclosure:
+    ) -> Disclosure:
         grid_mix = None
         if any(v is not None for v in grid):
             fossil, nuclear, renewable = (v or 0.0 for v in grid)

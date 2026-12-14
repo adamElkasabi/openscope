@@ -468,3 +468,23 @@ existing functionality, not expanded methodology coverage. See
 **8a, disclosure report models/metrics**. Later persistence/API work, pending large
 modules, actual Step 13 shim deletion and Step 15 mirrored-test closure are not
 claimed complete. Raw verification output remains ignored or separately archived.
+
+
+### Completed gate 8a: disclosure report models and metrics
+
+Canonical mutable report values now live in `reporting/domain/models.py`; pure
+inventory-to-disclosure metrics and absent-category lookup live in
+`reporting/domain/metrics.py`. Legacy disclosure class imports remain identical
+aliases; API/CLI/XBRL type consumers use canonical owners. Readiness/basis,
+framework table assembly, input validation and rendering remain unchanged for
+later gates. No XBRL methodology/taxonomy/compliance expansion is included.
+
+Pre-edit references cover 236 complete ESRS/ISSB reports per interpreter, rendered
+formats, metrics, errors and genuine old pickles. The full suite passes **2,614
+tests on each of Python 3.11/3.12/3.13**, including **11 real PostgreSQL cases**
+each; wheel, API-byte, factor and complete frontend/browser gates also pass.
+Python 3.13 SQLite ResourceWarnings remain visible, not suppressed. See
+[DISCLOSURE_MODELS.md](../refactoring/DISCLOSURE_MODELS.md) for preservation and
+verification details. Next is separately gated **8b, disclosure readiness**.
+8c/8d catalog/export/validation, pending large modules, actual Step 13 compatibility
+module deletion and mandatory Step 15 flat-test closure remain unfinished.

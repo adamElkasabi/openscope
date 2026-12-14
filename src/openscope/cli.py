@@ -332,11 +332,12 @@ def _grid_mix(value: str | None) -> GridMix | None:
 
 def cmd_disclose(args: argparse.Namespace) -> int:
     from openscope import disclosure as dc
+    from openscope.reporting.domain.models import Period
 
     reg = _registry(args.factors, args.no_bundled, args.dataset)
     errors = 0
 
-    def period(path: str | None, year: int | None) -> dc.Period | None:
+    def period(path: str | None, year: int | None) -> Period | None:
         nonlocal errors
         if path is None:
             return None
@@ -344,7 +345,7 @@ def cmd_disclose(args: argparse.Namespace) -> int:
         batch = calc.calculate_many(read_activities(path))
         if path == args.activities:
             errors = len(batch.errors)
-        return dc.Period(Inventory(batch.results), year, args.gwp)
+        return Period(Inventory(batch.results), year, args.gwp)
 
     current = period(args.activities, args.year)
     assert current is not None
