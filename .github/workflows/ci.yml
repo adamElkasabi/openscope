@@ -13,15 +13,21 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+      - name: Generated evidence is not source
+        run: |
+          files="$(git ls-files -- docs/refactoring/evidence \
+            'docs/refactoring/baseline-repair-*.json' docs/XBRL_VALIDATION.json \
+            'docs/audit/*.json' ':(exclude)docs/audit/factor_manifest.json')"
+          if [ -n "$files" ]; then
+            echo '::error::Generated verification reports are tracked. Offending paths follow; keep raw output in CI artifacts or ignored local storage.'
+            printf '%s\n' "$files"
+            exit 1
+          fi
+          echo 'Evidence policy passed: no generated verification reports are tracked.'
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
-      - name: Generated evidence is not source
-        run: |
-          test -z "$(git ls-files -- docs/refactoring/evidence \
-            'docs/refactoring/baseline-repair-*.json' docs/XBRL_VALIDATION.json \
-            'docs/audit/*.json' ':(exclude)docs/audit/factor_manifest.json')"
       - run: ruff check .
       - run: ruff format --check .
       - name: Migrated domain and adapter Google docstrings and annotations

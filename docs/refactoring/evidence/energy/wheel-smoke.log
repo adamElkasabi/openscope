@@ -1,8 +1,0 @@
-Wheel import: openscope.accounting.domain.energy
-Wheel import: openscope.energy
-Wheel import: openscope.api.app
-Wheel import: openscope.api.service
-Wheel import: openscope.cli
-Wheel import: openscope.disclosure
-118 snapshots; 18 downstream CSV/JSON/Markdown fingerprints; public aliases; two old pickle round trips passed
-WHEEL_SMOKE_PASSED

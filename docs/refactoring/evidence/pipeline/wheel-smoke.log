@@ -1,7 +1,0 @@
-Wheel import: openscope.classify.application.ports
-Wheel import: openscope.classify.application.classify_ledger
-Wheel import: openscope.classify.pipeline
-Wheel import: openscope.api.service
-Wheel import: openscope.cli
-17 complete pipeline scenarios;900 status outcomes;aliases and genuine config pickle passed
-WHEEL_SMOKE_PASSED
