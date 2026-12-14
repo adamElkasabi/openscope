@@ -26,6 +26,7 @@ _ALLOWED = {
     "openscope.reporting.domain.xbrl_catalog",
     "openscope.accounting.domain.models",
     "openscope.reporting.domain.models",
+    "openscope.reporting.domain.metrics",
     "openscope.accounting.domain.inventory",
     "openscope.accounting.domain.energy",
     "openscope.shared.reporting",
@@ -51,6 +52,7 @@ def test_reporting_domain_is_bounded_pure_policy() -> None:
         "__init__.py",
         "domain/__init__.py",
         "domain/models.py",
+        "domain/tables.py",
         "domain/metrics.py",
         "domain/readiness.py",
         "domain/basis.py",
@@ -102,6 +104,7 @@ def test_reporting_guard_rejects_facades_adapters_and_io(source: str) -> None:
         "openscope.reporting.domain.xbrl_catalog",
         "openscope.reporting.domain.xbrl_facts",
         "openscope.reporting.domain.xbrl_coverage",
+        "openscope.reporting.domain.tables",
     ],
 )
 def test_cold_domain_import_does_not_load_disclosure_xbrl_or_adapters(module: str) -> None:
@@ -340,3 +343,25 @@ def test_phase_closed_production_and_script_consumers_do_not_use_reporting_shims
                     "openscope.xbrl",
                     "openscope.xbrl_catalog",
                 }, path
+
+
+def test_report_builder_coordinates_policy_without_owning_row_layout() -> None:
+    spec = importlib.util.find_spec("openscope.reporting.application.build_disclosure")
+    assert spec is not None and spec.origin is not None
+    tree = ast.parse(Path(spec.origin).read_text())
+    calls = {
+        n.func.id
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+    }
+    assert {
+        "inventory_metrics",
+        "readiness_checks",
+        "energy_checks",
+        "basis_of_preparation",
+        "build_table",
+    } <= calls
+    assert "Row" not in calls
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            assert not any(a.asname and a.asname.startswith("_") for a in node.names)

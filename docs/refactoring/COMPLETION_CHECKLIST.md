@@ -40,7 +40,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | Work | Completion gate |
 |---|---|
 | PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d complete; retain historical versions; later shim/persistence/API closure still required; see [PCAF_ORCHESTRATION.md](PCAF_ORCHESTRATION.md) |
-| Disclosure, XBRL catalog/export/validation | 8a–8d complete for existing supported functionality; all three old roots are aliases only and still require Step 13 deletion; see [DISCLOSURE_EXPORT.md](DISCLOSURE_EXPORT.md); keep edition/mapping/filing limits honest |
+| Disclosure, XBRL catalog/export/validation | 8a–8d complete for existing supported functionality; all three old roots are aliases only and still require Step 13 deletion; see [DISCLOSURE_EXPORT.md](DISCLOSURE_EXPORT.md) and [editing guide](REPORTING_EDITING.md); keep edition/mapping/filing limits honest |
 | Identity/API authentication and management | 9a–9c; preserve implemented security |
 | Supplier workflow/evidence/incorporation | 10a–10c; preserve isolation/history/atomicity |
 | Persistence, RLS and service orchestration | 11a–11c; no hidden schema migration |

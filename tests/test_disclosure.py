@@ -6,18 +6,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from support_reporting import period
 
-from openscope import (
-    ActivityRecord,
-    Calculator,
-    EmissionFactor,
-    FactorRegistry,
-    FactorStatus,
-    Inventory,
-    Scope,
-    Scope2Method,
-    Scope3Category,
-)
 from openscope.api.app import create_app
 from openscope.api.settings import Settings
 from openscope.cli import main
@@ -25,7 +15,6 @@ from openscope.disclosure import (
     Disclosure,
     Framework,
     Level,
-    Period,
     Row,
     build,
     to_csv,
@@ -33,32 +22,6 @@ from openscope.disclosure import (
 )
 
 EX = Path(__file__).parent.parent / "examples"
-
-REF = EmissionFactor(factor_id="R", name="r", activity_unit="kWh", co2e_kg=1.0, source="Ref DB")
-ILL = EmissionFactor(
-    factor_id="I", name="i", activity_unit="kWh", co2e_kg=1.0, source="Demo",
-    status=FactorStatus.ILLUSTRATIVE,
-)  # fmt: skip
-
-
-def period(t1: float, t2: float, t3: float, *, year: int = 2025, gwp: str = "AR6",
-           factor: str = "R", market: bool = True) -> Period:  # fmt: skip
-    market_factor = REF.model_copy(update={"factor_id": "RM", "co2e_kg": 0.5})
-    calc = Calculator(FactorRegistry([REF, ILL, market_factor]))
-    acts = [
-        ActivityRecord(activity_id="s1", quantity=t1 * 1000, unit="kWh", scope=Scope.SCOPE_1,
-                       factor_id=factor),
-        ActivityRecord(activity_id="s2", quantity=t2 * 1000, unit="kWh", scope=Scope.SCOPE_2,
-                       scope2_method=Scope2Method.LOCATION_BASED, factor_id="R", site="HQ"),
-        ActivityRecord(activity_id="s3", quantity=t3 * 1000, unit="kWh", scope=Scope.SCOPE_3,
-                       scope3_category=Scope3Category.BUSINESS_TRAVEL, factor_id="R"),
-    ]  # fmt: skip
-    if market:
-        acts.append(
-            ActivityRecord(activity_id="s2m", quantity=t2 * 1000, unit="kWh", scope=Scope.SCOPE_2,
-                           scope2_method=Scope2Method.MARKET_BASED, factor_id="RM", site="HQ")
-        )  # fmt: skip
-    return Period(Inventory(calc.calculate_many(acts).results), year, gwp)
 
 
 def rows(d: Disclosure) -> dict[str, Row]:

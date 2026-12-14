@@ -131,3 +131,11 @@ deployment, Docker build or external Arelle execution is claimed. **The disclosu
 XBRL phase 8a–8d is complete for existing functionality**, not an assertion that
 remaining identity/supplier/persistence/API/frontend work, Step 13 shim deletion or
 mandatory Step 15 remaining-flat-test closure is complete.
+
+## Follow-up maintainability pass
+
+The behavior-preserving reporting cleanup separates pure table sections from report
+assembly, introduces tuple-compatible named export facts, and shares calculator
+fixtures without cross-test imports. Use [REPORTING_EDITING.md](REPORTING_EDITING.md)
+for the current ownership map, editing rules and compatibility details. The local
+results above describe the original 8d delivery, not the follow-up verification.

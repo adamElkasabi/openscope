@@ -9,6 +9,7 @@ import math
 import re
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
+from typing import NamedTuple
 from urllib.parse import urlsplit
 
 from openscope.reporting.domain.models import Disclosure, Framework
@@ -21,6 +22,20 @@ from openscope.reporting.domain.xbrl_catalog import (
     require_taxonomy,
 )
 
+Dimensions = tuple[tuple[str, str], ...]
+ContextKey = tuple[int, Dimensions]
+FactIdentity = tuple[str, int, Dimensions]
+
+
+class ExportFact(NamedTuple):
+    """Named fact fields with the existing five-item tuple behavior and ordering."""
+
+    concept: str
+    context_id: str
+    unit_id: str
+    decimals: int
+    text: str
+
 
 @dataclass(frozen=True)
 class ExportContext:
@@ -28,7 +43,7 @@ class ExportContext:
 
     context_id: str
     year: int
-    dimensions: tuple[tuple[str, str], ...]
+    dimensions: Dimensions
 
 
 @dataclass(frozen=True)
@@ -36,7 +51,7 @@ class InstancePlan:
     """Immutable serialization input preserving original context/fact/unit ordering."""
 
     contexts: tuple[ExportContext, ...]
-    facts: tuple[tuple[str, str, str, int, str], ...]
+    facts: tuple[ExportFact, ...]
     units: tuple[str, ...]
     revenue_currency: str | None
 
@@ -108,53 +123,63 @@ def plan_instance(
     _preflight(d, entity_identifier, entity_scheme, taxonomy_id)
     periods = {"current": d.reporting_year, "prior": d.prior_year, "base": d.base_year}
     ordered_contexts: list[ExportContext] = []
-    contexts: dict[tuple[int, tuple[tuple[str, str], ...]], str] = {}
-    facts: list[tuple[str, str, str, int, str]] = []
-    seen: dict[tuple[str, int, tuple[tuple[str, str], ...]], str] = {}
-    source_seen: dict[tuple[str, int, tuple[tuple[str, str], ...]], str] = {}
+    contexts: dict[ContextKey, str] = {}
+    facts: list[ExportFact] = []
+    exported_facts: dict[FactIdentity, str] = {}
+    source_facts: dict[FactIdentity, str] = {}
     units: set[str] = set()
     for row in d.rows:
-        m = MAPPINGS.get(row.key)
-        if m is None:
+        mapping = MAPPINGS.get(row.key)
+        if mapping is None:
             continue
         for label, year in periods.items():
             value = getattr(row, label)
             if year is None or value is None:
                 continue
-            if m.source_unit == "revenue_intensity":
+            if mapping.source_unit == "revenue_intensity":
                 if d.revenue_currency not in CURRENCIES:
                     raise ValueError(
-                        "A supported ISO 4217 revenue currency is required for populated i"
-                        "ntensity facts"
+                        "A supported ISO 4217 revenue currency is required for populated "
+                        "intensity facts"
                     )
                 expected = f"tCO2e per million {d.revenue_currency} net revenue"
             else:
-                expected = m.source_unit
+                expected = mapping.source_unit
             if row.unit != expected:
                 raise ValueError(f"Source unit mismatch for {row.key}: expected {expected}")
-            text = _number(value, m.scale, m.decimals)
-            if m.export_unit == "pure" and value > 100:
+            text = _number(value, mapping.scale, mapping.decimals)
+            if mapping.export_unit == "pure" and value > 100:
                 raise ValueError("Percentage source value must be between 0 and 100")
-            original = (m.concept, year, m.dimensions)
-            if original in source_seen and source_seen[original] != text:
+            source_identity = (mapping.concept, year, mapping.dimensions)
+            if source_identity in source_facts and source_facts[source_identity] != text:
                 raise ValueError("Conflicting facts for the same concept and reporting year")
-            source_seen[original] = text
-            dims = tuple(
-                sorted(m.dimensions + (((BASE_AXIS, BASE_MEMBER),) if label == "base" else ()))
+            source_facts[source_identity] = text
+            dimensions = tuple(
+                sorted(
+                    mapping.dimensions + (((BASE_AXIS, BASE_MEMBER),) if label == "base" else ())
+                )
             )
-            identity = (m.concept, year, dims)
-            if identity in seen:
-                if seen[identity] != text:
+            identity = (mapping.concept, year, dimensions)
+            if identity in exported_facts:
+                if exported_facts[identity] != text:
                     raise ValueError("Conflicting duplicate XBRL facts")
                 continue
-            seen[identity] = text
-            context_key = (year, dims)
+            exported_facts[identity] = text
+            context_key = (year, dimensions)
             if context_key not in contexts:
-                cid = label if not dims else f"{label}-{len(contexts) + 1}"
-                contexts[context_key] = cid
-                ordered_contexts.append(ExportContext(cid, year, dims))
-            units.add(m.export_unit)
-            facts.append((m.concept, contexts[context_key], m.export_unit, m.decimals, text))
+                context_id = label if not dimensions else f"{label}-{len(contexts) + 1}"
+                contexts[context_key] = context_id
+                ordered_contexts.append(ExportContext(context_id, year, dimensions))
+            units.add(mapping.export_unit)
+            facts.append(
+                ExportFact(
+                    mapping.concept,
+                    contexts[context_key],
+                    mapping.export_unit,
+                    mapping.decimals,
+                    text,
+                )
+            )
     if not facts:
         raise ValueError("No populated mapped facts to export")
     return InstancePlan(

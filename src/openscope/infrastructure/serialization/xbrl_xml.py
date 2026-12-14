@@ -97,12 +97,12 @@ def write_instance(
                 "measure",
                 text="xbrli:pure" if unit_id == "pure" else "utr:" + unit_id,
             )
-    for concept, cid, uid, decimals, text in plan.facts:
+    for concept, context_id, unit_id, decimals, text in plan.facts:
         _child(
             root,
             "esrs",
             concept,
-            {"contextRef": cid, "unitRef": uid, "decimals": str(decimals)},
+            {"contextRef": context_id, "unitRef": unit_id, "decimals": str(decimals)},
             text,
         )
     xml = ET.tostring(root, encoding="unicode", xml_declaration=True)

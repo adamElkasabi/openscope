@@ -366,7 +366,7 @@ def test_api_catalog_options_validation_bundle_and_tenant_isolation(clients: Xbr
 
 
 def test_category_existing_only_in_baseline_is_included_in_disclosure() -> None:
-    from test_disclosure import period
+    from support_reporting import period
 
     from openscope.disclosure import build
 
