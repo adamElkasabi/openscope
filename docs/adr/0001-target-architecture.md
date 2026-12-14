@@ -554,3 +554,29 @@ methodology/taxonomy/filing expansion, and no live independent Arelle execution 
 claimed. Next is separately gated **9a, identity/security domain policies and
 consumer-owned boundaries**. Other pending large modules, actual Step 13 shim
 removal and mandatory Step 15 remaining-flat-test closure remain unfinished.
+
+### Completed gate 9a: identity/security policies and consumed boundaries
+
+Existing identity rules now have a canonical `identity/domain` owner: email
+normalization, opaque-token digests, fixed-window rate values, replay-aware TOTP
+matching, recovery-code consumption, action expiry/availability, identity-mail
+configuration and exact message content. Immutable results separate decisions from
+ORM mutation. Clock, explicit-time TOTP and read-only mail configuration Protocols
+are minimal, consumed boundaries; policy imports no HTTP, ORM, settings, concrete
+crypto, ambient time or network adapter. No speculative delivery/repository ports.
+
+The API delegates these decisions but retains its HTTP mapping, transactions and
+concrete dependencies for separately gated 9b/9c. Password KDFs, auth/session/MFA
+middleware and handlers, operator provisioning, outbox leases/retries and supplier
+mail events preserve their existing executable behavior. Database schemas, RLS,
+cookies, routes and supported functionality do not expand.
+
+Before edits, all three interpreters captured 109 synthetic boundary cases; a
+pristine baseline snapshot also captured ten DTO schemas, 19 signatures, routing
+constants/dummy hash and a genuine old digest pickle. New independent policy and
+architecture tests supplement these frozen references; prior assertions/fixtures
+remain unchanged. See [IDENTITY_POLICIES.md](../refactoring/IDENTITY_POLICIES.md)
+for editing ownership, security-preservation details and verification results.
+Next is separately gated **9b, identity application use cases**. Concrete security/
+mail adapters (9c), other pending large modules, Step 13 actual shim deletion and
+Step 15 remaining-flat-test closure are not claimed complete.

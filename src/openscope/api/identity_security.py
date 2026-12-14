@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import secrets
 import smtplib
 import ssl
 import time
 from email.message import EmailMessage
 from typing import Any, cast
-from urllib.parse import urlparse
 
 import pyotp
 from cryptography.fernet import Fernet, InvalidToken
@@ -23,10 +20,17 @@ from sqlalchemy.orm import Session
 
 from openscope.api import db
 from openscope.api.settings import Settings
-
-
-def digest(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()
+from openscope.identity.domain.policies import (
+    IdentityConfigurationError,
+    action_expiry,
+    action_mail,
+    action_unavailable,
+    consume_recovery_code,
+    matching_totp_step,
+    rate_window,
+    require_mail_configuration,
+)
+from openscope.identity.domain.policies import digest as digest
 
 
 def cipher(settings: Settings) -> Fernet:
@@ -56,16 +60,16 @@ def throttle(database: db.Database, key: str, *, limit: int, window: int = 600) 
     closed on DB failure. No raw IP or email is stored. Gateway limits still required.
     """
     now = time.time()
-    bucket = digest(f"{key}:{int(now // window)}")
+    bucket = rate_window(key, now=now, window=window)
     table = cast(Table, db.RateBucket.__table__)
     insert = pg_insert if database.engine.dialect.name == "postgresql" else sqlite_insert
-    statement: Any = insert(table).values(key=bucket, count=1, expires_at=now + window * 2)
+    statement: Any = insert(table).values(key=bucket.key, count=1, expires_at=bucket.expires_at)
     statement = statement.on_conflict_do_update(
         index_elements=[table.c.key], set_={"count": table.c.count + 1}
     ).returning(table.c.count)
     with database.engine.begin() as connection:
         count = connection.execute(statement).scalar_one()
-        if int(now) % 17 == 0:
+        if bucket.cleanup_due:
             connection.execute(delete(table).where(table.c.expires_at < now))
     return bool(count <= limit)
 
@@ -85,32 +89,29 @@ def second_factor(user: db.User, code: str | None, settings: Settings) -> bool:
     secret = decrypt(settings, user.mfa_ciphertext)
     if len(code) == 6 and code.isdigit():
         totp = pyotp.TOTP(secret)
-        now_step = int(time.time() // 30)
-        for step in (now_step - 1, now_step, now_step + 1):
-            if step > user.mfa_last_step and hmac.compare_digest(totp.at(step * 30), code):
-                user.mfa_last_step = step
-                return True
-    hashed = digest(f"recovery:{user.id}:{code.lower()}")
-    for stored in user.recovery_hashes:
-        if hmac.compare_digest(hashed, stored):
-            user.recovery_hashes = [x for x in user.recovery_hashes if x != stored]
+        step = matching_totp_step(code, user.mfa_last_step, clock=time, totp=totp)
+        if step is not None:
+            user.mfa_last_step = step
             return True
+    remaining = consume_recovery_code(user.id, code, user.recovery_hashes)
+    if remaining is not None:
+        user.recovery_hashes = remaining
+        return True
     return False
 
 
 def mail_ready(settings: Settings) -> None:
     cipher(settings)
-    url = urlparse(settings.public_url or "")
-    if url.scheme != "https" or not url.netloc or url.username or url.password:
-        raise HTTPException(503, "An HTTPS OPENSCOPE_PUBLIC_URL is required for identity email")
-    if not settings.smtp_host or not settings.mail_from:
-        raise HTTPException(503, "Identity email delivery is not configured")
+    try:
+        require_mail_configuration(settings)
+    except IdentityConfigurationError as error:
+        raise HTTPException(503, str(error)) from None
 
 
 def queue_action(session: Session, user: db.User, purpose: str, settings: Settings) -> None:
     mail_ready(settings)
     token = secrets.token_urlsafe(32)
-    expires = time.time() + (86400 if purpose in {"verify", "activate"} else 900)
+    expires = action_expiry(purpose, clock=time)
     # Invalidate previous actions of this kind before issuing another one.
     for old in session.scalars(
         select(db.ActionToken).where(
@@ -129,21 +130,12 @@ def queue_action(session: Session, user: db.User, purpose: str, settings: Settin
             used_at=None,
         )
     )
-    link = f"{settings.public_url.rstrip('/')}/recover#action={purpose}&token={token}"  # type: ignore[union-attr]
-    subject = {
-        "verify": "Verify your OpenScope email",
-        "reset": "Reset your OpenScope password",
-        "activate": "Activate your OpenScope workspace account",
-    }[purpose]
-    body = (
-        f"{subject}\n\n{link}\n\nThis single-use link expires. If you did not request "
-        "this action, ignore this message. Never share the link."
-    )
+    message = action_mail(cast(str, settings.public_url), purpose, token)
     session.add(
         db.MailOutbox(
             recipient=user.email,
-            subject=subject,
-            ciphertext=encrypt(settings, body),
+            subject=message.subject,
+            ciphertext=encrypt(settings, message.body),
             expires_at=expires,
             claimed_until=0,
             attempts=0,
@@ -156,7 +148,7 @@ def action(session: Session, token: str, purpose: str) -> tuple[db.ActionToken, 
     row = session.scalar(
         select(db.ActionToken).where(db.ActionToken.token_hash == digest(token)).with_for_update()
     )
-    if not row or row.purpose != purpose or row.used_at or row.expires_at <= time.time():
+    if not row or action_unavailable(row.purpose, purpose, row.used_at, row.expires_at, clock=time):
         raise HTTPException(400, "Action link expired or unavailable")
     user = session.get(db.User, row.user_id)
     if not user or not user.is_active:

@@ -22,6 +22,7 @@ from starlette.types import ASGIApp
 from openscope.api import db
 from openscope.api import identity_security as security
 from openscope.api.settings import Settings
+from openscope.identity.domain.policies import normalize_email
 
 COOKIE = "openscope_session"
 digest = security.digest
@@ -81,14 +82,7 @@ class EmailIn(BaseModel):
     @field_validator("email")
     @classmethod
     def email_valid(cls, value: str) -> str:
-        value = value.strip().lower()
-        if (
-            "@" not in value
-            or "." not in value.rsplit("@", 1)[-1]
-            or any(c.isspace() for c in value)
-        ):
-            raise ValueError("A valid email address is required")
-        return value
+        return normalize_email(value)
 
 
 class Credentials(EmailIn):

@@ -41,7 +41,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 |---|---|
 | PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d complete; retain historical versions; later shim/persistence/API closure still required; see [PCAF_ORCHESTRATION.md](PCAF_ORCHESTRATION.md) |
 | Disclosure, XBRL catalog/export/validation | 8a–8d complete for existing supported functionality; all three old roots are aliases only and still require Step 13 deletion; see [DISCLOSURE_EXPORT.md](DISCLOSURE_EXPORT.md) and [editing guide](REPORTING_EDITING.md); keep edition/mapping/filing limits honest |
-| Identity/API authentication and management | 9a–9c; preserve implemented security |
+| Identity/API authentication and management | 9a policies/consumer boundaries complete; 9b application use cases and 9c concrete security/mail adapters pending; preserve implemented security; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md) |
 | Supplier workflow/evidence/incorporation | 10a–10c; preserve isolation/history/atomicity |
 | Persistence, RLS and service orchestration | 11a–11c; no hidden schema migration |
 | API transport/configuration/routers/composition | 12a–12c |
