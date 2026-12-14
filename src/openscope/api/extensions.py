@@ -1,23 +1,22 @@
 """PCAF portfolios, partial ESRS tagging and supplier engagement HTTP workflows."""
 
-import hashlib
-import json
 from collections.abc import Callable, Iterator
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from openscope import xbrl, xbrl_catalog
 from openscope.api import db
 from openscope.api.service import Service
 from openscope.api.settings import Settings
-from openscope.pcaf import _v2 as pcaf_methods
-from openscope.pcaf.dispatch import calculate as calculate_portfolio
+from openscope.infrastructure.files.pcaf_templates import templates
+from openscope.infrastructure.persistence.pcaf_snapshots import SqlAlchemySnapshotStore
+from openscope.pcaf.application import snapshots
+from openscope.pcaf.application.ports import FrozenValuationConflict
+from openscope.pcaf.domain.coverage import coverage_matrix
 from openscope.pcaf.schemas import v1, v2
 
 
@@ -44,40 +43,36 @@ def router(
 
     @api.get("/pcaf/methodology", tags=["PCAF"])
     def methodology() -> dict[str, Any]:
-        return pcaf_methods.coverage_matrix()
+        return coverage_matrix()
 
     @api.get("/pcaf/templates", tags=["PCAF"])
     def pcaf_templates() -> dict[str, Any]:
-        return pcaf_methods.templates()
+        return templates()
 
     @api.post("/pcaf/calculate", tags=["PCAF"])
     def calculate(body: v2.Portfolio | v1.Portfolio, session: SessionDep) -> dict[str, Any]:
-        if isinstance(body, v2.Portfolio):
-            check_frozen_valuations(body, session, reserve=False)
-        return calculate_portfolio(body)
+        try:
+            return snapshots.calculate_snapshot(body, SqlAlchemySnapshotStore(session))
+        except FrozenValuationConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
 
     @api.post("/pcaf/portfolios", status_code=201, tags=["PCAF"])
     def save_portfolio(body: v2.Portfolio | v1.Portfolio, session: SessionDep) -> dict[str, Any]:
-        if isinstance(body, v2.Portfolio):
-            check_frozen_valuations(body, session, reserve=True)
-        row = db.PortfolioRow(data=body.model_dump(mode="json"), result=calculate(body, session))
-        session.add(row)
-        session.commit()
-        return {"id": row.id, "data": row.data, "result": row.result}
+        try:
+            return snapshots.save_snapshot(body, SqlAlchemySnapshotStore(session))
+        except FrozenValuationConflict as exc:
+            raise HTTPException(409, str(exc)) from exc
 
     @api.get("/pcaf/portfolios", tags=["PCAF"])
     def portfolios(session: SessionDep) -> list[dict[str, Any]]:
-        return [
-            {"id": r.id, "data": r.data, "result": r.result}
-            for r in session.scalars(select(db.PortfolioRow).order_by(db.PortfolioRow.id.desc()))
-        ]
+        return snapshots.list_snapshots(SqlAlchemySnapshotStore(session))
 
     @api.get("/pcaf/portfolios/{portfolio_id}", tags=["PCAF"])
     def portfolio(portfolio_id: int, session: SessionDep) -> dict[str, Any]:
-        row = session.get(db.PortfolioRow, portfolio_id)
+        row = snapshots.get_snapshot(portfolio_id, SqlAlchemySnapshotStore(session))
         if row is None:
             raise HTTPException(404, "Portfolio not found")
-        return {"id": row.id, "data": row.data, "result": row.result}
+        return row
 
     @api.get("/xbrl/taxonomies", tags=["disclosure"])
     def taxonomies() -> dict[str, Any]:
@@ -152,41 +147,8 @@ def router(
 
 
 def check_frozen_valuations(body: v2.Portfolio, session: Session, *, reserve: bool) -> None:
-    """Unique tenant/property/origination ledger serializes concurrent first snapshots.
-
-    Nested transaction isolates a concurrent unique-key conflict without aborting the
-    portfolio transaction. The losing transaction re-reads and compares the winner.
-    """
-    tenant = session.info.get("tenant_id", "legacy")
-    for e in body.exposures:
-        if not isinstance(e, v2.Included) or not isinstance(e.asset, v2.Building):
-            continue
-        if e.valuation is None:
-            continue
-        key = hashlib.sha256(
-            json.dumps(
-                [e.asset.country, e.asset.property_id, e.origination_date.isoformat()]
-            ).encode()
-        ).hexdigest()
-        snapshot = {
-            k: v
-            for k, v in e.valuation.model_dump(mode="json").items()
-            if k in {"basis", "amount", "currency", "as_of", "first_accounting_date"}
-        }
-        row = session.get(db.PcafValuationLock, (tenant, key))
-        if row is None and reserve and e.valuation.basis == "latest_property_value_frozen":
-            try:
-                with session.begin_nested():
-                    session.add(db.PcafValuationLock(key=key, valuation=snapshot))
-                    session.flush()
-            except IntegrityError:
-                pass  # A competing first snapshot won the unique key; compare below.
-            row = session.get(db.PcafValuationLock, (tenant, key))
-            if row is None:
-                raise HTTPException(409, "Could not reserve frozen valuation; retry")
-        if row is not None and row.valuation != snapshot:
-            raise HTTPException(
-                409,
-                "Property fallback valuation is frozen by an earlier saved snapshot; "
-                "amount, currency, valuation date and first accounting date must remain unchanged",
-            )
+    """Compatibility delegate preserving the existing helper's HTTP conflict semantics."""
+    try:
+        SqlAlchemySnapshotStore(session).check_frozen_valuations(body, reserve=reserve)
+    except FrozenValuationConflict as exc:
+        raise HTTPException(409, str(exc)) from exc

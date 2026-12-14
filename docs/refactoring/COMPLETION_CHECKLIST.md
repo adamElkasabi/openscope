@@ -38,7 +38,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 
 | Work | Completion gate |
 |---|---|
-| PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d; retain explicit historical version semantics |
+| PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d complete; retain historical versions; later shim/persistence/API closure still required; see [PCAF_ORCHESTRATION.md](PCAF_ORCHESTRATION.md) |
 | Disclosure, XBRL catalog/export/validation | 8a–8d; keep edition/mapping/filing limits honest |
 | Identity/API authentication and management | 9a–9c; preserve implemented security |
 | Supplier workflow/evidence/incorporation | 10a–10c; preserve isolation/history/atomicity |

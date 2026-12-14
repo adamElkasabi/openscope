@@ -19,6 +19,10 @@ from pydantic import (
 )
 from pydantic_core import CoreSchema
 
+from openscope.pcaf.domain.coverage import EDITION as EDITION
+from openscope.pcaf.domain.coverage import NEW_CLASSES as NEW_CLASSES
+from openscope.pcaf.domain.coverage import STANDARD_SHA256 as STANDARD_SHA256
+from openscope.pcaf.domain.coverage import STANDARD_URL as STANDARD_URL
 from openscope.pcaf.domain.models import AssetClass
 from openscope.pcaf.domain.valuation import (
     denominator_value,
@@ -43,18 +47,6 @@ Year = Annotated[int, Field(ge=1900, le=2200, strict=True)]
 
 
 Currency = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
-
-
-STANDARD_URL = (
-    "https://carbonaccountingfinancials.com/files/standard-launch-2025/"
-    "PCAF-PartA-2025-V3-15012026.pdf"
-)
-
-
-STANDARD_SHA256 = "7c2b6b9725df9723e2837a42faf96cb5af8d821a7936b401d6ca58fbcc394a2c"
-
-
-EDITION = "PCAF-PartA-2025-third-edition-2026-01-15"
 
 
 CURRENCIES = set(
@@ -225,9 +217,6 @@ CURRENCIES = set(
         "ZWG",
     ]
 )
-
-
-NEW_CLASSES = {"use_of_proceeds", "securitizations_structured_products", "sub_sovereign_debt"}
 
 
 CORPORATE = {AssetClass.LISTED, AssetClass.BUSINESS, AssetClass.PROJECT}

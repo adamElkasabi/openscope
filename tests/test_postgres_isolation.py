@@ -392,3 +392,41 @@ def test_supplier_concurrent_cross_request_upload_quota_is_atomic(
         assert s.get(db.SupplierQuota, ua["workspace_id"]).size_bytes == len(
             b"initial quota"
         ) + len(b"concurrent document")
+
+
+@pytest.mark.parametrize("failure", ["calculation", "commit", "close"])
+def test_pcaf_failed_first_save_rolls_back_reservation(
+    postgres: PostgresSetup,
+    failure: str,
+) -> None:
+    from sqlalchemy import event
+    from test_pcaf_v2_api import frozen
+
+    from openscope.api.extensions import check_frozen_valuations
+    from openscope.pcaf.dispatch import calculate
+    from openscope.pcaf.schemas import v2
+
+    runtime, _, _ = postgres
+    tenant = "failed-pcaf-save-" + failure
+    body = v2.Portfolio.model_validate(frozen())
+    with runtime.sessions() as session:
+        db.bind_tenant(session, tenant)
+        check_frozen_valuations(body, session, reserve=True)
+        assert session.execute(text("SELECT count(*) FROM pcaf_valuation_locks")).scalar_one() == 1
+        if failure == "calculation":
+            session.rollback()
+        elif failure == "commit":
+            session.add(db.PortfolioRow(data=body.model_dump(mode="json"), result=calculate(body)))
+
+            def fail_commit(value: Session) -> None:
+                raise RuntimeError("Synthetic outer commit failure")
+
+            event.listen(session, "before_commit", fail_commit)
+            with pytest.raises(RuntimeError, match="Synthetic outer commit failure"):
+                session.commit()
+            event.remove(session, "before_commit", fail_commit)
+            session.rollback()
+    with runtime.sessions() as session:
+        db.bind_tenant(session, tenant)
+        assert session.execute(text("SELECT count(*) FROM pcaf_portfolios")).scalar_one() == 0
+        assert session.execute(text("SELECT count(*) FROM pcaf_valuation_locks")).scalar_one() == 0

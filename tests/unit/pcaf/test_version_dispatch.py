@@ -6,6 +6,7 @@ import pytest
 
 from openscope import pcaf, pcaf_v2
 from openscope.pcaf import _v2
+from openscope.pcaf.application import calculate_portfolio as current_calculator
 from openscope.pcaf.dispatch import calculate
 from openscope.pcaf.legacy import v1 as legacy
 from openscope.pcaf.schemas import v1, v2
@@ -85,7 +86,7 @@ def test_dispatch_calls_one_original_calculator_with_the_same_object(
         return expected
 
     monkeypatch.setattr(legacy, "calculate", old)
-    monkeypatch.setattr(_v2, "calculate", current)
+    monkeypatch.setattr(current_calculator, "calculate", current)
     portfolio = _legacy() if version == 1 else _current()
     assert calculate(portfolio) is expected
     assert len(called) == 1 and called[0][0] == version and called[0][1] is portfolio

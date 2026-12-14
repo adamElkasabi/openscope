@@ -446,3 +446,25 @@ uses a deletion-aware Git bundle/patch rather than ZIP overlay alone. See
 remaining orchestration, template adapter and snapshot use cases. That work is not
 claimed complete here; Step 13 shim deletion and Step 15 mirrored-test closure remain
 mandatory. Raw verification output stays ignored or separately archived, not tracked.
+
+
+### PCAF 7d completion
+
+PCAF calculation dispatch, one-exposure disclosure/trace assembly and portfolio
+aggregation now have separate application owners. Pinned coverage metadata has one
+pure owner; the unchanged bundled templates have a file adapter. Snapshot calculate,
+save, list and read workflows use one consumer-owned storage contract; the SQLAlchemy
+adapter retains caller-owned session/tenant context, unique-key/savepoint handling
+and commit order. The user separately authorized prerequisite `8b3b6f6`, which fixes
+a verified SQLite outer-transaction defect without hiding it inside the refactor.
+The failed rollback assertions were retained and now pass. Existing `_v2` and root
+`pcaf_v2` modules are aliases only; actual deletion remains mandatory at Step 13.
+All supported interpreters passed **2,328 normal full pytest cases**, including
+**11 real PostgreSQL cases** each, plus API byte comparisons, frontend/browser,
+factor integrity and fresh-wheel/snapshot contracts. **PCAF 7a–7d is complete** for
+existing functionality, not expanded methodology coverage. See
+[PCAF_ORCHESTRATION.md](../refactoring/PCAF_ORCHESTRATION.md) and
+[PCAF_ATOMICITY.md](../refactoring/PCAF_ATOMICITY.md). Next is separately gated
+**8a, disclosure report models/metrics**. Later persistence/API work, pending large
+modules, actual Step 13 shim deletion and Step 15 mirrored-test closure are not
+claimed complete. Raw verification output remains ignored or separately archived.

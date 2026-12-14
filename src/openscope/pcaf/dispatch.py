@@ -3,7 +3,7 @@
 No input upgrade, parsing fallback, persistence or extra application layer occurs.
 """
 
-from openscope.pcaf import _v2
+from openscope.pcaf.application import calculate_portfolio as current
 from openscope.pcaf.legacy import v1 as legacy
 from openscope.pcaf.schemas import v1, v2
 
@@ -23,7 +23,7 @@ def calculate(portfolio: v2.Portfolio | v1.Portfolio) -> dict[str, object]:
         TypeError: If the caller supplies neither supported validated model.
     """
     if isinstance(portfolio, v2.Portfolio):
-        return _v2.calculate(portfolio)
+        return current.calculate(portfolio)
     if isinstance(portfolio, v1.Portfolio):
         return legacy.calculate(portfolio)
     raise TypeError("Expected a validated PCAF v1 or v2 Portfolio")

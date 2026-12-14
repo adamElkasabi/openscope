@@ -16,6 +16,7 @@ _ALLOWED = {
     "pydantic",
     "pydantic_core",
     "openscope.pcaf.domain.models",
+    "openscope.pcaf.domain.coverage",
     "openscope.pcaf.domain.valuation",
     "collections.abc",
     "openscope.pcaf.schemas._compat",
@@ -128,7 +129,7 @@ def test_old_v2_module_has_no_duplicate_models_or_calculators() -> None:
 def test_http_schema_and_dispatch_use_canonical_owners() -> None:
     spec = importlib.util.find_spec("openscope")
     assert spec is not None and spec.submodule_search_locations is not None
-    path = Path(next(iter(spec.submodule_search_locations))) / "api/extensions.py"
+    path = Path(next(iter(spec.submodule_search_locations))) / "pcaf/application/snapshots.py"
     tree = ast.parse(path.read_text())
     assert any(
         isinstance(node, ast.ImportFrom) and node.module == "openscope.pcaf.dispatch"

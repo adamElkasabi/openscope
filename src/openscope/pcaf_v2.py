@@ -1,10 +1,10 @@
 """Temporary aliases for canonical PCAF v2 schemas and the staged implementation."""
 
-from openscope.pcaf._v2 import calculate as calculate
-from openscope.pcaf._v2 import coverage_matrix as coverage_matrix
-from openscope.pcaf._v2 import method_values as method_values
-from openscope.pcaf._v2 import methodology_reference as methodology_reference
-from openscope.pcaf._v2 import templates as templates
+from openscope.infrastructure.files.pcaf_templates import templates as templates
+from openscope.pcaf.application.calculate_portfolio import calculate as calculate
+from openscope.pcaf.application.method_values import method_values as method_values
+from openscope.pcaf.domain.coverage import coverage_matrix as coverage_matrix
+from openscope.pcaf.domain.coverage import methodology_reference as methodology_reference
 from openscope.pcaf.schemas.v2 import BUILDING as BUILDING
 from openscope.pcaf.schemas.v2 import CORPORATE as CORPORATE
 from openscope.pcaf.schemas.v2 import CURRENCIES as CURRENCIES
