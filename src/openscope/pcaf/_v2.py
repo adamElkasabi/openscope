@@ -1,7 +1,8 @@
-"""Transitional unchanged v2 implementation, awaiting independently gated 7b–7d.
+"""Transitional v2 orchestration, awaiting independently gated 7d.
 
 This is not a pure domain module: the original template file reader remains here
-until the template-adapter step. No new method or calculation policy is added.
+until the template-adapter step. Pure formulas live in domain attribution/estimation;
+no new method or calculation policy is added.
 """
 
 from __future__ import annotations
@@ -10,6 +11,20 @@ import json
 from pathlib import Path
 from typing import Any
 
+from openscope.pcaf.domain.attribution import (
+    attribution_factor,
+    finance_scope3,
+    finance_scopes,
+    sovereign_supplementary_values,
+)
+from openscope.pcaf.domain.estimation import (
+    building_values,
+    economic_values,
+    physical_values,
+    reported_values,
+    scope3_values,
+    vehicle_values,
+)
 from openscope.pcaf.domain.models import AssetClass
 from openscope.pcaf.schemas.v2 import (
     CORPORATE,
@@ -32,61 +47,48 @@ from openscope.pcaf.schemas.v2 import (
 
 
 def method_values(e: Included, p: Portfolio) -> tuple[float, float, int, bool]:
-    """Return scope 1, scope 2, quality, and whether values are already financed."""
+    """Adapt existing parsed methods and explicit FX conversion to pure formulas."""
     m = e.emissions
     if isinstance(m, Reported):
-        return m.scope1_tco2e, m.scope2_tco2e, 1 if m.verified else 2, False
+        return reported_values(m.scope1_tco2e, m.scope2_tco2e, verified=m.verified)
     if isinstance(m, Physical):
-        values = {
-            s: sum(
-                a.quantity * a.factor_kgco2e_per_unit / 1000 for a in m.activities if a.scope == s
-            )
-            for s in (1, 2)
-        }
-        score = {
-            "physical_energy": 2,
-            "physical_production": 3,
-            "vehicle_fuel": 1,
-            "building_energy": 1 if m.supplier_specific else 2,
-        }[m.method]
-        return values[1] + m.process_scope1_tco2e, values[2], score, False
+        return physical_values(
+            m.method,
+            m.activities,
+            process_scope1=m.process_scope1_tco2e,
+            supplier_specific=m.supplier_specific,
+        )
     if isinstance(m, Economic):
         i = m.intensity
         if m.method == "economic_revenue":
             assert m.revenue is not None
             amount = p.converted(m.revenue, i.currency)
         else:
-            amount = p.converted(e.outstanding, i.currency) * (m.asset_turnover or 1)
-        return (
-            amount * i.scope1_tco2e_per_unit,
-            amount * i.scope2_tco2e_per_unit,
-            4 if m.method == "economic_revenue" else 5,
-            m.method != "economic_revenue",
+            amount = p.converted(e.outstanding, i.currency)
+        return economic_values(
+            m.method,
+            amount,
+            asset_turnover=m.asset_turnover,
+            scope1_per_unit=i.scope1_tco2e_per_unit,
+            scope2_per_unit=i.scope2_tco2e_per_unit,
         )
     if isinstance(m, BuildingEstimate):
         assert isinstance(e.asset, Building)
-        energy = m.annual_energy * (
-            1 if m.method == "building_average" else (e.asset.floor_area_m2 or 0)
+        return building_values(
+            m.method,
+            m.annual_energy,
+            floor_area_m2=e.asset.floor_area_m2,
+            scope1_kg_per_kwh=m.factor_scope1_kgco2e_per_kwh,
+            scope2_kg_per_kwh=m.factor_scope2_kgco2e_per_kwh,
         )
-        return (
-            energy * m.factor_scope1_kgco2e_per_kwh / 1000,
-            energy * m.factor_scope2_kgco2e_per_kwh / 1000,
-            {"building_energy_label": 3, "building_statistical_area": 4, "building_average": 5}[
-                m.method
-            ],
-            False,
-        )
-    distance = m.annual_distance_km / 100
-    score = (
-        (1 if m.distance_basis == "actual" else 2 if m.distance_basis == "local_statistics" else 3)
-        if m.efficiency_basis == "make_model"
-        else (4 if m.efficiency_basis == "vehicle_type" else 5)
-    )
-    return (
-        distance * m.fuel_litres_per_100km * m.fuel_factor_kgco2e_per_litre / 1000,
-        distance * m.electricity_kwh_per_100km * m.electricity_factor_kgco2e_per_kwh / 1000,
-        score,
-        False,
+    return vehicle_values(
+        m.annual_distance_km,
+        distance_basis=m.distance_basis,
+        efficiency_basis=m.efficiency_basis,
+        fuel_litres_per_100km=m.fuel_litres_per_100km,
+        electricity_kwh_per_100km=m.electricity_kwh_per_100km,
+        fuel_factor_kgco2e_per_litre=m.fuel_factor_kgco2e_per_litre,
+        electricity_factor_kgco2e_per_kwh=m.electricity_factor_kgco2e_per_kwh,
     )
 
 
@@ -124,55 +126,39 @@ def calculate(p: Portfolio) -> dict[str, Any]:
             continue
         group["included_outstanding"] += amount
         s1, s2, score, direct = method_values(e, p)
-        warnings = []
-        if e.valuation:
-            denom = e.valuation.value() * p.rate(e.valuation.currency)
-            ratio: float | None = amount / denom
-            # Negative book equity is set to zero, not deducted from debt (standard fn 42/75).
-            if (e.valuation.equity or 0) < 0:
-                warnings.append("Negative equity set to zero in the denominator")
-                if isinstance(e.asset, Company) and e.asset.instrument == "unlisted_equity":
-                    ratio = 0.0
-                    warnings.append("No emissions attributed to negative-equity equity investment")
-            if e.valuation.as_of.year != p.reporting_date.year and e.asset_class in CORPORATE:
-                warnings.append(
-                    "Financial valuation predates reporting year; review latest availability"
-                )
-            if e.valuation.basis == "latest_property_value_frozen":
-                warnings.append(
-                    "Fallback property value must remain frozen across future snapshots"
-                )
-            if e.valuation.fallback_reason:
-                warnings.append(f"Valuation fallback: {e.valuation.fallback_reason}")
-        elif direct:
-            ratio = None
-        else:
-            ratio = 0.0 if amount == 0 else 1.0
-            warnings.append("Unknown vehicle origination value: conservative 100% attribution")
+        ratio, warnings = attribution_factor(
+            amount,
+            valuation=e.valuation,
+            converted_denominator=(
+                e.valuation.value() * p.rate(e.valuation.currency) if e.valuation else None
+            ),
+            reporting_year=p.reporting_date.year,
+            corporate=e.asset_class in CORPORATE,
+            unlisted_equity=isinstance(e.asset, Company)
+            and e.asset.instrument == "unlisted_equity",
+            direct=direct,
+        )
         if ratio is not None and ratio > 1:
-            warnings.append(
-                "Attribution exceeds 100%; not silently capped; review financial inputs"
-            )
             issues.append(
                 {"code": "attribution-over-one", "exposure_id": e.id, "detail": warnings[-1]}
             )
-        multiplier = 1.0 if direct else (ratio or 0)
+        financed1, financed2 = finance_scopes(s1, s2, ratio=ratio, direct=direct)
         financed3 = None
         score3 = None
         if e.scope3:
             m3 = e.scope3
-            if m3.method == "reported":
-                emissions3 = m3.tco2e or 0
-                score3 = 1 if m3.verified else 2
-            else:
+            converted_revenue = None
+            if m3.method != "reported":
                 assert m3.revenue is not None and m3.factor_currency is not None
-                emissions3 = p.converted(m3.revenue, m3.factor_currency) * (
-                    m3.tco2e_per_currency or 0
-                )
-                score3 = 4
-            if ratio is None:
-                raise ValueError("Scope 3 attribution requires a known valuation denominator")
-            financed3 = ratio * emissions3
+                converted_revenue = p.converted(m3.revenue, m3.factor_currency)
+            emissions3, score3 = scope3_values(
+                m3.method,
+                tco2e=m3.tco2e,
+                verified=m3.verified,
+                converted_revenue=converted_revenue,
+                tco2e_per_currency=m3.tco2e_per_currency,
+            )
+            financed3 = finance_scope3(ratio, emissions3)
             group["scope3_outstanding"] += amount
             group["scope3_quality_numerator"] += amount * score3
         elif e.asset_class in CORPORATE:
@@ -196,8 +182,8 @@ def calculate(p: Portfolio) -> dict[str, Any]:
         if any(y != e.emissions_year for y in factor_years(e)):
             warnings.append("Factor vintage differs from emissions year")
         values = {
-            "financed_scope1_tco2e": multiplier * s1,
-            "financed_scope2_tco2e": multiplier * s2,
+            "financed_scope1_tco2e": financed1,
+            "financed_scope2_tco2e": financed2,
             "financed_scope3_tco2e": financed3,
         }
         for key, value in values.items():
@@ -205,18 +191,16 @@ def calculate(p: Portfolio) -> dict[str, Any]:
         group["quality_numerator"] += amount * score
         sovereign = None
         if isinstance(e.asset, Sovereign):
+            lulucf, consumption = sovereign_supplementary_values(
+                ratio,
+                s1,
+                lulucf_net_tco2e=e.asset.lulucf_net_tco2e,
+                consumption_tco2e=e.asset.consumption_tco2e,
+            )
             sovereign = {
                 "boundary": e.asset.boundary,
-                "financed_scope1_including_lulucf_tco2e": (
-                    (ratio or 0) * (s1 + e.asset.lulucf_net_tco2e)
-                    if e.asset.lulucf_net_tco2e is not None
-                    else None
-                ),
-                "financed_consumption_tco2e": (
-                    (ratio or 0) * e.asset.consumption_tco2e
-                    if e.asset.consumption_tco2e is not None
-                    else None
-                ),
+                "financed_scope1_including_lulucf_tco2e": lulucf,
+                "financed_consumption_tco2e": consumption,
             }
             if e.asset.gdp_year != p.reporting_date.year:
                 warnings.append("PPP GDP year differs from reporting year")

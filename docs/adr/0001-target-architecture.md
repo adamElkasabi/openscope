@@ -428,3 +428,21 @@ ignored or separately archived, not tracked. See
 [PCAF_VALUATION.md](../refactoring/PCAF_VALUATION.md). Next is separately gated
 **7c, attribution/estimation**; Step 13 shim deletion and Step 15 mirrored-test closure
 remain mandatory.
+
+
+### PCAF 7c completion
+
+Existing reported/physical/economic/building/vehicle/Scope 3 estimation formulas and
+evidence-derived scores now live in `pcaf/domain/estimation.py`; existing uncapped
+ratios, ordered financial warnings, negative-equity/no-allocation and direct/vehicle
+branches, Scope 3 attribution and separate sovereign supplements live in
+`pcaf/domain/attribution.py`. Parsed-type dispatch and explicit FX conversion stay
+in the existing adapter. No new model layer, financial method or coverage was added.
+All three supported interpreters passed **2,288 full pytest cases**, including eight
+real PostgreSQL tests each, plus byte-identical API contracts, frontend/browser,
+factors and fresh-wheel gates. The CI evidence repair remains intact, and delivery
+uses a deletion-aware Git bundle/patch rather than ZIP overlay alone. See
+[PCAF_METHODS.md](../refactoring/PCAF_METHODS.md). Next is separately gated **7d**:
+remaining orchestration, template adapter and snapshot use cases. That work is not
+claimed complete here; Step 13 shim deletion and Step 15 mirrored-test closure remain
+mandatory. Raw verification output stays ignored or separately archived, not tracked.
