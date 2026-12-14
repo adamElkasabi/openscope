@@ -16,6 +16,8 @@ _ALLOWED = {
     "pydantic",
     "pydantic_core",
     "openscope.pcaf.domain.models",
+    "openscope.pcaf.domain.valuation",
+    "collections.abc",
     "openscope.pcaf.schemas._compat",
 }
 
@@ -74,6 +76,7 @@ def test_schema_guard_rejects_facade_feedback_calculators_transport_and_io(sourc
         "openscope.pcaf.schemas.v1",
         "openscope.pcaf.schemas.v2",
         "openscope.pcaf.domain.models",
+        "openscope.pcaf.domain.valuation",
     ],
 )
 def test_schemas_import_cold_without_v2_calculator_templates_or_frameworks(module: str) -> None:
@@ -136,3 +139,36 @@ def test_http_schema_and_dispatch_use_canonical_owners() -> None:
             assert node.module != "openscope.pcaf_v2"
             if node.module == "openscope":
                 assert all(alias.name not in {"pcaf", "pcaf_v2"} for alias in node.names)
+
+
+def _check_valuation(source: str) -> None:
+    _check(source)
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.ImportFrom):
+            assert node.module in {"collections.abc", "datetime", "typing"}
+        elif isinstance(node, ast.Import):
+            assert all(
+                alias.name in {"collections.abc", "datetime", "typing"} for alias in node.names
+            )
+
+
+def test_valuation_policy_has_only_standard_library_imports() -> None:
+    spec = importlib.util.find_spec("openscope.pcaf.domain.valuation")
+    assert spec is not None and spec.origin is not None
+    _check_valuation(Path(spec.origin).read_text())
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from openscope.pcaf.schemas.v2 import Valuation",
+        "from pydantic import BaseModel",
+        "from openscope.pcaf._v2 import calculate",
+        "from openscope.api.db import PortfolioRow",
+        "from pathlib import Path",
+        "open('rates.json')",
+    ],
+)
+def test_valuation_guard_rejects_schema_framework_calculator_and_io(source: str) -> None:
+    with pytest.raises(AssertionError):
+        _check_valuation(source)

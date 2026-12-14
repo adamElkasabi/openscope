@@ -412,3 +412,19 @@ eight actual PostgreSQL tests each, plus API/frontend/browser, factor and instal
 wheel gates. No methodology coverage changed. Raw verification output is ignored
 or published as CI artifacts, not tracked. See
 [PCAF_SCHEMAS.md](../refactoring/PCAF_SCHEMAS.md). Next is **7b, valuation policy**.
+
+
+### PCAF 7b completion
+
+The existing valuation component checks, denominator arithmetic and asset/listing/
+valuation-date boundaries now live in a pure standard-library domain module.
+Existing Pydantic methods delegate through one read-only structural input contract;
+there is no duplicate model layer or new financial rule. FX/perimeter orchestration,
+attribution/estimation, template I/O and snapshot locking are unchanged, not claimed
+as migrated by this step. All three supported interpreters passed **2,054 full
+pytest cases**, including eight real PostgreSQL cases each, plus exact frozen
+contracts, API/frontend/browser, factors and fresh-wheel gates. Raw evidence remains
+ignored or separately archived, not tracked. See
+[PCAF_VALUATION.md](../refactoring/PCAF_VALUATION.md). Next is separately gated
+**7c, attribution/estimation**; Step 13 shim deletion and Step 15 mirrored-test closure
+remain mandatory.

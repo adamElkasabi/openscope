@@ -20,6 +20,11 @@ from pydantic import (
 from pydantic_core import CoreSchema
 
 from openscope.pcaf.domain.models import AssetClass
+from openscope.pcaf.domain.valuation import (
+    denominator_value,
+    validate_valuation,
+    validate_valuation_boundary,
+)
 from openscope.pcaf.schemas._compat import portfolio_reference, without_class_description
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
@@ -291,48 +296,12 @@ class Valuation(Model):
     @model_validator(mode="after")
     def components(self) -> Valuation:
         """Validate the original denominator components and fallback evidence."""
-        if self.currency not in CURRENCIES:
-            raise ValueError("Unsupported valuation currency")
-        parts = {"equity", "debt", "common_market_cap", "preferred_market_cap", "minority_interest"}
-        if self.basis == "evic":
-            required = {"debt", "common_market_cap", "preferred_market_cap", "minority_interest"}
-        elif self.basis in {"total_equity_plus_debt", "project_equity_plus_debt"}:
-            required = {"equity", "debt"}
-        else:
-            required = set()
-        if required:
-            if self.amount is not None or any(getattr(self, k) is None for k in required):
-                raise ValueError("Supply explicit valuation components, not a parallel total")
-        elif self.amount is None:
-            raise ValueError("This valuation basis requires a positive amount")
-        if any(getattr(self, k) is not None for k in parts - required):
-            raise ValueError("Valuation contains components not applicable to its basis")
-        if self.value() < 1e-12:
-            raise ValueError("Attribution denominator must be positive after equity adjustment")
-        fallback = self.basis in {
-            "total_assets",
-            "project_value_at_origination",
-            "latest_property_value_frozen",
-        }
-        if fallback != (self.fallback_reason is not None):
-            raise ValueError("Fallback reason is required only for fallback valuation bases")
-        if self.basis == "latest_property_value_frozen":
-            if self.first_accounting_date is None or self.as_of > self.first_accounting_date:
-                raise ValueError("Frozen property value needs its original first accounting date")
-        elif self.first_accounting_date is not None:
-            raise ValueError("First accounting date applies only to frozen property fallback")
+        validate_valuation(self, CURRENCIES)
         return self
 
     def value(self) -> float:
         """Return the original denominator value, including negative-equity adjustment."""
-        if self.basis == "evic":
-            return sum(
-                getattr(self, k) or 0
-                for k in ("common_market_cap", "preferred_market_cap", "debt", "minority_interest")
-            )
-        if self.basis in {"total_equity_plus_debt", "project_equity_plus_debt"}:
-            return max(self.equity or 0, 0) + (self.debt or 0)
-        return self.amount or 0
+        return denominator_value(self)
 
 
 class Company(Model):
@@ -656,28 +625,13 @@ class Included(Model):
             ):
                 raise ValueError("Instrument and listing status conflict")
         if v:
-            if v.as_of > self.outstanding.as_of:
-                raise ValueError("Valuation cannot be future-dated")
-            if isinstance(a, Company):
-                allowed = {"evic"} if a.listed else {"total_equity_plus_debt", "total_assets"}
-            elif isinstance(a, Project):
-                allowed = {
-                    "project_equity_plus_debt",
-                    "total_assets",
-                    "project_value_at_origination",
-                }
-            elif isinstance(a, Building):
-                allowed = {"property_value_at_origination", "latest_property_value_frozen"}
-            elif isinstance(a, Vehicle):
-                allowed = {"vehicle_value_at_origination"}
-            else:
-                allowed = {"ppp_adjusted_gdp"}
-            if v.basis not in allowed:
-                raise ValueError(f"Asset requires valuation basis in {sorted(allowed)}")
-            if v.basis.endswith("at_origination") and v.as_of != self.origination_date:
-                raise ValueError("Origination valuation must retain its actual origination date")
-            if v.first_accounting_date and v.first_accounting_date > self.outstanding.as_of:
-                raise ValueError("First accounting date cannot be after reporting")
+            validate_valuation_boundary(
+                v,
+                exposure_date=self.outstanding.as_of,
+                origination_date=self.origination_date,
+                asset_kind=a.kind,
+                listed=a.listed if isinstance(a, Company) else False,
+            )
         if self.asset_class in CORPORATE:
             assert isinstance(a, (Company, Project))
             if isinstance(m, Economic) and (
