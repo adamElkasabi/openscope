@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from openscope.reporting.composition import to_xbrl
 from openscope.reporting.domain.models import Disclosure, Framework, Row
 from openscope.reporting.domain.xbrl_catalog import (
     BASE_AXIS,
@@ -27,7 +28,6 @@ from openscope.reporting.domain.xbrl_catalog import (
     TAXONOMY_ID,
     UTR_SHA256,
 )
-from openscope.xbrl import to_xbrl
 
 
 def digest(data: bytes) -> str:

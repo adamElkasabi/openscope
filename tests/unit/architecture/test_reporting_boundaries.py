@@ -20,6 +20,10 @@ _ALLOWED = {
     "collections.abc",
     "re",
     "typing",
+    "math",
+    "decimal",
+    "urllib.parse",
+    "openscope.reporting.domain.xbrl_catalog",
     "openscope.accounting.domain.models",
     "openscope.reporting.domain.models",
     "openscope.accounting.domain.inventory",
@@ -51,8 +55,15 @@ def test_reporting_domain_is_bounded_pure_policy() -> None:
         "domain/readiness.py",
         "domain/basis.py",
         "domain/xbrl_catalog.py",
+        "domain/xbrl_facts.py",
+        "domain/xbrl_coverage.py",
+        "application/__init__.py",
+        "application/build_disclosure.py",
+        "application/ports.py",
+        "application/xbrl.py",
+        "composition.py",
     }
-    for path in root.rglob("*.py"):
+    for path in (root / "domain").rglob("*.py"):
         _check(path.read_text())
 
 
@@ -89,6 +100,8 @@ def test_reporting_guard_rejects_facades_adapters_and_io(source: str) -> None:
         "openscope.reporting.domain.readiness",
         "openscope.reporting.domain.basis",
         "openscope.reporting.domain.xbrl_catalog",
+        "openscope.reporting.domain.xbrl_facts",
+        "openscope.reporting.domain.xbrl_coverage",
     ],
 )
 def test_cold_domain_import_does_not_load_disclosure_xbrl_or_adapters(module: str) -> None:
@@ -172,14 +185,7 @@ def test_legacy_disclosure_no_longer_owns_readiness_or_basis_implementations() -
     spec = importlib.util.find_spec("openscope.disclosure")
     assert spec is not None and spec.origin is not None
     tree = ast.parse(Path(spec.origin).read_text())
-    assert {node.name for node in tree.body if isinstance(node, ast.FunctionDef)} == {
-        "build",
-        "_num",
-        "_pct",
-        "to_csv",
-        "to_markdown",
-        "to_json",
-    }
+    assert not any(isinstance(node, ast.FunctionDef) for node in tree.body)
     assert not any(isinstance(node, ast.ClassDef) for node in tree.body)
 
 
@@ -236,3 +242,101 @@ assert not any(name in sys.modules for name in (
 """
     result = subprocess.run([sys.executable, "-c", code], text=True, capture_output=True)
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "module",
+    [
+        "openscope.reporting.application.build_disclosure",
+        "openscope.reporting.application.xbrl",
+        "openscope.reporting.application.ports",
+    ],
+)
+def test_application_imports_no_concrete_adapters_or_legacy_modules(module: str) -> None:
+    spec = importlib.util.find_spec(module)
+    assert spec is not None and spec.origin is not None
+    for node in ast.walk(ast.parse(Path(spec.origin).read_text())):
+        if isinstance(node, ast.ImportFrom):
+            assert not node.level
+            assert node.module is not None
+            assert node.module in {
+                "__future__",
+                "math",
+                "hashlib",
+                "typing",
+                "collections.abc",
+            } or node.module.startswith(
+                (
+                    "openscope.reporting.domain.",
+                    "openscope.reporting.application.",
+                    "openscope.shared.",
+                    "openscope.accounting.domain.",
+                )
+            )
+        elif isinstance(node, ast.Import):
+            assert all(alias.name in {"math", "hashlib"} for alias in node.names)
+    code = f"""
+import importlib, sys
+importlib.import_module({module!r})
+assert not any(name in sys.modules for name in (
+    'openscope.disclosure', 'openscope.xbrl', 'openscope.xbrl_catalog', 'fastapi', 'sqlalchemy',
+    'openscope.reporting.composition',
+))
+assert not any(name.startswith('openscope.infrastructure.serialization') for name in sys.modules)
+"""
+    result = subprocess.run([sys.executable, "-c", code], text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
+
+
+def test_export_ports_have_no_any_framework_or_serialization_types() -> None:
+    spec = importlib.util.find_spec("openscope.reporting.application.ports")
+    assert spec is not None and spec.origin is not None
+    tree = ast.parse(Path(spec.origin).read_text())
+    assert not any(
+        isinstance(n, ast.Name) and n.id in {"Any", "Session", "Request", "Element", "Path"}
+        for n in ast.walk(tree)
+    )
+    protocols = {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
+    assert protocols == {"InstanceWriter", "InstanceValidator", "EvidenceWriter"}
+
+
+@pytest.mark.parametrize("module", ["openscope.disclosure", "openscope.xbrl"])
+def test_remaining_legacy_reporting_roots_are_alias_only(module: str) -> None:
+    spec = importlib.util.find_spec(module)
+    assert spec is not None and spec.origin is not None
+    for node in ast.parse(Path(spec.origin).read_text()).body:
+        assert isinstance(node, ast.ImportFrom) or (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        )
+
+
+def test_phase_closed_production_and_script_consumers_do_not_use_reporting_shims() -> None:
+    spec = importlib.util.find_spec("openscope")
+    assert spec is not None and spec.submodule_search_locations is not None
+    root = Path(next(iter(spec.submodule_search_locations)))
+    repository = Path(__file__).resolve().parents[3]
+    shims = {root / name for name in ["disclosure.py", "xbrl.py", "xbrl_catalog.py"]}
+    for path in [*root.rglob("*.py"), *(repository / "scripts").rglob("*.py")]:
+        if path in shims:
+            continue
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                assert node.module not in {
+                    "openscope.disclosure",
+                    "openscope.xbrl",
+                    "openscope.xbrl_catalog",
+                }, path
+                if node.module == "openscope":
+                    assert not {a.name for a in node.names} & {
+                        "disclosure",
+                        "xbrl",
+                        "xbrl_catalog",
+                    }, path
+            elif isinstance(node, ast.Import):
+                assert not {a.name for a in node.names} & {
+                    "openscope.disclosure",
+                    "openscope.xbrl",
+                    "openscope.xbrl_catalog",
+                }, path

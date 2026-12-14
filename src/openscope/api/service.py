@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openscope import __version__, disclosure, units
+from openscope import __version__, units
 from openscope import classify as cl
 from openscope.accounting.domain.calculator import BatchResult, Calculator
 from openscope.accounting.domain.energy import GridMix
@@ -44,6 +44,7 @@ from openscope.io import read_activities
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import PathwayResult, Scenario
 from openscope.planning.domain.pathways import run as run_pathway
+from openscope.reporting.application import build_disclosure as disclosure
 from openscope.reporting.domain.models import Disclosure, Period
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.reporting import Scope3Category

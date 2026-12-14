@@ -331,7 +331,8 @@ def _grid_mix(value: str | None) -> GridMix | None:
 
 
 def cmd_disclose(args: argparse.Namespace) -> int:
-    from openscope import disclosure as dc
+    from openscope.infrastructure.serialization import disclosure as renderers
+    from openscope.reporting.application import build_disclosure as dc
     from openscope.reporting.domain.models import Period
 
     reg = _registry(args.factors, args.no_bundled, args.dataset)
@@ -360,7 +361,9 @@ def cmd_disclose(args: argparse.Namespace) -> int:
         calculation_errors=errors,
         grid_mix=_grid_mix(args.grid_mix),
     )
-    render = {"md": dc.to_markdown, "csv": dc.to_csv, "json": dc.to_json}[args.format]
+    render = {"md": renderers.to_markdown, "csv": renderers.to_csv, "json": renderers.to_json}[
+        args.format
+    ]
     text = render(d)
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")

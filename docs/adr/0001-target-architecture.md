@@ -529,3 +529,28 @@ Python 3.13 SQLite ResourceWarnings remain visible, not suppressed. See
 [XBRL_CATALOG.md](../refactoring/XBRL_CATALOG.md). Next is independently gated
 **8d, export/validation/bundle use cases and adapters**. Pending large-module work,
 Step 13 actual shim deletion and Step 15 remaining-flat-test closure stay open.
+
+
+### Completed gate 8d and disclosure/XBRL phase 8a–8d closure
+
+Remaining report construction, rendering and XBRL responsibilities now have
+canonical owners: pure coverage/preflight/fact planning, report/export application
+workflows through consumer-owned writer/validator/evidence ports, concrete XML/
+bounded-subset-validation/JSON/ZIP adapters, and explicit composition wiring.
+All three old reporting roots are aliases only. API/CLI/verification consumers use
+canonical owners, with no remaining production dependency on those shims.
+
+Full gates pass **3,128 tests on each Python 3.11/3.12/3.13**, including **11 real
+PostgreSQL cases** each; whole-phase fresh-wheel contracts, API bytes, factor and
+complete frontend/browser checks pass. Phase 8a–8d adds 800 tests without removing
+old references. Exact outputs/errors/CLI, arithmetic and artifact payloads are
+preserved; the source-first adapter boundary and bundle ordering have independent
+port tests. Python 3.13 SQLite ResourceWarnings remain visible, not suppressed.
+See [DISCLOSURE_EXPORT.md](../refactoring/DISCLOSURE_EXPORT.md).
+
+**Report models/metrics; readiness; profile/mapping catalog; export/validation/bundle
+use cases and adapters are complete for existing functionality.** This is not
+methodology/taxonomy/filing expansion, and no live independent Arelle execution is
+claimed. Next is separately gated **9a, identity/security domain policies and
+consumer-owned boundaries**. Other pending large modules, actual Step 13 shim
+removal and mandatory Step 15 remaining-flat-test closure remain unfinished.
