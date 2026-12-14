@@ -488,3 +488,24 @@ Python 3.13 SQLite ResourceWarnings remain visible, not suppressed. See
 verification details. Next is separately gated **8b, disclosure readiness**.
 8c/8d catalog/export/validation, pending large modules, actual Step 13 compatibility
 module deletion and mandatory Step 15 flat-test closure remain unfinished.
+
+
+### Completed gate 8b: disclosure readiness and basis
+
+Pure readiness/energy/Category 3/factor-edition checks now live in
+`reporting/domain/readiness.py`; basis-of-preparation policy lives in
+`reporting/domain/basis.py`. Root disclosure helper names are exact aliases.
+The current-period stable severity sort and prior/base energy-check append order
+are preserved, as are every check code/severity/message and basis paragraph.
+Table assembly, validation and rendering remain unchanged for later ownership work.
+
+Pre-edit references freeze 272 complete/helper cases per interpreter and exercise
+all 20 existing check codes. All 12 original disclosure functions are preserved
+by executable-AST comparison after move/name normalization. Full gates pass
+**2,898 tests on each Python 3.11/3.12/3.13**, including **11 real PostgreSQL cases**
+each; API bytes, wheel, factor and complete frontend/browser gates also pass.
+Python 3.13 SQLite ResourceWarnings remain visible, not suppressed. See
+[DISCLOSURE_READINESS.md](../refactoring/DISCLOSURE_READINESS.md).
+Next is separately gated **8c, profile/mapping catalog**; 8d export/validation/
+bundling, other pending large-module migrations, actual Step 13 shim deletion and
+mandatory Step 15 flat-test closure remain unfinished. XBRL coverage is unchanged.

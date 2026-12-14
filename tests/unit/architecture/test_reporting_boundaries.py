@@ -16,6 +16,11 @@ _ALLOWED = {
     "__future__",
     "dataclasses",
     "enum",
+    "collections",
+    "collections.abc",
+    "re",
+    "openscope.accounting.domain.models",
+    "openscope.reporting.domain.models",
     "openscope.accounting.domain.inventory",
     "openscope.accounting.domain.energy",
     "openscope.shared.reporting",
@@ -42,6 +47,8 @@ def test_reporting_domain_is_bounded_pure_policy() -> None:
         "domain/__init__.py",
         "domain/models.py",
         "domain/metrics.py",
+        "domain/readiness.py",
+        "domain/basis.py",
     }
     for path in root.rglob("*.py"):
         _check(path.read_text())
@@ -76,6 +83,8 @@ def test_reporting_guard_rejects_facades_adapters_and_io(source: str) -> None:
     [
         "openscope.reporting.domain.models",
         "openscope.reporting.domain.metrics",
+        "openscope.reporting.domain.readiness",
+        "openscope.reporting.domain.basis",
     ],
 )
 def test_cold_domain_import_does_not_load_disclosure_xbrl_or_adapters(module: str) -> None:
@@ -153,3 +162,18 @@ def test_mutability_default_factories_and_live_readiness_projection() -> None:
     assert report.ready
     projected = report.as_dict()
     assert projected["basis"] is report.basis
+
+
+def test_legacy_disclosure_no_longer_owns_readiness_or_basis_implementations() -> None:
+    spec = importlib.util.find_spec("openscope.disclosure")
+    assert spec is not None and spec.origin is not None
+    tree = ast.parse(Path(spec.origin).read_text())
+    assert {node.name for node in tree.body if isinstance(node, ast.FunctionDef)} == {
+        "build",
+        "_num",
+        "_pct",
+        "to_csv",
+        "to_markdown",
+        "to_json",
+    }
+    assert not any(isinstance(node, ast.ClassDef) for node in tree.body)
