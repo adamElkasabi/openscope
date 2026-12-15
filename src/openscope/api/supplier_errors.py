@@ -9,6 +9,8 @@ from openscope.suppliers.application.models import SupplierFailure, SupplierFail
 from openscope.suppliers.domain.models import AllocationFailure, AllocationFailureKind
 
 _STATUS = {
+    SupplierFailureKind.TOO_LARGE: 413,
+    SupplierFailureKind.UNSUPPORTED: 415,
     SupplierFailureKind.INVALID: 422,
     SupplierFailureKind.MISSING: 404,
     SupplierFailureKind.CONFLICT: 409,

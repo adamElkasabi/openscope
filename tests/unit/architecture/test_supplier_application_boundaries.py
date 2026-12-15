@@ -18,6 +18,7 @@ _ALLOWED = {
     "typing",
     "openscope.suppliers.application",
     "openscope.suppliers.application.commands",
+    "openscope.suppliers.application.evidence_ports",
     "openscope.suppliers.application.models",
     "openscope.suppliers.application.ports",
 }
@@ -85,7 +86,17 @@ def test_application_guard_rejects_adapter_and_ambient_dependencies(source: str)
 
 @pytest.mark.parametrize(
     "module",
-    ["__init__", "commands", "models", "ports", "requests", "submissions", "incorporation"],
+    [
+        "__init__",
+        "commands",
+        "models",
+        "ports",
+        "requests",
+        "submissions",
+        "incorporation",
+        "evidence",
+        "evidence_ports",
+    ],
 )
 def test_cold_application_import_loads_no_adapter(module: str) -> None:
     name = "openscope.suppliers.application" + ("." + module if module != "__init__" else "")
@@ -116,10 +127,16 @@ def test_migrated_handlers_only_adapt_transport_and_delegate() -> None:
         "preview",
         "incorporate",
         "reverse",
+        "upload",
+        "withdraw",
+        "files",
     }
     found = set()
     for function in router.body:
-        if not isinstance(function, ast.FunctionDef) or function.name not in selected:
+        if (
+            not isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+            or function.name not in selected
+        ):
             continue
         found.add(function.name)
         for node in ast.walk(ast.Module(body=function.body, type_ignores=[])):

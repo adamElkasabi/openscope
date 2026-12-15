@@ -225,3 +225,79 @@ class SupplierStore:
     def commit(self) -> None:
         """Commit only at the original workflow commit point."""
         self.session.commit()
+
+
+class SupplierEvidenceStore(SupplierStore):
+    """Additional borrowed-session evidence operations; final persistence is Step 11."""
+
+    def list_evidence(self, request_id: int) -> Iterable[db.SupplierEvidence]:
+        """Retain owner's creation-ordered listing, distinct from the portal query."""
+        return self.session.scalars(
+            select(db.SupplierEvidence)
+            .where(db.SupplierEvidence.request_id == request_id)
+            .order_by(db.SupplierEvidence.created_at)
+        )
+
+    def active_evidence(self, request_id: int) -> list[db.SupplierEvidence]:
+        """Read the original non-withdrawn set before quota checks."""
+        return list(
+            self.session.scalars(
+                select(db.SupplierEvidence).where(
+                    db.SupplierEvidence.request_id == request_id,
+                    db.SupplierEvidence.status != "withdrawn",
+                )
+            )
+        )
+
+    def mutable_attached(
+        self, row: ports.SupplierRequest, ids: list[str]
+    ) -> list[db.SupplierEvidence]:
+        """Use the original attached helper at its live patch seam."""
+        with supplier_errors_from_legacy():
+            return cast(list[db.SupplierEvidence], self.legacy.attached(self.session, row, ids))
+
+    def quota(self, tenant_id: str) -> db.SupplierQuota | None:
+        """Read the original quota with the same tenant-bound session."""
+        return self.session.get(db.SupplierQuota, tenant_id)
+
+    def add_quota(self, *, tenant_id: str, size_bytes: int) -> db.SupplierQuota:
+        """Stage a quota without changing its original flush boundary."""
+        row = db.SupplierQuota(tenant_id=tenant_id, size_bytes=size_bytes)
+        self.session.add(row)
+        return row
+
+    def add_evidence(
+        self,
+        *,
+        id: str,
+        request_id: int,
+        filename: str,
+        media_type: str,
+        size_bytes: int,
+        sha256: str,
+        ciphertext: bytes,
+        status: str,
+        scan_result: str,
+    ) -> db.SupplierEvidence:
+        """Stage the existing evidence fields without changing transaction ownership."""
+        row = db.SupplierEvidence(
+            id=id,
+            request_id=request_id,
+            filename=filename,
+            media_type=media_type,
+            size_bytes=size_bytes,
+            sha256=sha256,
+            ciphertext=ciphertext,
+            status=status,
+            scan_result=scan_result,
+        )
+        self.session.add(row)
+        return row
+
+    def submission_events(self, request_id: int) -> Iterable[db.SupplierEvent]:
+        """Retain unordered historical submission iteration before destructive withdrawal."""
+        return self.session.scalars(
+            select(db.SupplierEvent).where(
+                db.SupplierEvent.request_id == request_id, db.SupplierEvent.kind == "submission"
+            )
+        )

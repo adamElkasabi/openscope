@@ -638,3 +638,15 @@ transport, concrete evidence/scanning or mixed-test layout. See
 [SUPPLIER_APPLICATION.md](../refactoring/SUPPLIER_APPLICATION.md) for scope, frozen
 pre-edit references and failure-boundary guarantees. Independently gate 10c next;
 Steps 11/12 and actual Step 13 compatibility deletion remain mandatory.
+
+### Completed gate 10c: supplier evidence/scanner adapters
+
+Canonical byte validation/decryption and private ClamAV-compatible file/process
+invocation now live in infrastructure; upload/withdraw/clean-download/listing
+orchestration lives in supplier application code. Existing 9c Fernet and SMTP
+adapters are reused, not duplicated. Scanner/outbox SQL workers remain pending
+canonical persistence in Step 11; capability binding/transport and final composition
+remain Step 12. See [SUPPLIER_ADAPTERS.md](../refactoring/SUPPLIER_ADAPTERS.md) for
+frozen pre-edit references, exact effect ordering and remaining ownership. Step 13
+must actually delete superseded shims/entry modules; Step 15 must close remaining
+flat tests. Neither is waived by completing this gate.

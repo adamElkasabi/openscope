@@ -6,16 +6,13 @@ A scan result is not independent assurance of the document or its accounting cla
 
 from __future__ import annotations
 
-import hashlib
-import os
-import secrets
-import subprocess
-import tempfile
+import os as os
+import secrets as secrets
+import subprocess as subprocess
+import tempfile as tempfile
 import time
-from pathlib import Path
 from typing import Any
 
-from cryptography.fernet import InvalidToken
 from fastapi import HTTPException
 from sqlalchemy import select
 from starlette.responses import JSONResponse
@@ -24,6 +21,9 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from openscope.api import db
 from openscope.api.identity_security import cipher
 from openscope.api.settings import Settings
+from openscope.api.supplier_errors import supplier_errors
+from openscope.infrastructure.files import supplier_evidence as file_adapter
+from openscope.infrastructure.files import supplier_scanner as scanner_adapter
 
 FILE_LIMIT = 5 * 1024 * 1024
 REQUEST_LIMIT = 25 * 1024 * 1024
@@ -75,37 +75,8 @@ class EvidenceBodyLimit:
 
 
 def validate_file(filename: str, media_type: str, content: bytes) -> tuple[str, str]:
-    if not content or len(content) > FILE_LIMIT:
-        raise HTTPException(413, "Evidence must contain 1 byte to 5 MiB")
-    if (
-        not filename
-        or len(filename) > 180
-        or any(c in filename for c in '/\\<>:"|?*')
-        or any(ord(c) < 32 or ord(c) == 127 for c in filename)
-        or filename.startswith(".")
-        or filename.endswith((".", " "))
-    ):
-        raise HTTPException(422, "Use a simple filename without paths or control characters")
-    suffix = Path(filename).suffix.lower()
-    if suffix == ".pdf" and media_type == "application/pdf":
-        if not content.startswith(b"%PDF-") or b"%%EOF" not in content[-1024:]:
-            raise HTTPException(422, "PDF signature/end marker does not match")
-    elif suffix == ".txt" and media_type == "text/plain":
-        try:
-            text = content.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            raise HTTPException(422, "Text evidence must be UTF-8") from None
-        if any(
-            not c.isprintable() and c not in "\n\r\t" for c in text
-        ) or text.lstrip().lower().startswith(("<!doctype", "<html", "<svg", "<script", "%pdf-")):
-            raise HTTPException(
-                422, "Active markup, disguised PDF or binary content is not text evidence"
-            )
-    else:
-        raise HTTPException(
-            415, "Only PDF (.pdf/application/pdf) and UTF-8 text (.txt/text/plain) supported"
-        )
-    return filename, media_type
+    with supplier_errors():
+        return file_adapter.validate_file(filename, media_type, content, file_limit=FILE_LIMIT)
 
 
 def evidence_out(row: db.SupplierEvidence) -> dict[str, Any]:
@@ -122,13 +93,8 @@ def evidence_out(row: db.SupplierEvidence) -> dict[str, Any]:
 
 
 def decrypt_file(row: db.SupplierEvidence, settings: Settings) -> bytes:
-    try:
-        content = cipher(settings).decrypt(row.ciphertext)
-    except InvalidToken:
-        raise HTTPException(503, "Evidence cannot be decrypted") from None
-    if len(content) != row.size_bytes or hashlib.sha256(content).hexdigest() != row.sha256:
-        raise HTTPException(409, "Evidence integrity check failed")
-    return content
+    with supplier_errors():
+        return file_adapter.decrypt_file(row, cipher_factory=lambda: cipher(settings))
 
 
 def scan_evidence(
@@ -139,9 +105,7 @@ def scan_evidence(
     0=clean, 1=infected, all errors/timeouts keep content unavailable. Each claim has a
     five-minute lease; file version guards worker races. No output/path/body is logged.
     """
-    scanner = Path(settings.evidence_scanner or "")
-    if not scanner.is_absolute() or not scanner.is_file() or not os.access(scanner, os.X_OK):
-        raise ValueError("Configure an absolute executable OPENSCOPE_EVIDENCE_SCANNER (clamscan)")
+    scanner = scanner_adapter.configured_scanner(settings.evidence_scanner)
     counts = {"clean": 0, "rejected": 0, "scan_error": 0}
     with database.sessions() as s:
         db.bind_tenant(s, tenant_id)
@@ -177,20 +141,7 @@ def scan_evidence(
             s.commit()
             try:
                 content = decrypt_file(row, settings)
-                with tempfile.TemporaryDirectory(prefix="openscope-evidence-") as directory:
-                    path = Path(directory) / (secrets.token_hex(16) + Path(row.filename).suffix)
-                    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                    with os.fdopen(fd, "wb") as output:
-                        output.write(content)
-                    result = subprocess.run(
-                        [str(scanner), "--no-summary", "--", str(path)],
-                        stdin=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        timeout=45,
-                        check=False,
-                    )
-                status = {0: "clean", 1: "rejected"}.get(result.returncode, "scan_error")
+                status = scanner_adapter.scan(scanner, row.filename, content)
             except (OSError, subprocess.TimeoutExpired, HTTPException):
                 status = "scan_error"
             row.status, row.claimed_until = status, 0

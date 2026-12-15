@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+from openscope.suppliers.application.evidence_ports import EvidenceIO, EvidenceStore
 from openscope.suppliers.application.ports import (
     Clock,
     Entropy,
@@ -16,6 +17,8 @@ from openscope.suppliers.application.ports import (
 class SupplierFailureKind(StrEnum):
     """Existing workflow failure categories, independent of HTTP status codes."""
 
+    TOO_LARGE = "too_large"
+    UNSUPPORTED = "unsupported"
     INVALID = "invalid"
     MISSING = "missing"
     CONFLICT = "conflict"
@@ -42,4 +45,13 @@ class SupplierContext:
     entropy: Entropy
     clock: Clock
     timestamps: Timestamps
+    settings: Settings
+
+
+@dataclass(frozen=True)
+class EvidenceContext:
+    """Borrow the same session, live configuration and byte operations for evidence."""
+
+    store: "EvidenceStore"
+    files: "EvidenceIO"
     settings: Settings

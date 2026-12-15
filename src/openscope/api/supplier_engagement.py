@@ -1,7 +1,7 @@
 """Supplier capabilities, encrypted evidence, delivery, append-only review and incorporation."""
 
-import hashlib
-import secrets
+import hashlib as hashlib
+import secrets as secrets
 import sys
 import time
 from collections.abc import Callable, Iterator
@@ -18,22 +18,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from openscope.api import db
-from openscope.api.identity_security import cipher, digest, throttle
+from openscope.api.identity_security import cipher as cipher
+from openscope.api.identity_security import digest, throttle
 from openscope.api.identity_security import encrypt as encrypt
 from openscope.api.identity_security import mail_ready as mail_ready
 from openscope.api.service import Service
 from openscope.api.settings import Settings
+from openscope.api.supplier_composition import EvidenceBindings, evidence_context
 from openscope.api.supplier_composition import context as supplier_context
 from openscope.api.supplier_errors import supplier_errors
-from openscope.api.supplier_evidence import (
-    FILE_COUNT_LIMIT,
-    FILE_LIMIT,
-    REQUEST_LIMIT,
-    TENANT_LIMIT,
-    decrypt_file,
-    evidence_out,
-    validate_file,
-)
+from openscope.api.supplier_evidence import FILE_COUNT_LIMIT
+from openscope.api.supplier_evidence import FILE_LIMIT as FILE_LIMIT
+from openscope.api.supplier_evidence import REQUEST_LIMIT as REQUEST_LIMIT
+from openscope.api.supplier_evidence import TENANT_LIMIT as TENANT_LIMIT
+from openscope.api.supplier_evidence import decrypt_file as decrypt_file
+from openscope.api.supplier_evidence import evidence_out as evidence_out
+from openscope.api.supplier_evidence import validate_file as validate_file
 from openscope.api.supplier_inventory import (
     Allocation,
     Apply,
@@ -44,10 +44,11 @@ from openscope.api.supplier_inventory import prepare as prepare
 from openscope.api.supplier_inventory import save_snapshot as save_snapshot
 from openscope.api.supplier_inventory import snapshots as snapshots
 from openscope.suppliers.application import commands
+from openscope.suppliers.application import evidence as evidence_cases
 from openscope.suppliers.application import incorporation as incorporation_cases
 from openscope.suppliers.application import requests as request_cases
 from openscope.suppliers.application import submissions as submission_cases
-from openscope.suppliers.application.models import SupplierContext
+from openscope.suppliers.application.models import EvidenceContext, SupplierContext
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 Number = Annotated[float, Field(ge=0, le=1e30, allow_inf_nan=False)]
@@ -184,10 +185,10 @@ def editable(row: db.SupplierRequest) -> None:
 
 
 def download(row: db.SupplierEvidence, settings: Settings) -> Response:
-    if row.status != "clean":
-        raise HTTPException(409, "Only scanned-clean evidence can be downloaded")
+    with supplier_errors():
+        content = evidence_cases.download(row, EvidenceBindings(settings, sys.modules[__name__]))
     return Response(
-        decrypt_file(row, settings),
+        content,
         media_type=row.media_type,
         headers={
             "Content-Disposition": f"attachment; filename*=UTF-8''{quote(row.filename, safe='')}",
@@ -209,6 +210,9 @@ def router(
 
     def _context(session: Session) -> SupplierContext:
         return supplier_context(session, service, settings, legacy=sys.modules[__name__])
+
+    def _evidence_context(session: Session) -> EvidenceContext:
+        return evidence_context(session, service, settings, legacy=sys.modules[__name__])
 
     @api.post("/supplier-requests", status_code=201)
     def invite(body: SupplierInvite, session: SessionDep, request: Request) -> dict[str, Any]:
@@ -268,15 +272,8 @@ def router(
 
     @api.get("/supplier-requests/{request_id}/evidence")
     def files(request_id: int, session: SessionDep) -> list[dict[str, Any]]:
-        owned(session, request_id)
-        return [
-            evidence_out(f)
-            for f in session.scalars(
-                select(db.SupplierEvidence)
-                .where(db.SupplierEvidence.request_id == request_id)
-                .order_by(db.SupplierEvidence.created_at)
-            )
-        ]
+        with supplier_errors():
+            return evidence_cases.files(_evidence_context(session), request_id)
 
     @api.get("/supplier-requests/{request_id}/evidence/{file_id}/download")
     def internal_download(request_id: int, file_id: str, session: SessionDep) -> Response:
@@ -320,53 +317,8 @@ def router(
     @api.post("/supplier-portal/evidence", status_code=201, tags=["supplier portal"])
     async def upload(pair: PortalDep, file: Annotated[UploadFile, File()]) -> dict[str, Any]:
         s, row = pair
-        editable(row)
-        if settings.public_demo or not settings.auth_enabled:
-            raise HTTPException(403, "Evidence uploads require a private authenticated deployment")
-        content = await file.read(FILE_LIMIT + 1)
-        filename, media_type = validate_file(file.filename or "", file.content_type or "", content)
-        encrypted = cipher(settings).encrypt(content)
-        files = list(
-            s.scalars(
-                select(db.SupplierEvidence).where(
-                    db.SupplierEvidence.request_id == row.id,
-                    db.SupplierEvidence.status != "withdrawn",
-                )
-            )
-        )
-        if (
-            len(files) >= FILE_COUNT_LIMIT
-            or sum(f.size_bytes for f in files) + len(content) > REQUEST_LIMIT
-        ):
-            raise HTTPException(413, "Supplier request evidence quota exceeded")
-        quota = s.get(db.SupplierQuota, row.tenant_id)
-        if quota is None:
-            quota = db.SupplierQuota(tenant_id=row.tenant_id, size_bytes=0)
-            s.add(quota)
-        if quota.size_bytes + len(content) > TENANT_LIMIT:
-            raise HTTPException(413, "Workspace evidence quota exceeded")
-        quota.size_bytes += len(content)
-        record = db.SupplierEvidence(
-            id=secrets.token_hex(16),
-            request_id=row.id,
-            filename=filename,
-            media_type=media_type,
-            size_bytes=len(content),
-            sha256=hashlib.sha256(content).hexdigest(),
-            ciphertext=encrypted,
-            status="quarantined",
-            scan_result="Awaiting malware scan",
-        )
-        s.add(record)
-        event(
-            s,
-            row,
-            "evidence.uploaded",
-            "supplier-capability",
-            {"evidence_id": record.id, "sha256": record.sha256, "size_bytes": len(content)},
-        )
-        s.commit()
-        return evidence_out(record)
+        with supplier_errors():
+            return await evidence_cases.upload(_evidence_context(s), row, file)
 
     @api.get("/supplier-portal/evidence/{file_id}/download", tags=["supplier portal"])
     def portal_download(file_id: str, pair: PortalDep) -> Response:
@@ -376,32 +328,8 @@ def router(
     @api.post("/supplier-portal/evidence/{file_id}/withdraw", tags=["supplier portal"])
     def withdraw(file_id: str, pair: PortalDep) -> dict[str, Any]:
         s, row = pair
-        editable(row)
-        file = attached(s, row, [file_id])[0]
-        for old in s.scalars(
-            select(db.SupplierEvent).where(
-                db.SupplierEvent.request_id == row.id, db.SupplierEvent.kind == "submission"
-            )
-        ):
-            if file_id in old.data.get("evidence_ids", []):
-                raise HTTPException(
-                    409, "Historical submission evidence is retained, not overwritten"
-                )
-        if file.status == "withdrawn":
-            raise HTTPException(409, "Evidence already withdrawn")
-        quota = s.get(db.SupplierQuota, row.tenant_id)
-        if quota:
-            quota.size_bytes -= file.size_bytes
-        file.status, file.ciphertext = "withdrawn", b""
-        event(
-            s,
-            row,
-            "evidence.withdrawn",
-            "supplier-capability",
-            {"evidence_id": file.id, "sha256": file.sha256},
-        )
-        s.commit()
-        return evidence_out(file)
+        with supplier_errors():
+            return evidence_cases.withdraw(_evidence_context(s), row, file_id)
 
     @api.post("/supplier-portal/request", tags=["supplier portal"])
     def portal_submit(body: SupplierSubmission, pair: PortalDep) -> dict[str, Any]:
