@@ -113,7 +113,7 @@ def test_api_delegates_instead_of_copying_the_extracted_rules() -> None:
 
     assert identity_security.digest is policies.digest
     for module, functions in {
-        "openscope.api.auth": {"normalize_email"},
+        "openscope.interfaces.api.schemas.identity": {"normalize_email"},
         "openscope.api.identity_security": {
             "action_expiry",
             "action_mail",

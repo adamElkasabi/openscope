@@ -15,11 +15,11 @@ from sqlalchemy.orm import Session
 from openscope.api import db
 from openscope.api.service import Service
 from openscope.api.supplier_errors import supplier_errors_from_legacy
-from openscope.api.supplier_inventory import Allocation
 from openscope.infrastructure.persistence.sqlalchemy.suppliers import (
     SupplierEvidenceRepository,
     SupplierRepository,
 )
+from openscope.interfaces.api.schemas.supplier_allocation import Allocation
 from openscope.suppliers.application import commands, ports
 
 

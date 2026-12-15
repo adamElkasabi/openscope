@@ -44,7 +44,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | Identity/API authentication and management | 9a policies, 9b application use cases and 9c concrete security/mail adapters complete; SQL worker and persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md), [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) and [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md) |
 | Supplier workflow/evidence/incorporation | 10a allocation policy, 10b lifecycle/incorporation and 10c evidence/scanner extraction gated; reuse canonical 9c mail/crypto; scanner/outbox SQL and final API/composition remain Steps 11/12; see [SUPPLIER_ADAPTERS.md](SUPPLIER_ADAPTERS.md) |
 | Persistence, RLS and service orchestration | 11a foundations, 11b consumed repositories/workers and 11c workspace Service orchestration/persistence gated; no hidden schema migration; see [PERSISTENCE_FOUNDATIONS.md](PERSISTENCE_FOUNDATIONS.md) [PERSISTENCE_REPOSITORIES_WORKERS.md](PERSISTENCE_REPOSITORIES_WORKERS.md) and [SERVICE_ORCHESTRATION.md](SERVICE_ORCHESTRATION.md) |
-| API transport/configuration/routers/composition | 12a–12c |
+| API transport/configuration/routers/composition | 12a feature-owned HTTP DTOs extracted and separately gated; 12b configuration/middleware and 12c thin routers/composition remain; see [HTTP_TRANSPORT_DTOS.md](HTTP_TRANSPORT_DTOS.md) |
 | Remaining importers/`io.py`, CLI/entry points and shim deletion | Step 13, independently gated substeps |
 | Angular feature ownership, transport/state/presentation and strict tooling | 14a–14i |
 | Test/harness/CI/documentation closure | Step 15 |
@@ -114,3 +114,17 @@ finish HTTP/configuration/composition ownership; Step 13 must migrate consumers 
 **actually delete** Service/old API entries/root shims/aliases, including closure of
 known root transitive dataset imports. Step 15 must close remaining flat tests and
 shared harness ownership. No new schema migration/accounting method is introduced.
+
+
+## Transport DTO aliases are not permanent compatibility
+
+12a gives all 50 existing HTTP models consumed native owners under
+`interfaces/api/schemas/`; see [HTTP_TRANSPORT_DTOS.md](HTTP_TRANSPORT_DTOS.md).
+Old `api/schemas.py` and embedded DTO exports are temporary identity aliases.
+Step 13 must migrate remaining import/test/entry consumers, provide deliberate
+historical-pickle migration/break guidance and **delete** superseded modules and
+exports. 12b configuration/middleware and 12c thin routers/composition must still
+pass independently; the temporary Service is not final composition. Existing root
+facade dataset import feedback remains Step 13 debt, and no remaining mixed flat
+test closure is claimed before Step 15. No accounting method/coverage or schema
+migration accompanies this transport extraction.

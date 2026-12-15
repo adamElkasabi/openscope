@@ -45,6 +45,7 @@ def test_supplier_package_has_only_approved_policy_owners() -> None:
         "domain/models.py",
         "domain/ports.py",
         "domain/allocation.py",
+        "domain/evidence_policy.py",
         "application/__init__.py",
         "application/commands.py",
         "application/evidence.py",

@@ -24,11 +24,11 @@ from openscope.api.supplier_errors import supplier_errors
 from openscope.infrastructure.files import supplier_evidence as file_adapter
 from openscope.infrastructure.files import supplier_scanner as scanner_adapter
 from openscope.infrastructure.persistence.sqlalchemy import scanning
+from openscope.suppliers.domain.evidence_policy import FILE_COUNT_LIMIT as FILE_COUNT_LIMIT
 
 FILE_LIMIT = 5 * 1024 * 1024
 REQUEST_LIMIT = 25 * 1024 * 1024
 TENANT_LIMIT = 100 * 1024 * 1024
-FILE_COUNT_LIMIT = 10
 
 
 class EvidenceBodyLimit:

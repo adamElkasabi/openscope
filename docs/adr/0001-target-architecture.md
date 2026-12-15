@@ -699,3 +699,19 @@ checks and truthful remaining ownership. Step 12 HTTP/configuration/composition,
 **actual** Step 13 Service/old entries/root shim/alias deletion and Step 15 mixed-
 test/harness closure remain required. Root transitive dataset adapter imports are
 explicitly guarded as temporary, not passed off as complete import isolation.
+
+### Step 12a: consumed feature-owned HTTP transport contracts
+
+All 50 existing HTTP DTOs (including embedded identity/supplier/XBRL inputs) now
+have actual owners in `interfaces/api/schemas/`, consumed directly by existing
+handlers, projections, management and supplier composition. Explicit temporary
+historical exports retain class identity/pickle loads until **actual Step 13
+deletion**, not duplicate implementations. Genuine pristine-11c references freeze
+both JSON-schema modes, signatures, historical pickles and 639 dual-input wire/
+error/default/coercion scenarios before extraction. See
+[HTTP_TRANSPORT_DTOS.md](../refactoring/HTTP_TRANSPORT_DTOS.md) for ownership,
+constraints, verification and the intentionally separate schema-safe documentation
+gate. **12b configuration/middleware and 12c thin feature routers/composition remain
+separate gates**; no schema migration/accounting coverage is added. Known root
+facade dataset feedback remains explicit Step 13 debt; Step 15 mixed-test closure
+is still mandatory.

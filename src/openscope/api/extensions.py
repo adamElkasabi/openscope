@@ -5,7 +5,6 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
-from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from openscope.api import db
@@ -13,24 +12,13 @@ from openscope.api.service import Service
 from openscope.api.settings import Settings
 from openscope.infrastructure.files.pcaf_templates import templates
 from openscope.infrastructure.persistence.pcaf_snapshots import SqlAlchemySnapshotStore
+from openscope.interfaces.api.schemas.xbrl import XbrlOptions as XbrlOptions
 from openscope.pcaf.application import snapshots
 from openscope.pcaf.application.ports import FrozenValuationConflict
 from openscope.pcaf.domain.coverage import coverage_matrix
 from openscope.pcaf.schemas import v1, v2
 from openscope.reporting import composition as xbrl
 from openscope.reporting.domain import xbrl_catalog
-
-
-class XbrlOptions(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    taxonomy_id: str = Field(default=xbrl_catalog.TAXONOMY_ID, max_length=100)
-    entity_identifier: str = Field(default="", max_length=200)
-    entity_scheme: str = Field(default="https://standards.iso.org/iso/17442", max_length=500)
-    prior_id: int | None = Field(default=None, gt=0)
-    base_id: int | None = Field(default=None, gt=0)
-    net_revenue: float | None = Field(default=None, gt=0)
-    revenue_currency: str | None = Field(default=None, pattern=r"^[A-Z]{3}$")
-    ets_share: float | None = Field(default=None, ge=0, le=1)
 
 
 def router(

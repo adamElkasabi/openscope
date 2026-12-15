@@ -20,7 +20,7 @@ from openscope.accounting.domain.calculator import BatchResult
 from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import ActivityRecord
-from openscope.api import db, schemas
+from openscope.api import db
 from openscope.api.settings import Settings
 from openscope.classify.application.classify_ledger import (
     PipelineConfig,
@@ -40,6 +40,12 @@ from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv
 from openscope.infrastructure.files.workspace_uploads import _save_upload as _save_upload
 from openscope.infrastructure.persistence.sqlalchemy import workspace as workspace_repository
+from openscope.interfaces.api.schemas import classification as classification_schemas
+from openscope.interfaces.api.schemas import factors as factors_schemas
+from openscope.interfaces.api.schemas import inventory as inventory_schemas
+from openscope.interfaces.api.schemas import metadata as metadata_schemas
+from openscope.interfaces.api.schemas import planning as planning_schemas
+from openscope.interfaces.api.schemas import workspace as workspace_schemas
 from openscope.io import read_activities
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import PathwayResult, Scenario
@@ -56,8 +62,8 @@ from openscope.workspace.application import retention as retention_cases
 from openscope.workspace.application.errors import NotFound as NotFound
 
 
-def _to_factor_out(f: EmissionFactor) -> schemas.FactorOut:
-    return schemas.FactorOut(
+def _to_factor_out(f: EmissionFactor) -> factors_schemas.FactorOut:
+    return factors_schemas.FactorOut(
         factor_id=f.factor_id,
         name=f.name,
         activity_unit=f.activity_unit,
@@ -97,15 +103,15 @@ class Service:
         self._factor_list = sorted(reg, key=lambda f: f.factor_id)
 
     # -- meta & factors -----------------------------------------------------------------------
-    def meta(self) -> schemas.Meta:
+    def meta(self) -> metadata_schemas.Meta:
         """Retain the existing meta transport/composition boundary."""
-        return schemas.Meta(
+        return metadata_schemas.Meta(
             version=__version__,
             datasets=["sample", *self.settings.datasets]
             + [p.name for p in self.settings.factor_files],
             gwp_sets=["AR5", "AR6"],
             scope3_categories=[
-                schemas.CategoryOut(value=int(c), label=c.label) for c in Scope3Category
+                metadata_schemas.CategoryOut(value=int(c), label=c.label) for c in Scope3Category
             ],
             llm_enabled=self.llm_available(),
             demo_available=self._demo_file("uk_demo_activities.csv") is not None,
@@ -129,18 +135,20 @@ class Service:
         spend_only: bool,
         limit: int,
         offset: int,
-    ) -> schemas.FactorPage:
+    ) -> factors_schemas.FactorPage:
         """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
         total, page = catalog.page(
             self.spend_factors if spend_only else self._factor_list, search, scope, limit, offset
         )
-        return schemas.FactorPage(total=total, items=[_to_factor_out(f) for f in page])
+        return factors_schemas.FactorPage(total=total, items=[_to_factor_out(f) for f in page])
 
     # -- inventories --------------------------------------------------------------------------
     @staticmethod
-    def analytics(inv: Inventory, batch: BatchResult) -> schemas.Analytics:
+    def analytics(inv: Inventory, batch: BatchResult) -> inventory_schemas.Analytics:
         """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
-        return schemas.Analytics.model_validate(analytics_projection.analytics(inv, batch))
+        return inventory_schemas.Analytics.model_validate(
+            analytics_projection.analytics(inv, batch)
+        )
 
     def create_inventory(
         self,
@@ -197,9 +205,9 @@ class Service:
         )
 
     @staticmethod
-    def inventory_out(row: db.Inventory, detail: bool = False) -> schemas.InventoryOut:
+    def inventory_out(row: db.Inventory, detail: bool = False) -> inventory_schemas.InventoryOut:
         """Retain the existing inventory out transport/composition boundary."""
-        analytics = schemas.Analytics.model_validate(row.summary)
+        analytics = inventory_schemas.Analytics.model_validate(row.summary)
         base = {
             "id": row.id,
             "name": row.name,
@@ -212,14 +220,14 @@ class Service:
             "error_count": len(row.errors),
         }
         if detail:
-            return schemas.InventoryDetail(**base, analytics=analytics)
-        return schemas.InventoryOut(**base)
+            return inventory_schemas.InventoryDetail(**base, analytics=analytics)
+        return inventory_schemas.InventoryOut(**base)
 
     @staticmethod
-    def line_out(row: db.ResultLine) -> schemas.LineOut:
+    def line_out(row: db.ResultLine) -> inventory_schemas.LineOut:
         """Retain the existing line out transport/composition boundary."""
         r, a = row.result, row.activity
-        return schemas.LineOut(
+        return inventory_schemas.LineOut(
             activity_id=r["activity_id"],
             description=a.get("description") or "",
             site=a.get("site"),
@@ -330,10 +338,10 @@ class Service:
         )
 
     @staticmethod
-    def run_out(session: Session, run: db.ClassificationRun) -> schemas.RunOut:
+    def run_out(session: Session, run: db.ClassificationRun) -> classification_schemas.RunOut:
         """Retain the existing run out transport/composition boundary."""
         counts = workspace_repository.ClassificationRepository(session).counts(run.id)
-        return schemas.RunOut(
+        return classification_schemas.RunOut(
             id=run.id,
             name=run.name,
             created_at=run.created_at,
@@ -346,11 +354,11 @@ class Service:
         )
 
     @staticmethod
-    def run_line_out(row: db.RunLine) -> schemas.RunLineOut:
+    def run_line_out(row: db.RunLine) -> classification_schemas.RunLineOut:
         """Retain the existing run line out transport/composition boundary."""
         c = cl.ClassifiedLine.model_validate(row.data)
         ln, k = c.line, c.classification
-        return schemas.RunLineOut(
+        return classification_schemas.RunLineOut(
             line_id=ln.line_id,
             date=ln.date.isoformat() if ln.date else None,
             supplier=ln.supplier,
@@ -369,7 +377,11 @@ class Service:
         )
 
     def review_line(
-        self, session: Session, run: db.ClassificationRun, line_id: str, review: schemas.ReviewIn
+        self,
+        session: Session,
+        run: db.ClassificationRun,
+        line_id: str,
+        review: classification_schemas.ReviewIn,
     ) -> db.RunLine:
         """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
         return cast(
@@ -385,10 +397,10 @@ class Service:
         )
 
     def export_run(
-        self, session: Session, run: db.ClassificationRun, body: schemas.ExportIn
-    ) -> schemas.ExportOut:
+        self, session: Session, run: db.ClassificationRun, body: classification_schemas.ExportIn
+    ) -> classification_schemas.ExportOut:
         """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
-        return schemas.ExportOut.model_validate(
+        return classification_schemas.ExportOut.model_validate(
             classification_cases.export(
                 run,
                 body,
@@ -431,12 +443,12 @@ class Service:
         )
 
     # -- pathways --------------------------------------------------------------------------------
-    def pathway(self, row: db.Inventory, scenario: Scenario) -> schemas.PathwayOut:
+    def pathway(self, row: db.Inventory, scenario: Scenario) -> planning_schemas.PathwayOut:
         """Retain the existing pathway transport/composition boundary."""
         inventory, result = self._run_pathway(row, scenario)
-        out = schemas.PathwayOut.model_validate(dataclasses.asdict(result))
+        out = planning_schemas.PathwayOut.model_validate(dataclasses.asdict(result))
         e1_4 = targets.build(inventory, scenario, result, row.reporting_year)
-        out.e1_4 = schemas.TargetsOut.model_validate(e1_4.as_dict())
+        out.e1_4 = planning_schemas.TargetsOut.model_validate(e1_4.as_dict())
         return out
 
     def targets(self, row: db.Inventory, scenario: Scenario) -> targets.TargetDisclosure:
@@ -461,9 +473,9 @@ class Service:
         p = d / name
         return p if p.is_file() else None
 
-    def load_demo(self, session: Session) -> schemas.DemoOut:
+    def load_demo(self, session: Session) -> workspace_schemas.DemoOut:
         """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
-        return schemas.DemoOut.model_validate(
+        return workspace_schemas.DemoOut.model_validate(
             demo_cases.load(
                 workspace_repository.DemoRepository(session),
                 find=self._demo_file,

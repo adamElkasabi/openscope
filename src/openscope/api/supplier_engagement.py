@@ -6,14 +6,12 @@ import sys
 import time
 from collections.abc import Callable, Iterator
 from datetime import UTC as UTC
-from datetime import date
 from datetime import datetime as datetime
-from typing import Annotated, Any, Literal, cast
+from typing import Annotated, Any, cast
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import Response
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from sqlalchemy.orm import Session
 
 from openscope.api import db
@@ -26,86 +24,38 @@ from openscope.api.settings import Settings
 from openscope.api.supplier_composition import EvidenceBindings, evidence_context
 from openscope.api.supplier_composition import context as supplier_context
 from openscope.api.supplier_errors import supplier_errors
-from openscope.api.supplier_evidence import FILE_COUNT_LIMIT
+from openscope.api.supplier_evidence import FILE_COUNT_LIMIT as FILE_COUNT_LIMIT
 from openscope.api.supplier_evidence import FILE_LIMIT as FILE_LIMIT
 from openscope.api.supplier_evidence import REQUEST_LIMIT as REQUEST_LIMIT
 from openscope.api.supplier_evidence import TENANT_LIMIT as TENANT_LIMIT
 from openscope.api.supplier_evidence import decrypt_file as decrypt_file
 from openscope.api.supplier_evidence import evidence_out as evidence_out
 from openscope.api.supplier_evidence import validate_file as validate_file
-from openscope.api.supplier_inventory import (
-    Allocation,
-    Apply,
-    Reverse,
-)
 from openscope.api.supplier_inventory import lineage as lineage
 from openscope.api.supplier_inventory import prepare as prepare
 from openscope.api.supplier_inventory import save_snapshot as save_snapshot
 from openscope.api.supplier_inventory import snapshots as snapshots
 from openscope.infrastructure.persistence.sqlalchemy import suppliers as repository
+from openscope.interfaces.api.schemas.supplier_allocation import (
+    Allocation,
+    Apply,
+    Reverse,
+)
+from openscope.interfaces.api.schemas.supplier_engagement import Delivery as Delivery
+from openscope.interfaces.api.schemas.supplier_engagement import Model as Model
+from openscope.interfaces.api.schemas.supplier_engagement import Number as Number
+from openscope.interfaces.api.schemas.supplier_engagement import SupplierInvite as SupplierInvite
+from openscope.interfaces.api.schemas.supplier_engagement import SupplierReview as SupplierReview
+from openscope.interfaces.api.schemas.supplier_engagement import (
+    SupplierSubmission as SupplierSubmission,
+)
+from openscope.interfaces.api.schemas.supplier_engagement import Text as Text
 from openscope.suppliers.application import commands
 from openscope.suppliers.application import evidence as evidence_cases
 from openscope.suppliers.application import incorporation as incorporation_cases
 from openscope.suppliers.application import requests as request_cases
 from openscope.suppliers.application import submissions as submission_cases
 from openscope.suppliers.application.models import EvidenceContext, SupplierContext
-
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
-Number = Annotated[float, Field(ge=0, le=1e30, allow_inf_nan=False)]
-
-
-class Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-
-class SupplierInvite(Model):
-    supplier: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-    email: str = Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
-    reporting_year: int = Field(ge=1900, le=2200)
-    expires_in_days: int = Field(default=30, ge=1, le=90)
-    delivery: Literal["manual", "email"] = "manual"
-
-
-class Delivery(Model):
-    expires_in_days: int = Field(default=30, ge=1, le=90)
-    delivery: Literal["manual", "email"]
-
-
-class SupplierSubmission(Model):
-    scope1_tco2e: Number
-    scope2_location_tco2e: Number
-    scope2_market_tco2e: Number | None = None
-    scope3_tco2e: Number | None = None
-    methodology: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=10, max_length=5000)
-    ]
-    evidence_url: str | None = Field(default=None, max_length=2000, pattern=r"^https://[^\s]+$")
-    evidence_ids: list[str] = Field(default_factory=list, max_length=FILE_COUNT_LIMIT)
-    contact_name: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
-    ]
-    assured: bool = False
-    reported_gwp_set: Literal["AR5", "AR6"] | None = None
-    period_start: date | None = None
-    period_end: date | None = None
-    boundary_description: Text | None = None
-
-    @model_validator(mode="after")
-    def explicit_period(self) -> "SupplierSubmission":
-        if (self.period_start is None) != (self.period_end is None):
-            raise ValueError("Supply both period start and end")
-        if self.period_start and self.boundary_description is None:
-            raise ValueError("An explicit period requires an organizational/operational boundary")
-        if len(set(self.evidence_ids)) != len(self.evidence_ids):
-            raise ValueError("Duplicate evidence IDs")
-        return self
-
-
-class SupplierReview(Model):
-    decision: Literal["accepted", "changes_requested"]
-    note: Text
-    submission_id: int | None = Field(default=None, gt=0)
-    expected_version: int | None = Field(default=None, gt=0)
 
 
 def event(

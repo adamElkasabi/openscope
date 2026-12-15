@@ -18,12 +18,13 @@ import json
 from cryptography.fernet import Fernet
 
 from openscope.api import auth, db
-from openscope.api.auth import Credentials, password_hash
+from openscope.api.auth import password_hash
 from openscope.api.identity_composition import context
 from openscope.api.identity_security import deliver_mail
 from openscope.api.rls import install
 from openscope.api.settings import Settings
 from openscope.identity.application import provisioning
+from openscope.interfaces.api.schemas.identity import Credentials
 
 
 def provision(database: db.Database, *, email: str, workspace: str, password: str) -> str:

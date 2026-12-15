@@ -6,10 +6,8 @@ One active allocation per supplier request / inventory lineage; reversal is also
 
 from __future__ import annotations
 
-from datetime import date
-from typing import Annotated, Any, Literal
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy.orm import Session
 
 from openscope.accounting.domain.calculator import BatchResult
@@ -19,6 +17,10 @@ from openscope.api import db
 from openscope.api.service import Service
 from openscope.api.supplier_errors import allocation_errors
 from openscope.infrastructure.persistence.sqlalchemy import suppliers as repository
+from openscope.interfaces.api.schemas.supplier_allocation import Allocation as Allocation
+from openscope.interfaces.api.schemas.supplier_allocation import Apply as Apply
+from openscope.interfaces.api.schemas.supplier_allocation import Reverse as Reverse
+from openscope.interfaces.api.schemas.supplier_allocation import Text as Text
 from openscope.suppliers.domain.allocation import (
     plan_allocation,
     require_current_head,
@@ -26,36 +28,6 @@ from openscope.suppliers.domain.allocation import (
     require_eligible_submission,
 )
 from openscope.suppliers.domain.allocation import stable_hash as _stable_hash
-
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=2000)]
-
-
-class Allocation(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    inventory_id: int = Field(gt=0)
-    submission_id: int = Field(gt=0)
-    category: Literal[1, 2]
-    allocation_share: float = Field(gt=0, le=1)
-    allocation_basis: Text
-    goods_boundary: Text
-    period_start: date
-    period_end: date
-    scope2_basis: Literal["location_based", "market_based"]
-    include_supplier_scope3: bool = False
-    upstream_boundary_note: Text
-    replace_activity_ids: list[str] = Field(default_factory=list, max_length=10000)
-    approval_note: Text
-
-
-class Apply(Allocation):
-    preview_token: str = Field(pattern=r"^[a-f0-9]{64}$")
-
-
-class Reverse(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    inventory_id: int = Field(gt=0)
-    incorporation_event_id: int = Field(gt=0)
-    reason: Text
 
 
 def stable_hash(value: Any) -> str:

@@ -28,7 +28,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from openscope import __version__
 from openscope.accounting.domain.energy import GridMix
-from openscope.api import db, schemas
+from openscope.api import db
 from openscope.api.auth import AuthMiddleware
 from openscope.api.auth import router as auth_router
 from openscope.api.protection import SecurityHeadersMiddleware, WriteRateLimitMiddleware
@@ -37,6 +37,13 @@ from openscope.api.settings import Settings
 from openscope.infrastructure.persistence.sqlalchemy import workspace as workspace_repository
 from openscope.infrastructure.serialization import disclosure
 from openscope.infrastructure.serialization import planning_targets as target_renderers
+from openscope.interfaces.api.schemas import classification as classification_schemas
+from openscope.interfaces.api.schemas import disclosure as disclosure_schemas
+from openscope.interfaces.api.schemas import factors as factors_schemas
+from openscope.interfaces.api.schemas import inventory as inventory_schemas
+from openscope.interfaces.api.schemas import metadata as metadata_schemas
+from openscope.interfaces.api.schemas import planning as planning_schemas
+from openscope.interfaces.api.schemas import workspace as workspace_schemas
 from openscope.planning.domain.models import Scenario
 from openscope.reporting.domain.models import Disclosure
 from openscope.shared.errors import OpenScopeError
@@ -138,7 +145,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok", "version": __version__}
 
     @api.get("/meta", tags=["meta"])
-    def meta() -> schemas.Meta:
+    def meta() -> metadata_schemas.Meta:
         return service.meta()
 
     @api.get("/factors", tags=["factors"])
@@ -148,12 +155,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         spend_only: bool = False,
         limit: Annotated[int, Query(ge=1, le=2000)] = 50,
         offset: Annotated[int, Query(ge=0)] = 0,
-    ) -> schemas.FactorPage:
+    ) -> factors_schemas.FactorPage:
         return service.factors(search, scope, spend_only, limit, offset)
 
     # -- inventories ----------------------------------------------------------------------
     @api.get("/inventories", tags=["inventories"])
-    def list_inventories(session: SessionDep) -> list[schemas.InventoryOut]:
+    def list_inventories(session: SessionDep) -> list[inventory_schemas.InventoryOut]:
         rows = workspace_repository.InventoryRepository(session).listing()
         return [service.inventory_out(r) for r in rows]
 
@@ -165,7 +172,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         gwp_set: Annotated[Literal["AR5", "AR6"], Form()] = "AR6",
         reporting_year: Annotated[int | None, Form()] = None,
         derive_cat3: Annotated[bool, Form()] = False,
-    ) -> schemas.InventoryDetail:
+    ) -> inventory_schemas.InventoryDetail:
         content = await read_upload(file)
         row = service.create_inventory_from_csv(
             session,
@@ -178,7 +185,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return service.inventory_out(row, detail=True)  # type: ignore[return-value]
 
     @api.get("/inventories/{inventory_id}", tags=["inventories"])
-    def get_inventory(inventory_id: int, session: SessionDep) -> schemas.InventoryDetail:
+    def get_inventory(inventory_id: int, session: SessionDep) -> inventory_schemas.InventoryDetail:
         row = service.get_inventory(session, inventory_id)
         return service.inventory_out(row, detail=True)  # type: ignore[return-value]
 
@@ -187,7 +194,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         inventory_id: int,
         session: SessionDep,
         scope: Annotated[int | None, Query(ge=1, le=3)] = None,
-    ) -> list[schemas.LineOut]:
+    ) -> list[inventory_schemas.LineOut]:
         inv = service.get_inventory(session, inventory_id)
         return [service.line_out(r) for r in inv.lines if scope is None or r.scope == scope]
 
@@ -249,11 +256,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         grid_fossil: Annotated[float | None, Query(ge=0, le=100)] = None,
         grid_nuclear: Annotated[float | None, Query(ge=0, le=100)] = None,
         grid_renewable: Annotated[float | None, Query(ge=0, le=100)] = None,
-    ) -> schemas.DisclosureOut:
+    ) -> disclosure_schemas.DisclosureOut:
         d = _disclosure(inventory_id, session, framework, prior_id, base_id, net_revenue,
                         revenue_currency, ets_share,
                         (grid_fossil, grid_nuclear, grid_renewable))  # fmt: skip
-        return schemas.DisclosureOut.model_validate(d.as_dict())
+        return disclosure_schemas.DisclosureOut.model_validate(d.as_dict())
 
     @api.get("/inventories/{inventory_id}/disclosure/export", tags=["disclosure"])
     def export_disclosure(
@@ -291,7 +298,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @api.post("/inventories/{inventory_id}/pathway", tags=["pathways"])
     def inventory_pathway(
         inventory_id: int, scenario: Scenario, session: SessionDep
-    ) -> schemas.PathwayOut:
+    ) -> planning_schemas.PathwayOut:
         return service.pathway(service.get_inventory(session, inventory_id), scenario)
 
     @api.post("/inventories/{inventory_id}/pathway/e1-4", tags=["pathways"])
@@ -321,7 +328,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # -- classification -------------------------------------------------------------------
     @api.get("/classification-runs", tags=["classification"])
-    def list_runs(session: SessionDep) -> list[schemas.RunOut]:
+    def list_runs(session: SessionDep) -> list[classification_schemas.RunOut]:
         rows = workspace_repository.ClassificationRepository(session).listing()
         return [service.run_out(session, r) for r in rows]
 
@@ -333,7 +340,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         threshold: Annotated[float, Form(ge=0, le=1)] = 0.85,
         use_llm: Annotated[bool, Form()] = False,
         currency: Annotated[str | None, Form(max_length=3)] = None,
-    ) -> schemas.RunOut:
+    ) -> classification_schemas.RunOut:
         content = await read_upload(file)
         run = service.create_run(
             session, content, name=name, threshold=threshold, use_llm=use_llm, currency=currency
@@ -341,7 +348,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return service.run_out(session, run)
 
     @api.get("/classification-runs/{run_id}", tags=["classification"])
-    def get_run(run_id: int, session: SessionDep) -> schemas.RunOut:
+    def get_run(run_id: int, session: SessionDep) -> classification_schemas.RunOut:
         return service.run_out(session, service.get_run(session, run_id))
 
     @api.get("/classification-runs/{run_id}/lines", tags=["classification"])
@@ -349,7 +356,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         run_id: int,
         session: SessionDep,
         status: str | None = None,
-    ) -> list[schemas.RunLineOut]:
+    ) -> list[classification_schemas.RunLineOut]:
         run = service.get_run(session, run_id)
         rows = [r for r in run.lines if status is None or r.status == status]
         rows.sort(key=lambda r: -abs(r.amount))
@@ -357,18 +364,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @api.post("/classification-runs/{run_id}/lines/{line_id}/review", tags=["classification"])
     def review_line(
-        run_id: int, line_id: str, body: schemas.ReviewIn, session: SessionDep, request: Request
-    ) -> schemas.RunLineOut:
+        run_id: int,
+        line_id: str,
+        body: classification_schemas.ReviewIn,
+        session: SessionDep,
+        request: Request,
+    ) -> classification_schemas.RunLineOut:
         run = service.get_run(session, run_id)
         if request.state.user is not None:
             body = body.model_copy(update={"reviewer": request.state.user["email"]})
         return service.run_line_out(service.review_line(session, run, line_id, body))
 
     @api.get("/classification-runs/{run_id}/audit", tags=["classification"])
-    def run_audit(run_id: int, session: SessionDep) -> list[schemas.AuditOut]:
+    def run_audit(run_id: int, session: SessionDep) -> list[classification_schemas.AuditOut]:
         run = service.get_run(session, run_id)
         return [
-            schemas.AuditOut(
+            classification_schemas.AuditOut(
                 id=a.id,
                 line_id=a.line_id,
                 timestamp=a.timestamp,
@@ -382,12 +393,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ]
 
     @api.post("/classification-runs/{run_id}/export", status_code=201, tags=["classification"])
-    def export_run(run_id: int, body: schemas.ExportIn, session: SessionDep) -> schemas.ExportOut:
+    def export_run(
+        run_id: int, body: classification_schemas.ExportIn, session: SessionDep
+    ) -> classification_schemas.ExportOut:
         return service.export_run(session, service.get_run(session, run_id), body)
 
     # -- demo -----------------------------------------------------------------------------
     @api.post("/demo", tags=["meta"])
-    def load_demo(session: SessionDep) -> schemas.DemoOut:
+    def load_demo(session: SessionDep) -> workspace_schemas.DemoOut:
         return service.load_demo(session)
 
     from openscope.api.extensions import router as extensions_router

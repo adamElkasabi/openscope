@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, Request, Response
-from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
@@ -21,8 +20,17 @@ from openscope.api.identity_store import identity as identity
 from openscope.api.settings import Settings
 from openscope.identity.application import commands, enrollment, provisioning, recovery
 from openscope.identity.application import sessions as session_use_cases
-from openscope.identity.domain.policies import normalize_email
 from openscope.infrastructure.security import passwords
+from openscope.interfaces.api.schemas.identity import ChangePassword as ChangePassword
+from openscope.interfaces.api.schemas.identity import CodeIn as CodeIn
+from openscope.interfaces.api.schemas.identity import Credentials as Credentials
+from openscope.interfaces.api.schemas.identity import EmailIn as EmailIn
+from openscope.interfaces.api.schemas.identity import InviteIn as InviteIn
+from openscope.interfaces.api.schemas.identity import MemberIn as MemberIn
+from openscope.interfaces.api.schemas.identity import PasswordIn as PasswordIn
+from openscope.interfaces.api.schemas.identity import Register as Register
+from openscope.interfaces.api.schemas.identity import ResetIn as ResetIn
+from openscope.interfaces.api.schemas.identity import TokenIn as TokenIn
 
 COOKIE = "openscope_session"
 digest = security.digest
@@ -61,54 +69,6 @@ def password_matches(password: str, encoded: str) -> bool:
 
 
 _DUMMY_HASH = passwords.DUMMY_HASH
-
-
-class EmailIn(BaseModel):
-    email: str = Field(min_length=3, max_length=254)
-
-    @field_validator("email")
-    @classmethod
-    def email_valid(cls, value: str) -> str:
-        return normalize_email(value)
-
-
-class Credentials(EmailIn):
-    password: str = Field(min_length=12, max_length=256)
-    totp_code: str | None = Field(default=None, max_length=32)
-
-
-class Register(Credentials):
-    workspace: str = Field(min_length=1, max_length=200)
-
-
-class MemberIn(Credentials):
-    role: Literal["admin", "member", "viewer"] = "member"
-
-
-class InviteIn(EmailIn):
-    role: Literal["admin", "member", "viewer"] = "member"
-
-
-class PasswordIn(BaseModel):
-    current_password: str = Field(min_length=1, max_length=256)
-    totp_code: str | None = Field(default=None, max_length=32)
-
-
-class ChangePassword(PasswordIn):
-    new_password: str = Field(min_length=12, max_length=256)
-
-
-class CodeIn(BaseModel):
-    code: str = Field(min_length=6, max_length=32)
-
-
-class TokenIn(BaseModel):
-    token: str = Field(min_length=20, max_length=128)
-
-
-class ResetIn(TokenIn):
-    new_password: str = Field(min_length=12, max_length=256)
-    totp_code: str | None = Field(default=None, max_length=32)
 
 
 class AuthMiddleware(BaseHTTPMiddleware):
