@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from openscope.api import db
+from openscope.infrastructure.persistence.sqlalchemy import models as db
 from openscope.pcaf.application.ports import FrozenValuationConflict
 from openscope.pcaf.schemas import v2
 

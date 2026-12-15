@@ -1,12 +1,12 @@
 """Complete pre-10b supplier HTTP responses and persisted lifecycle/snapshot effects."""
 
 import gzip
-import inspect
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
+from support_persistence_contracts import persistence_compat_signature
 from support_supplier_workflows import probe
 
 from openscope.api import supplier_engagement as api
@@ -30,4 +30,4 @@ def test_original_supplier_workflow_dto_schema(name: str) -> None:
 
 @pytest.mark.parametrize("name", _BASELINE["signatures"])
 def test_original_supplier_workflow_helper_signature(name: str) -> None:
-    assert str(inspect.signature(getattr(api, name))) == _BASELINE["signatures"][name]
+    assert persistence_compat_signature(getattr(api, name)) == _BASELINE["signatures"][name]

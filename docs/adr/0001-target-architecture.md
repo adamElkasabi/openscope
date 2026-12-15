@@ -650,3 +650,16 @@ remain Step 12. See [SUPPLIER_ADAPTERS.md](../refactoring/SUPPLIER_ADAPTERS.md) 
 frozen pre-edit references, exact effect ordering and remaining ownership. Step 13
 must actually delete superseded shims/entry modules; Step 15 must close remaining
 flat tests. Neither is waived by completing this gate.
+
+### Completed gate 11a: canonical SQLAlchemy persistence foundations
+
+The mapped schema/registry, tenant session listeners and binding, engine/additive
+initialization/backfill, and existing RLS installation/runtime checks now live in
+`infrastructure/persistence/sqlalchemy/`. Old `api/db.py` and `api/rls.py` are
+identity-preserving aliases only, not duplicate implementations. Existing PCAF
+storage now imports canonical models without API feedback. See
+[PERSISTENCE_FOUNDATIONS.md](../refactoring/PERSISTENCE_FOUNDATIONS.md) for schema/
+transaction preservation, qualification-only diagnostic signature handling and
+historical pickle references. 11b repositories/worker persistence and 11c service
+orchestration remain separately gated; Step 12 composition/transport, actual Step 13
+compatibility deletion and Step 15 mixed-test closure remain mandatory.

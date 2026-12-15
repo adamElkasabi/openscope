@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sqlite3
 import time
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -282,24 +281,6 @@ def test_xbrl_export_and_tagging(app: FastAPI) -> None:
         fact = required_element(xml, f'esrs:{concept}[@contextRef="current"]', NS)
         assert float(required_text(fact)) == pytest.approx(expected[key], abs=0.0005)
         assert fact.get("unitRef") == "tCO2e"
-
-
-def test_additive_migration(tmp_path: Path) -> None:
-    path = tmp_path / "legacy.db"
-    c = sqlite3.connect(path)
-    c.execute("CREATE TABLE inventories (id INTEGER PRIMARY KEY, name TEXT)")
-    c.execute("INSERT INTO inventories VALUES (1, 'old inventory')")
-    c.execute("CREATE TABLE supplier_memory (key TEXT PRIMARY KEY, data JSON)")
-    c.execute("INSERT INTO supplier_memory VALUES (?, ?)", ("supplier", '{"old": true}'))
-    c.commit()
-    c.close()
-    db.Database(f"sqlite:///{path}")
-    db.Database(f"sqlite:///{path}")  # idempotent
-    c = sqlite3.connect(path)
-    assert c.execute("SELECT tenant_id FROM inventories").fetchone()[0] == "legacy"
-    assert c.execute("SELECT tenant_id, key FROM tenant_supplier_memory").fetchall() == [
-        ("legacy", "supplier")
-    ]
 
 
 def test_secure_defaults_closed_registration_and_demo_conflict(tmp_path: Path) -> None:

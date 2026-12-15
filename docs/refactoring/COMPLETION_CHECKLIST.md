@@ -43,7 +43,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | Disclosure, XBRL catalog/export/validation | 8a–8d complete for existing supported functionality; all three old roots are aliases only and still require Step 13 deletion; see [DISCLOSURE_EXPORT.md](DISCLOSURE_EXPORT.md) and [editing guide](REPORTING_EDITING.md); keep edition/mapping/filing limits honest |
 | Identity/API authentication and management | 9a policies, 9b application use cases and 9c concrete security/mail adapters complete; SQL worker and persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md), [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) and [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md) |
 | Supplier workflow/evidence/incorporation | 10a allocation policy, 10b lifecycle/incorporation and 10c evidence/scanner extraction gated; reuse canonical 9c mail/crypto; scanner/outbox SQL and final API/composition remain Steps 11/12; see [SUPPLIER_ADAPTERS.md](SUPPLIER_ADAPTERS.md) |
-| Persistence, RLS and service orchestration | 11a–11c; no hidden schema migration |
+| Persistence, RLS and service orchestration | 11a canonical schema/session/database/RLS foundations gated; 11b consumed repositories/worker persistence and 11c service orchestration remain; no hidden schema migration; see [PERSISTENCE_FOUNDATIONS.md](PERSISTENCE_FOUNDATIONS.md) |
 | API transport/configuration/routers/composition | 12a–12c |
 | Remaining importers/`io.py`, CLI/entry points and shim deletion | Step 13, independently gated substeps |
 | Angular feature ownership, transport/state/presentation and strict tooling | 14a–14i |
@@ -91,3 +91,13 @@ entry modules after migrating consumers — not keep compatibility shims indefin
 See [SUPPLIER_ADAPTERS.md](SUPPLIER_ADAPTERS.md). Original lifecycle/evidence/mail
 workflow tests moved unchanged; remaining flat runtime/backfill supplier tests still
 require their owning migrations and Step 15 closure.
+
+## Persistence compatibility deletion is still mandatory
+
+11a makes `api/db.py` and `api/rls.py` true aliases of canonical infrastructure
+objects; it does not make these old entry points permanent. Migrate remaining API,
+CLI, worker, test and deployment consumers, provide deliberate old-import/pickle
+migration/break guidance and **delete** these modules at Step 13. Shared mapper/
+metadata identity and one-time listener registration must survive the intermediate
+gates. 11b repositories/workers and 11c service closure remain required; moving ORM
+foundations does not turn existing API store bridges into final repositories.
