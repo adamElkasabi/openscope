@@ -614,3 +614,15 @@ The separately gated concrete KDF/Fernet/pyotp/SMTP extraction follows 9b; see
 no API, HTTP or ORM code. The outbox SQL/CAS/retry/audit worker remains a temporary
 API owner for canonical persistence/API closure in Steps 11/12. This is not final
 composition or Step 13 shim deletion, and Step 15 mixed-test closure remains required.
+
+### Completed gate 10a: supplier allocation policy
+
+Existing supplier annual allocation eligibility, lineage-head/replacement guards,
+arithmetic and trace construction now live in `suppliers/domain/`, without HTTP,
+ORM, service or ambient I/O dependencies. Staged interface reads and approval-token
+payload/version binding remain in the API bridge; submission/review, apply/reverse,
+transactions and evidence/scanner implementations have not moved wholesale.
+See [SUPPLIER_ALLOCATION.md](../refactoring/SUPPLIER_ALLOCATION.md) for ownership,
+frozen pre-edit references, original-test/helper relocation and preservation gates.
+10b/10c, canonical persistence/API closure, actual Step 13 shim deletion and Step 15
+remaining-flat-test closure remain required.

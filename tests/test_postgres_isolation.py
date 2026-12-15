@@ -279,7 +279,7 @@ def test_supplier_evidence_history_and_concurrent_incorporation(
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
-    from test_supplier_milestone import accepted, allocation, build_setup, inventory
+    from support_suppliers import accepted, allocation, build_setup, inventory
 
     runtime, _, url = postgres
     setup = build_setup(tmp_path, url, prefix="pgsupplier")
@@ -360,7 +360,7 @@ def test_supplier_concurrent_cross_request_upload_quota_is_atomic(
     from threading import Barrier
 
     from sqlalchemy import event
-    from test_supplier_milestone import build_setup, headers, invite, upload
+    from support_suppliers import build_setup, headers, invite, upload
 
     _, _, url = postgres
     settings, app, a, b, portal, ua, ub = build_setup(tmp_path, url, prefix="pgquota")
