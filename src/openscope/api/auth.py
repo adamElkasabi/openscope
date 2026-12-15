@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
-import secrets
 import time
 from collections.abc import Awaitable, Callable
 from typing import Any, Literal
@@ -25,6 +22,7 @@ from openscope.api.settings import Settings
 from openscope.identity.application import commands, enrollment, provisioning, recovery
 from openscope.identity.application import sessions as session_use_cases
 from openscope.identity.domain.policies import normalize_email
+from openscope.infrastructure.security import passwords
 
 COOKIE = "openscope_session"
 digest = security.digest
@@ -53,29 +51,16 @@ SELF_SERVICE = {
 
 
 def password_hash(password: str, salt: str | None = None) -> str:
-    """PBKDF2-HMAC-SHA256 at 600,000 iterations; explicit versioned encoding."""
-    salt = salt or secrets.token_hex(16)
-    key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 600000)
-    return f"pbkdf2-sha256$600000${salt}${key.hex()}"
+    """Temporary old import/pickle entry; concrete encoder lives in infrastructure."""
+    return passwords.password_hash(password, salt)
 
 
 def password_matches(password: str, encoded: str) -> bool:
-    try:
-        parts = encoded.split("$")
-        if len(parts) == 4 and parts[:2] == ["pbkdf2-sha256", "600000"]:
-            candidate = password_hash(password, parts[2])
-        elif len(parts) == 3 and parts[0] == "scrypt":
-            # Read historical hashes; successful login upgrades to the current KDF.
-            key = hashlib.scrypt(password.encode(), salt=parts[1].encode(), n=16384, r=8, p=1)
-            candidate = f"scrypt${parts[1]}${key.hex()}"
-        else:
-            return False
-        return hmac.compare_digest(candidate, encoded)
-    except (IndexError, ValueError):
-        return False
+    """Retain the dynamic old password_hash patch seam until Step 13."""
+    return passwords.password_matches(password, encoded, hash_password=password_hash)
 
 
-_DUMMY_HASH = password_hash("dummy-password", "0" * 32)
+_DUMMY_HASH = passwords.DUMMY_HASH
 
 
 class EmailIn(BaseModel):

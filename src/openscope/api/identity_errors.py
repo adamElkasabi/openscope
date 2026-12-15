@@ -1,4 +1,4 @@
-"""Temporary transport translation while security adapters retain their old HTTP errors."""
+"""Temporary translation for legacy HTTP security/persistence entry points."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -31,7 +31,7 @@ def identity_errors() -> Iterator[None]:
 
 @contextmanager
 def identity_errors_from_security() -> Iterator[None]:
-    """Adapt only known legacy security HTTP failures until the concrete 9c extraction."""
+    """Adapt only known legacy HTTP failures until canonical composition replaces this bridge."""
     try:
         yield
     except HTTPException as error:

@@ -606,3 +606,11 @@ transaction rules and complete verification results. Next is independently gated
 **9c: concrete security/mail adapters**. Other large modules, canonical persistence/
 API closure, actual Step 13 shim deletion and Step 15 remaining-flat-test closure
 are not claimed complete.
+
+### Completed gate 9c: concrete identity security/mail adapters
+
+The separately gated concrete KDF/Fernet/pyotp/SMTP extraction follows 9b; see
+[IDENTITY_ADAPTERS.md](../refactoring/IDENTITY_ADAPTERS.md). Native adapters import
+no API, HTTP or ORM code. The outbox SQL/CAS/retry/audit worker remains a temporary
+API owner for canonical persistence/API closure in Steps 11/12. This is not final
+composition or Step 13 shim deletion, and Step 15 mixed-test closure remains required.

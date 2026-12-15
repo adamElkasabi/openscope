@@ -19,7 +19,7 @@ password policy, database schema or HTTP contract change.
 | Registration, administrator membership/invitations/deactivation and operator provisioning | `identity/application/provisioning.py` |
 | Existing HTTP DTOs, route declarations, middleware, response/error mapping | Still `api/auth.py`, plus `api/identity_errors.py` |
 | Existing SQL queries behind a scoped application port | Temporary `api/identity_store.py`; canonical persistence migration remains Step 11 |
-| Composition, legacy security callbacks and response-cookie implementation | Temporary `api/identity_composition.py`; concrete crypto/mail extraction remains 9c |
+| Composition, legacy security callbacks and response-cookie implementation | Temporary `api/identity_composition.py`; 9c canonical crypto/mail owners now live in infrastructure |
 | Trusted operator credential validation and command parser | Still `api/manage.py` |
 
 The auth module is reduced from **591 to 355 lines**. Its router no longer implements
@@ -56,9 +56,10 @@ cryptography, SMTP implementation, ambient clock or random generator.
   HTTP failures are temporarily translated at the bridge, not imported by use cases.
   Other exceptions retain their original propagation.
 
-These are adapters needed to wire the extracted application, not completion of the
-9c concrete security/mail or Step 11 persistence moves. Actual PBKDF2/scrypt/Fernet/
-TOTP/SMTP/outbox-worker implementations remain where they were. Do not leave the
+These are adapters needed to wire the extracted application, not completion of
+Step 11 persistence. At the 9b gate all concrete implementations remained in place;
+9c now moves PBKDF2/scrypt/Fernet/TOTP/SMTP into infrastructure, but deliberately
+retains the SQL outbox worker for persistence closure. Do not leave the
 explicitly temporary bridges/aliases behind after their owning migrations; Step 13
 must delete compatibility entry modules after all consumers migrate.
 
@@ -154,7 +155,7 @@ PostgreSQL cases. Fresh-wheel contracts, OpenAPI/generated TypeScript byte check
 frontend formatting/types/build/unit tests and both browser projects are separate
 acceptance gates. CI style scope now covers the consumed application and bridge code.
 
-**Next is independently gated 9c: concrete security/mail adapters.** Supplier,
+**9c has now followed as a separate gate; see [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md).** Supplier,
 persistence, API, actual Step 13 shim deletion, frontend and mandatory Step 15
 remaining-flat-test closure are still pending. No new functionality or independent
 production-readiness/security certification is implied by this refactor.
@@ -182,3 +183,10 @@ Python 3.13 reports 83 warnings. SQLite ResourceWarnings remain unsuppressed,
 including stderr outside the pytest summary. No warning-free claim is made.
 Verification is local: no hosted CI run, push, Docker build, deployment, live SMTP
 delivery or independent Arelle rerun is claimed. Raw evidence is separately archived.
+
+## Follow-up 9c
+
+Concrete KDF/Fernet/pyotp/SMTP owners have now moved to infrastructure; see
+[IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md). This does not close the temporary SQL
+worker, persistence or API-composition bridges described above. Steps 11/12 remain
+required and Step 13 must delete superseded legacy entries after consumer migration.

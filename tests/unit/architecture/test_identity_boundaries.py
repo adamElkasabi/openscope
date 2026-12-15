@@ -116,13 +116,12 @@ def test_api_delegates_instead_of_copying_the_extracted_rules() -> None:
         "openscope.api.auth": {"normalize_email"},
         "openscope.api.identity_security": {
             "rate_window",
-            "matching_totp_step",
-            "consume_recovery_code",
             "action_expiry",
             "action_unavailable",
             "action_mail",
             "require_mail_configuration",
         },
+        "openscope.infrastructure.security.totp": {"matching_totp_step", "consume_recovery_code"},
     }.items():
         spec = importlib.util.find_spec(module)
         assert spec is not None and spec.origin is not None

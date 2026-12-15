@@ -1,4 +1,4 @@
-"""Temporary identity composition; concrete security/mail implementations move in 9c.
+"""Temporary identity composition; concrete security/mail owners live in infrastructure.
 
 Keep these adapters out of application modules. Settings remain live and crypto
 callbacks resolve their original API functions at call time, preserving patch seams.
@@ -11,7 +11,6 @@ import time
 from collections.abc import Callable
 from typing import cast
 
-import pyotp
 from fastapi import Response
 
 from openscope.api import db
@@ -21,10 +20,11 @@ from openscope.api.identity_store import IdentityStores
 from openscope.api.settings import Settings
 from openscope.identity.application.models import IdentityContext
 from openscope.identity.application.ports import User
+from openscope.infrastructure.security import totp
 
 
 class PasswordFunctions:
-    """Delegate to the existing KDF functions without moving/changing algorithms."""
+    """Retain consumed callbacks and old patch seams for the extracted KDF adapter."""
 
     def __init__(
         self,
@@ -71,11 +71,11 @@ class SecurityBindings:
 
     def new_secret(self) -> str:
         """Generate the original pyotp authenticator secret."""
-        return pyotp.random_base32()
+        return totp.new_secret()
 
     def provisioning_uri(self, secret: str, email: str) -> str:
         """Retain the original account name and issuer."""
-        return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="OpenScope")
+        return totp.provisioning_uri(secret, email)
 
     def throttle(self, key: str, *, limit: int) -> bool:
         """Apply the original atomic account bucket."""

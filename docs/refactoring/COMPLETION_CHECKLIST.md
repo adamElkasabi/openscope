@@ -41,7 +41,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 |---|---|
 | PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d complete; retain historical versions; later shim/persistence/API closure still required; see [PCAF_ORCHESTRATION.md](PCAF_ORCHESTRATION.md) |
 | Disclosure, XBRL catalog/export/validation | 8a–8d complete for existing supported functionality; all three old roots are aliases only and still require Step 13 deletion; see [DISCLOSURE_EXPORT.md](DISCLOSURE_EXPORT.md) and [editing guide](REPORTING_EDITING.md); keep edition/mapping/filing limits honest |
-| Identity/API authentication and management | 9a policies and 9b application use cases complete; 9c concrete security/mail adapters pending; persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md) and [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) |
+| Identity/API authentication and management | 9a policies, 9b application use cases and 9c concrete security/mail adapters complete; SQL worker and persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md), [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) and [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md) |
 | Supplier workflow/evidence/incorporation | 10a–10c; preserve isolation/history/atomicity |
 | Persistence, RLS and service orchestration | 11a–11c; no hidden schema migration |
 | API transport/configuration/routers/composition | 12a–12c |
@@ -72,7 +72,8 @@ run-log/JUnit/verification-dump directories are to be committed.
 
 The temporary `api/identity_composition.py`, `api/identity_store.py` and
 `api/identity_errors.py` support consumed 9b ports without putting HTTP/ORM/concrete
-crypto in application code. Concrete security/mail code still requires 9c, canonical
-persistence requires Step 11 and final transport/composition ownership requires
-Step 12. Migrate these bridges to their final owners and remove superseded aliases
+crypto in application code. Concrete security/mail implementations now live in
+infrastructure (9c); the outbox SQL worker has deliberately not moved wholesale.
+Canonical persistence still requires Step 11 and final transport/composition ownership
+requires Step 12. Migrate these bridges to their final owners and remove superseded aliases
 and entry modules at Step 13; do not treat the temporary API layout as permanent.

@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 import secrets
-import smtplib
-import ssl
+import smtplib as smtplib  # Temporary worker patch seam; delete with legacy entry in Step 13.
 import time
-from email.message import EmailMessage
+from functools import partial
 from typing import Any, cast
 
-import pyotp
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import Fernet
 from fastapi import HTTPException
 from sqlalchemy import Table, delete, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -19,38 +17,37 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Session
 
 from openscope.api import db
+from openscope.api.identity_errors import identity_errors
 from openscope.api.settings import Settings
 from openscope.identity.domain.policies import (
     IdentityConfigurationError,
     action_expiry,
     action_mail,
     action_unavailable,
-    consume_recovery_code,
-    matching_totp_step,
     rate_window,
     require_mail_configuration,
 )
 from openscope.identity.domain.policies import digest as digest
+from openscope.infrastructure.mail import smtp
+from openscope.infrastructure.security import identity_secrets, totp
 
 
 def cipher(settings: Settings) -> Fernet:
-    if not settings.security_key:
-        raise HTTPException(503, "Identity encryption key is not configured")
-    try:
-        return Fernet(settings.security_key.encode())
-    except (ValueError, TypeError):
-        raise HTTPException(503, "Identity encryption key is invalid") from None
+    """Temporary HTTP compatibility boundary for the concrete cipher adapter."""
+    with identity_errors():
+        return identity_secrets.cipher(settings)
 
 
 def encrypt(settings: Settings, value: str) -> str:
-    return cipher(settings).encrypt(value.encode()).decode()
+    """Temporary HTTP compatibility boundary for the concrete encrypt adapter."""
+    with identity_errors():
+        return identity_secrets.encrypt(settings, value, cipher_factory=lambda _: cipher(settings))
 
 
 def decrypt(settings: Settings, value: str) -> str:
-    try:
-        return cipher(settings).decrypt(value.encode()).decode()
-    except InvalidToken:
-        raise HTTPException(503, "Identity secret cannot be decrypted") from None
+    """Temporary HTTP compatibility boundary for the concrete decrypt adapter."""
+    with identity_errors():
+        return identity_secrets.decrypt(settings, value, cipher_factory=lambda _: cipher(settings))
 
 
 def throttle(database: db.Database, key: str, *, limit: int, window: int = 600) -> bool:
@@ -82,22 +79,10 @@ def audit(session: Session, user: db.User, event: str, **details: Any) -> None:
 
 
 def second_factor(user: db.User, code: str | None, settings: Settings) -> bool:
-    """Consume one TOTP time step or one recovery code. User version guards races."""
-    if not user.mfa_ciphertext or not code:
-        return False
-    code = code.strip().replace(" ", "")
-    secret = decrypt(settings, user.mfa_ciphertext)
-    if len(code) == 6 and code.isdigit():
-        totp = pyotp.TOTP(secret)
-        step = matching_totp_step(code, user.mfa_last_step, clock=time, totp=totp)
-        if step is not None:
-            user.mfa_last_step = step
-            return True
-    remaining = consume_recovery_code(user.id, code, user.recovery_hashes)
-    if remaining is not None:
-        user.recovery_hashes = remaining
-        return True
-    return False
+    """Retain the transaction's mutable user and the legacy decrypt/clock seams."""
+    return totp.second_factor(
+        user, code, decrypt_secret=lambda value: decrypt(settings, value), clock=time
+    )
 
 
 def mail_ready(settings: Settings) -> None:
@@ -222,19 +207,12 @@ def deliver_mail(database: db.Database, settings: Settings, *, maximum: int = 50
         if not claimed:
             continue
         try:
-            message = EmailMessage()
-            message["From"], message["To"], message["Subject"] = (
-                settings.mail_from,
+            smtp.send(
+                settings,
                 row["recipient"],
                 row["subject"],
+                body=partial(decrypt, settings, row["ciphertext"]),
             )
-            message.set_content(decrypt(settings, row["ciphertext"]))
-            with smtplib.SMTP(settings.smtp_host or "", settings.smtp_port, timeout=30) as smtp:
-                if settings.smtp_starttls:
-                    smtp.starttls(context=ssl.create_default_context())
-                if settings.smtp_username:
-                    smtp.login(settings.smtp_username, settings.smtp_password or "")
-                smtp.send_message(message)
         except (OSError, smtplib.SMTPException, HTTPException):
             failed += 1
             with database.engine.begin() as conn:
