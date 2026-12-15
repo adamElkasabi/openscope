@@ -626,3 +626,15 @@ See [SUPPLIER_ALLOCATION.md](../refactoring/SUPPLIER_ALLOCATION.md) for ownershi
 frozen pre-edit references, original-test/helper relocation and preservation gates.
 10b/10c, canonical persistence/API closure, actual Step 13 shim deletion and Step 15
 remaining-flat-test closure remain required.
+
+### Completed gate 10b: supplier application orchestration
+
+Request lifecycle, portal submission/review/read and reviewed incorporation preview/
+apply/reversal now use consumed, adapter-independent supplier application ports.
+Explicit original commit/event/flush ordering remains; tenant/security capability
+binding and remaining evidence transports stay with their current API owners.
+Temporary borrowed-session/composition bridges do not close canonical persistence,
+transport, concrete evidence/scanning or mixed-test layout. See
+[SUPPLIER_APPLICATION.md](../refactoring/SUPPLIER_APPLICATION.md) for scope, frozen
+pre-edit references and failure-boundary guarantees. Independently gate 10c next;
+Steps 11/12 and actual Step 13 compatibility deletion remain mandatory.

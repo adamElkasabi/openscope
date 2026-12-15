@@ -42,7 +42,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | PCAF legacy/v2 schemas, valuation, methods, templates, snapshots | 7a–7d complete; retain historical versions; later shim/persistence/API closure still required; see [PCAF_ORCHESTRATION.md](PCAF_ORCHESTRATION.md) |
 | Disclosure, XBRL catalog/export/validation | 8a–8d complete for existing supported functionality; all three old roots are aliases only and still require Step 13 deletion; see [DISCLOSURE_EXPORT.md](DISCLOSURE_EXPORT.md) and [editing guide](REPORTING_EDITING.md); keep edition/mapping/filing limits honest |
 | Identity/API authentication and management | 9a policies, 9b application use cases and 9c concrete security/mail adapters complete; SQL worker and persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md), [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) and [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md) |
-| Supplier workflow/evidence/incorporation | 10a allocation policy extracted; 10b use cases and 10c concrete evidence/outbox/scanner adapters remain; preserve isolation/history/atomicity; see [SUPPLIER_ALLOCATION.md](SUPPLIER_ALLOCATION.md) |
+| Supplier workflow/evidence/incorporation | 10a allocation policy and 10b request/submission/review/incorporation orchestration extracted; 10c concrete evidence/outbox/scanner work remains; preserve isolation/history/atomicity; see [SUPPLIER_APPLICATION.md](SUPPLIER_APPLICATION.md) |
 | Persistence, RLS and service orchestration | 11a–11c; no hidden schema migration |
 | API transport/configuration/routers/composition | 12a–12c |
 | Remaining importers/`io.py`, CLI/entry points and shim deletion | Step 13, independently gated substeps |
@@ -77,3 +77,15 @@ infrastructure (9c); the outbox SQL worker has deliberately not moved wholesale.
 Canonical persistence still requires Step 11 and final transport/composition ownership
 requires Step 12. Migrate these bridges to their final owners and remove superseded aliases
 and entry modules at Step 13; do not treat the temporary API layout as permanent.
+
+## Supplier bridge closure is not optional
+
+10b uses consumed application ports through temporary `api/supplier_store.py` and
+`api/supplier_composition.py`; the application imports neither API nor concrete
+adapters. Remaining upload/withdraw/download, scanning, crypto/mail and capability
+transport are explicitly not wholesale moved. Gate 10c owns concrete evidence/
+outbox/scanner work; Steps 11/12 own canonical persistence and final transport/
+composition. Step 13 must remove superseded aliases, bridges and legacy entry
+modules after migrating consumers — not keep compatibility shims indefinitely.
+See [SUPPLIER_APPLICATION.md](SUPPLIER_APPLICATION.md). Two original lifecycle tests
+moved unchanged; remaining flat supplier tests are still required Step 15 work.

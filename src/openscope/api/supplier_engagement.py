@@ -1,11 +1,13 @@
 """Supplier capabilities, encrypted evidence, delivery, append-only review and incorporation."""
 
-import copy
 import hashlib
 import secrets
+import sys
 import time
 from collections.abc import Callable, Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC as UTC
+from datetime import date
+from datetime import datetime as datetime
 from typing import Annotated, Any, Literal
 from urllib.parse import quote
 
@@ -16,9 +18,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from openscope.api import db
-from openscope.api.identity_security import cipher, digest, encrypt, mail_ready, throttle
+from openscope.api.identity_security import cipher, digest, throttle
+from openscope.api.identity_security import encrypt as encrypt
+from openscope.api.identity_security import mail_ready as mail_ready
 from openscope.api.service import Service
 from openscope.api.settings import Settings
+from openscope.api.supplier_composition import context as supplier_context
+from openscope.api.supplier_errors import supplier_errors
 from openscope.api.supplier_evidence import (
     FILE_COUNT_LIMIT,
     FILE_LIMIT,
@@ -32,11 +38,16 @@ from openscope.api.supplier_inventory import (
     Allocation,
     Apply,
     Reverse,
-    lineage,
-    prepare,
-    save_snapshot,
-    snapshots,
 )
+from openscope.api.supplier_inventory import lineage as lineage
+from openscope.api.supplier_inventory import prepare as prepare
+from openscope.api.supplier_inventory import save_snapshot as save_snapshot
+from openscope.api.supplier_inventory import snapshots as snapshots
+from openscope.suppliers.application import commands
+from openscope.suppliers.application import incorporation as incorporation_cases
+from openscope.suppliers.application import requests as request_cases
+from openscope.suppliers.application import submissions as submission_cases
+from openscope.suppliers.application.models import SupplierContext
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 Number = Annotated[float, Field(ge=0, le=1e30, allow_inf_nan=False)]
@@ -196,163 +207,64 @@ def router(
     api = APIRouter(tags=["supplier engagement"])
     SessionDep = Annotated[Session, Depends(get_session)]
 
-    def queue_invitation(session: Session, row: db.SupplierRequest, token: str) -> None:
-        mail_ready(settings)
-        if settings.public_demo or not settings.auth_enabled:
-            raise HTTPException(403, "Supplier email requires a private authenticated deployment")
-        message = (
-            f"You are invited to share {row.reporting_year} emissions evidence "
-            f"for {row.supplier}.\n"
-            f"{settings.public_url.rstrip('/')}/supplier-portal#token={token}\n"  # type: ignore[union-attr]
-            "This private capability link expires. Do not forward it. No account is required.\n"
-            "Attachments remain quarantined until scanned; "
-            "contact your customer if scanning is delayed."
-        )
-        mail = db.MailOutbox(
-            recipient=row.email,
-            subject="OpenScope supplier evidence invitation",
-            supplier_tenant_id=row.tenant_id,
-            supplier_request_id=row.id,
-            ciphertext=encrypt(settings, message),
-            expires_at=row.expires_at,
-            claimed_until=0,
-            attempts=0,
-            delivered_at=None,
-        )
-        session.add(mail)
-        session.flush()
-        row.delivery_mail_id = mail.id
-
-    def cancel_mail(session: Session, row: db.SupplierRequest) -> None:
-        if row.delivery_mail_id:
-            old = session.get(db.MailOutbox, row.delivery_mail_id)
-            if old and old.delivered_at is None:
-                old.expires_at, old.ciphertext = time.time(), ""
-        row.delivery_mail_id = None
+    def _context(session: Session) -> SupplierContext:
+        return supplier_context(session, service, settings, legacy=sys.modules[__name__])
 
     @api.post("/supplier-requests", status_code=201)
     def invite(body: SupplierInvite, session: SessionDep, request: Request) -> dict[str, Any]:
-        token = secrets.token_urlsafe(32)
-        row = db.SupplierRequest(
-            supplier=body.supplier,
-            email=body.email,
-            reporting_year=body.reporting_year,
-            token_hash=digest(token),
-            expires_at=time.time() + body.expires_in_days * 86400,
-            status="invited",
-        )
-        session.add(row)
-        session.flush()
-        session.add(
-            db.SupplierCapability(
-                token_hash=digest(token),
-                tenant_id=session.info.get("tenant_id", "legacy"),
-                request_id=row.id,
+        with supplier_errors():
+            return request_cases.invite(
+                _context(session),
+                commands.Invite(
+                    body.supplier,
+                    body.email,
+                    body.reporting_year,
+                    body.expires_in_days,
+                    body.delivery,
+                ),
+                lambda: actor(request),
             )
-        )
-        if body.delivery == "email":
-            queue_invitation(session, row, token)
-        event(session, row, "invited", actor(request), {"delivery": body.delivery})
-        session.commit()
-        return {**supplier_out(session, row), "portal_path": f"/supplier-portal#token={token}"}
 
     @api.get("/supplier-requests")
     def requests(session: SessionDep) -> list[dict[str, Any]]:
-        return [
-            supplier_out(session, r)
-            for r in session.scalars(
-                select(db.SupplierRequest).order_by(db.SupplierRequest.id.desc())
-            )
-        ]
+        with supplier_errors():
+            return request_cases.requests(_context(session))
 
     @api.get("/supplier-requests/{request_id}/history")
     def history(request_id: int, session: SessionDep) -> list[dict[str, Any]]:
-        owned(session, request_id)
-        return [
-            {
-                "id": e.id,
-                "kind": e.kind,
-                "actor": e.actor,
-                "occurred_at": e.occurred_at.isoformat(),
-                "data": e.data,
-            }
-            for e in session.scalars(
-                select(db.SupplierEvent)
-                .where(db.SupplierEvent.request_id == request_id)
-                .order_by(db.SupplierEvent.id)
-            )
-        ]
+        with supplier_errors():
+            return request_cases.history(_context(session), request_id)
 
     @api.post("/supplier-requests/{request_id}/delivery")
     def redeliver(
         request_id: int, body: Delivery, session: SessionDep, request: Request
     ) -> dict[str, Any]:
-        row = owned(session, request_id)
-        if row.status == "revoked":
-            raise HTTPException(409, "Revoked requests cannot be reactivated; create a new request")
-        cancel_mail(session, row)
-        old = session.get(db.SupplierCapability, row.token_hash)
-        if old:
-            session.delete(old)
-        token = secrets.token_urlsafe(32)
-        row.token_hash = digest(token)
-        row.expires_at = time.time() + body.expires_in_days * 86400
-        session.add(
-            db.SupplierCapability(
-                token_hash=row.token_hash, tenant_id=row.tenant_id, request_id=row.id
+        with supplier_errors():
+            return request_cases.redeliver(
+                _context(session),
+                request_id,
+                commands.Delivery(body.expires_in_days, body.delivery),
+                lambda: actor(request),
             )
-        )
-        if body.delivery == "email":
-            queue_invitation(session, row, token)
-        event(session, row, "invitation.rotated", actor(request), {"delivery": body.delivery})
-        session.commit()
-        return {**supplier_out(session, row), "portal_path": f"/supplier-portal#token={token}"}
 
     @api.post("/supplier-requests/{request_id}/revoke")
     def revoke(request_id: int, session: SessionDep, request: Request) -> dict[str, Any]:
-        row = owned(session, request_id)
-        row.status, row.expires_at = "revoked", time.time()
-        cancel_mail(session, row)
-        event(
-            session,
-            row,
-            "revoked",
-            actor(request),
-            {"note": "Existing inventory snapshots are not silently changed"},
-        )
-        session.commit()
-        return supplier_out(session, row)
+        with supplier_errors():
+            return request_cases.revoke(_context(session), request_id, lambda: actor(request))
 
     @api.post("/supplier-requests/{request_id}/review")
     def review(
         request_id: int, body: SupplierReview, session: SessionDep, request: Request
     ) -> dict[str, Any]:
-        row = owned(session, request_id)
-        if row.status != "submitted":
-            raise HTTPException(409, "Only submitted requests can be reviewed")
-        if body.expected_version is not None and body.expected_version != row.version:
-            raise HTTPException(409, "Submission changed; refresh before reviewing")
-        if body.submission_id is not None and body.submission_id != row.current_submission_id:
-            raise HTTPException(409, "Review refers to a different submission revision")
-        if (
-            row.submission
-            and row.submission.get("period_basis") == "explicit"
-            and (body.submission_id is None or body.expected_version is None)
-        ):
-            raise HTTPException(
-                422, "Review must identify the displayed submission and request version"
+        with supplier_errors():
+            return submission_cases.review(
+                _context(session),
+                request_id,
+                commands.Review(
+                    body.decision, body.note, body.submission_id, body.expected_version
+                ),
+                lambda: actor(request),
             )
-        row.status = body.decision
-        row.review = {
-            "decision": body.decision,
-            "note": body.note,
-            "reviewer": actor(request),
-            "submission_id": row.current_submission_id,
-            "timestamp": datetime.now(UTC).isoformat(),
-        }
-        event(session, row, "review", actor(request), copy.deepcopy(row.review))
-        session.commit()
-        return supplier_out(session, row)
 
     @api.get("/supplier-requests/{request_id}/evidence")
     def files(request_id: int, session: SessionDep) -> list[dict[str, Any]]:
@@ -402,19 +314,8 @@ def router(
     @api.get("/supplier-portal/request", tags=["supplier portal"])
     def portal_get(pair: PortalDep) -> dict[str, Any]:
         s, row = pair
-        return {
-            "supplier": row.supplier,
-            "reporting_year": row.reporting_year,
-            "status": row.status,
-            "submission": row.submission,
-            "feedback": row.review.get("note") if row.review else None,
-            "evidence": [
-                evidence_out(e)
-                for e in s.scalars(
-                    select(db.SupplierEvidence).where(db.SupplierEvidence.request_id == row.id)
-                )
-            ],
-        }
+        with supplier_errors():
+            return submission_cases.portal_get(_context(s), row)
 
     @api.post("/supplier-portal/evidence", status_code=201, tags=["supplier portal"])
     async def upload(pair: PortalDep, file: Annotated[UploadFile, File()]) -> dict[str, Any]:
@@ -505,133 +406,52 @@ def router(
     @api.post("/supplier-portal/request", tags=["supplier portal"])
     def portal_submit(body: SupplierSubmission, pair: PortalDep) -> dict[str, Any]:
         s, row = pair
-        editable(row)
-        files = attached(s, row, body.evidence_ids)
-        if any(f.status != "clean" for f in files):
-            raise HTTPException(
-                409, "Evidence must complete a clean malware scan before submission"
+        with supplier_errors():
+            return submission_cases.submit(
+                _context(s),
+                row,
+                commands.Submission(
+                    body.model_dump(mode="json"),
+                    body.period_start,
+                    body.period_end,
+                    list(body.evidence_ids),
+                ),
             )
-        start, end = date(row.reporting_year, 1, 1), date(row.reporting_year, 12, 31)
-        if body.period_start and (body.period_start != start or body.period_end != end):
-            raise HTTPException(422, "Submission period must match the requested calendar year")
-        data = body.model_dump(mode="json")
-        data.update(
-            submitted_at=datetime.now(UTC).isoformat(),
-            period_start=(body.period_start or start).isoformat(),
-            period_end=(body.period_end or end).isoformat(),
-            period_basis="explicit" if body.period_start else "request-year-legacy",
-            evidence=[{"id": f.id, "sha256": f.sha256, "filename": f.filename} for f in files],
-        )
-        record = event(s, row, "submission", "supplier-capability", data)
-        row.submission, row.status, row.current_submission_id = data, "submitted", record.id
-        row.review = None
-        s.commit()
-        return {"status": "submitted", "submission_id": record.id}
-
-    def incorporation_evidence(s: Session, row: db.SupplierRequest) -> list[db.SupplierEvidence]:
-        return attached(s, row, (row.submission or {}).get("evidence_ids", []))
 
     @api.post("/supplier-requests/{request_id}/incorporation/preview")
     def preview(request_id: int, body: Allocation, session: SessionDep) -> dict[str, Any]:
-        row = owned(session, request_id)
-        prepared = prepare(session, row, body, service, incorporation_evidence(session, row))
-        return {k: v for k, v in prepared.items() if k not in {"after", "removed"}}
+        with supplier_errors():
+            return incorporation_cases.preview(
+                _context(session),
+                request_id,
+                commands.Allocation(body.inventory_id, body.model_dump(mode="json")),
+            )
 
     @api.post("/supplier-requests/{request_id}/incorporation", status_code=201)
     def incorporate(
         request_id: int, body: Apply, session: SessionDep, request: Request
     ) -> dict[str, Any]:
-        row = owned(session, request_id)
-        allocation = Allocation.model_validate(body.model_dump(exclude={"preview_token"}))
-        prepared = prepare(session, row, allocation, service, incorporation_evidence(session, row))
-        if not secrets.compare_digest(body.preview_token, prepared["preview_token"]):
-            raise HTTPException(409, "Preview is stale or inputs changed; preview again")
-        parent = service.get_inventory(session, body.inventory_id)
-        root, state = lineage(session, parent.id)
-        if state is None:
-            state = db.SupplierInventoryState(root_id=root, head_id=parent.id, allocations={})
-            session.add(state)
-        new = save_snapshot(
-            session, parent, prepared["after"], service, name=f"{parent.name} + {row.supplier}"
-        )
-        record = event(
-            session,
-            row,
-            "inventory.incorporated",
-            actor(request),
-            {
-                "input": allocation.model_dump(mode="json"),
-                "source_inventory_id": parent.id,
-                "result_inventory_id": new.id,
-                "allocated_tco2e": prepared["allocated_tco2e"],
-                "removed": prepared["removed"],
-                "added": prepared["added"],
-                "preview_token": body.preview_token,
-            },
-        )
-        state.allocations = {
-            **state.allocations,
-            str(row.id): {
-                "event_id": record.id,
-                "activity_id": prepared["added"]["activity"]["activity_id"],
-                "removed": prepared["removed"],
-            },
-        }
-        state.head_id = new.id
-        session.add(
-            db.SupplierInventoryLink(
-                inventory_id=new.id, root_id=root, parent_id=parent.id, event_id=record.id
+        with supplier_errors():
+            return incorporation_cases.apply(
+                _context(session),
+                request_id,
+                commands.Allocation(
+                    body.inventory_id, body.model_dump(mode="json", exclude={"preview_token"})
+                ),
+                body.preview_token,
+                lambda: actor(request),
             )
-        )
-        session.commit()
-        return {
-            "inventory_id": new.id,
-            "incorporation_event_id": record.id,
-            "root_inventory_id": root,
-            "allocated_tco2e": prepared["allocated_tco2e"],
-        }
 
     @api.post("/supplier-requests/{request_id}/incorporation/reverse", status_code=201)
     def reverse(
         request_id: int, body: Reverse, session: SessionDep, request: Request
     ) -> dict[str, Any]:
-        row = owned(session, request_id)
-        parent = service.get_inventory(session, body.inventory_id)
-        root, state = lineage(session, parent.id)
-        active = state.allocations.get(str(row.id)) if state else None
-        if not active or active["event_id"] != body.incorporation_event_id:
-            raise HTTPException(409, "No matching active incorporation to reverse")
-        current = snapshots(parent)
-        ids = {line["activity"]["activity_id"] for line in current}
-        if active["activity_id"] not in ids or any(
-            line["activity"]["activity_id"] in ids for line in active["removed"]
-        ):
-            raise HTTPException(409, "Inventory cannot be safely reversed; reconcile the lineage")
-        restored = [
-            line for line in current if line["activity"]["activity_id"] != active["activity_id"]
-        ] + active["removed"]
-        new = save_snapshot(session, parent, restored, service, name=f"{parent.name} (reversed)")
-        record = event(
-            session,
-            row,
-            "inventory.reversed",
-            actor(request),
-            {
-                "incorporation_event_id": body.incorporation_event_id,
-                "reason": body.reason,
-                "source_inventory_id": parent.id,
-                "result_inventory_id": new.id,
-            },
-        )
-        assert state is not None
-        state.allocations = {k: v for k, v in state.allocations.items() if k != str(row.id)}
-        state.head_id = new.id
-        session.add(
-            db.SupplierInventoryLink(
-                inventory_id=new.id, root_id=root, parent_id=parent.id, event_id=record.id
+        with supplier_errors():
+            return incorporation_cases.reverse(
+                _context(session),
+                request_id,
+                commands.Reverse(body.inventory_id, body.incorporation_event_id, body.reason),
+                lambda: actor(request),
             )
-        )
-        session.commit()
-        return {"inventory_id": new.id, "reversal_event_id": record.id, "root_inventory_id": root}
 
     return api
