@@ -681,3 +681,21 @@ PostgreSQL checks. 11c remains a separate service orchestration/persistence clos
 gate; 12 transport/configuration/composition, **actual deletion** of temporary
 facades/old modules/root shims at 13, and mixed-test closure at 15 are not waived.
 No schema migration or additional accounting method/coverage is introduced.
+
+
+### Completed gate 11c: workspace use cases and Service persistence closure
+
+Consumed inventory/classification/review/export/retention/demo/reporting workflows
+now live in `workspace/application/`, with explicit minimal row/store/external-
+operation contracts. Remaining Service/router SQL, staging/serialization, memory,
+audit, aggregate, history protection and retention persistence now live in native
+SQLAlchemy workspace repositories; CSV temporary-file cleanup has its own file
+adapter. The Service is not relocated as a native monolith: it is a temporary live
+configuration/DTO adapter invoking the extracted use cases. No arithmetic policy,
+schema migration or accounting method/coverage is added. See
+[SERVICE_ORCHESTRATION.md](../refactoring/SERVICE_ORCHESTRATION.md) for frozen pre-edit
+SQL/effect/results, conditional settings-read preservation, native/real PostgreSQL
+checks and truthful remaining ownership. Step 12 HTTP/configuration/composition,
+**actual** Step 13 Service/old entries/root shim/alias deletion and Step 15 mixed-
+test/harness closure remain required. Root transitive dataset adapter imports are
+explicitly guarded as temporary, not passed off as complete import isolation.

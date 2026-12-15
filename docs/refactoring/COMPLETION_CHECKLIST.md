@@ -43,7 +43,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | Disclosure, XBRL catalog/export/validation | 8a–8d complete for existing supported functionality; all three old roots are aliases only and still require Step 13 deletion; see [DISCLOSURE_EXPORT.md](DISCLOSURE_EXPORT.md) and [editing guide](REPORTING_EDITING.md); keep edition/mapping/filing limits honest |
 | Identity/API authentication and management | 9a policies, 9b application use cases and 9c concrete security/mail adapters complete; SQL worker and persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md), [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) and [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md) |
 | Supplier workflow/evidence/incorporation | 10a allocation policy, 10b lifecycle/incorporation and 10c evidence/scanner extraction gated; reuse canonical 9c mail/crypto; scanner/outbox SQL and final API/composition remain Steps 11/12; see [SUPPLIER_ADAPTERS.md](SUPPLIER_ADAPTERS.md) |
-| Persistence, RLS and service orchestration | 11a foundations and 11b consumed repositories/worker persistence gated; 11c service orchestration remains; no hidden schema migration; see [PERSISTENCE_FOUNDATIONS.md](PERSISTENCE_FOUNDATIONS.md) and [PERSISTENCE_REPOSITORIES_WORKERS.md](PERSISTENCE_REPOSITORIES_WORKERS.md) |
+| Persistence, RLS and service orchestration | 11a foundations, 11b consumed repositories/workers and 11c workspace Service orchestration/persistence gated; no hidden schema migration; see [PERSISTENCE_FOUNDATIONS.md](PERSISTENCE_FOUNDATIONS.md) [PERSISTENCE_REPOSITORIES_WORKERS.md](PERSISTENCE_REPOSITORIES_WORKERS.md) and [SERVICE_ORCHESTRATION.md](SERVICE_ORCHESTRATION.md) |
 | API transport/configuration/routers/composition | 12a–12c |
 | Remaining importers/`io.py`, CLI/entry points and shim deletion | Step 13, independently gated substeps |
 | Angular feature ownership, transport/state/presentation and strict tooling | 14a–14i |
@@ -103,3 +103,14 @@ gates. 11b now supplies consumed native repositories/workers; 11c service closur
 remains required. Temporary API store facades retain composition/patch seams, not
 SQL implementations; Step 12/13 must replace and delete those facades. See
 [PERSISTENCE_REPOSITORIES_WORKERS.md](PERSISTENCE_REPOSITORIES_WORKERS.md).
+
+
+## Service closure does not waive final transport/composition or deletion
+
+11c extracts consumed workspace use cases and remaining Service/router persistence;
+see [SERVICE_ORCHESTRATION.md](SERVICE_ORCHESTRATION.md). The old Service is now a
+temporary DTO/live configuration adapter, not a moved native monolith. Step 12 must
+finish HTTP/configuration/composition ownership; Step 13 must migrate consumers and
+**actually delete** Service/old API entries/root shims/aliases, including closure of
+known root transitive dataset imports. Step 15 must close remaining flat tests and
+shared harness ownership. No new schema migration/accounting method is introduced.

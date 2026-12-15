@@ -22,7 +22,6 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
-from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
@@ -35,11 +34,13 @@ from openscope.api.auth import router as auth_router
 from openscope.api.protection import SecurityHeadersMiddleware, WriteRateLimitMiddleware
 from openscope.api.service import NotFound, Service
 from openscope.api.settings import Settings
+from openscope.infrastructure.persistence.sqlalchemy import workspace as workspace_repository
 from openscope.infrastructure.serialization import disclosure
 from openscope.infrastructure.serialization import planning_targets as target_renderers
 from openscope.planning.domain.models import Scenario
 from openscope.reporting.domain.models import Disclosure
 from openscope.shared.errors import OpenScopeError
+from openscope.workspace.application import inventories as inventory_cases
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 DEMO_MAX_UPLOAD_BYTES = 1 * 1024 * 1024
@@ -153,7 +154,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # -- inventories ----------------------------------------------------------------------
     @api.get("/inventories", tags=["inventories"])
     def list_inventories(session: SessionDep) -> list[schemas.InventoryOut]:
-        rows = session.scalars(select(db.Inventory).order_by(db.Inventory.id.desc())).all()
+        rows = workspace_repository.InventoryRepository(session).listing()
         return [service.inventory_out(r) for r in rows]
 
     @api.post("/inventories", status_code=201, tags=["inventories"])
@@ -194,19 +195,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def delete_inventory(inventory_id: int, session: SessionDep) -> None:
         if settings.public_demo:
             raise HTTPException(403, "Deleting is disabled in the public demo")
-        if session.scalar(
-            select(db.SupplierInventoryState).where(
-                or_(
-                    db.SupplierInventoryState.root_id == inventory_id,
-                    db.SupplierInventoryState.head_id == inventory_id,
-                )
-            )
-        ) or session.get(db.SupplierInventoryLink, inventory_id):
+        if workspace_repository.InventoryRepository(session).protected(inventory_id):
             raise HTTPException(
                 409, "Supplier incorporation history protects this inventory; use reversal"
             )
-        session.delete(service.get_inventory(session, inventory_id))
-        session.commit()
+        inventory_cases.delete(
+            workspace_repository.InventoryRepository(session),
+            inventory_id,
+            lookup=lambda value: service.get_inventory(session, value),
+        )
 
     # -- disclosure ------------------------------------------------------------------------
     def _disclosure(
@@ -325,9 +322,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # -- classification -------------------------------------------------------------------
     @api.get("/classification-runs", tags=["classification"])
     def list_runs(session: SessionDep) -> list[schemas.RunOut]:
-        rows = session.scalars(
-            select(db.ClassificationRun).order_by(db.ClassificationRun.id.desc())
-        ).all()
+        rows = workspace_repository.ClassificationRepository(session).listing()
         return [service.run_out(session, r) for r in rows]
 
     @api.post("/classification-runs", status_code=201, tags=["classification"])

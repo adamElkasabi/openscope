@@ -88,9 +88,9 @@ are truthful; no `__module__` forgery or signature masking is introduced.
 
 Identity action-mail composition, supplier transport projections/editability,
 allocation preparation and analytics invocation remain at the temporary API seams.
-The two stores are not claimed to be final composition roots. **11c** must close the
-remaining monolithic Service orchestration/persistence work; this gate does not
-pretend every query in Service has moved. **12** must finish transport/configuration
+The two stores are not claimed to be final composition roots. **11c is completed
+in its own gate**: [SERVICE_ORCHESTRATION.md](SERVICE_ORCHESTRATION.md) closes the
+workspace Service/router SQL and use cases. **12** must finish transport/configuration
 and composition ownership. **13 must actually delete** superseded facades, old
 entry modules, root compatibility shims and aliases after migrating consumers and
 providing deliberate old-import/pickle break guidance. They are not permanent.

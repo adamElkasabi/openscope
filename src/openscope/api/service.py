@@ -1,4 +1,4 @@
-"""Application service: glue between the HTTP layer, the database and the openscope engine.
+"""Temporary workspace DTO/composition facade; consumed use cases live inward.
 
 No calculation or classification logic lives here; it only orchestrates library calls.
 """
@@ -6,30 +6,27 @@ No calculation or classification logic lives here; it only orchestrates library 
 from __future__ import annotations
 
 import dataclasses
-import tempfile
-from collections import defaultdict
 from collections.abc import Sequence
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import cast
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from openscope import __version__, units
 from openscope import classify as cl
-from openscope.accounting.domain.calculator import BatchResult, Calculator
+from openscope.accounting.domain.calculator import BatchResult
 from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
-from openscope.accounting.domain.models import ActivityRecord, EmissionResult
+from openscope.accounting.domain.models import ActivityRecord
 from openscope.api import db, schemas
 from openscope.api.settings import Settings
 from openscope.classify.application.classify_ledger import (
     PipelineConfig,
     classify_ledger,
 )
-from openscope.classify.domain.memory import MemoryEntry, SupplierMemory
-from openscope.classify.domain.review import apply_review, to_activities
+from openscope.classify.domain.memory import SupplierMemory
 from openscope.factors.domain.models import EmissionFactor
 from openscope.infrastructure.ai.anthropic import LLMClassifier
 from openscope.infrastructure.datasets.classification_rules import load_default_rules
@@ -37,29 +34,26 @@ from openscope.infrastructure.datasets.factors import (
     load_bundled_factors,
     load_factor_dataset,
 )
+from openscope.infrastructure.files import workspace_uploads as upload_files
 from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv
-from openscope.infrastructure.persistence.sqlalchemy import suppliers as supplier_repository
+from openscope.infrastructure.files.workspace_uploads import _save_upload as _save_upload
+from openscope.infrastructure.persistence.sqlalchemy import workspace as workspace_repository
 from openscope.io import read_activities
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import PathwayResult, Scenario
-from openscope.planning.domain.pathways import run as run_pathway
-from openscope.reporting.application import build_disclosure as disclosure
 from openscope.reporting.domain.models import Disclosure, Period
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.reporting import Scope3Category
-
-
-class NotFound(OpenScopeError):
-    pass
-
-
-def _save_upload(content: bytes, suffix: str = ".csv") -> Path:
-    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)  # noqa: SIM115
-    with tmp:
-        tmp.write(content)
-    return Path(tmp.name)
+from openscope.workspace.application import analytics as analytics_projection
+from openscope.workspace.application import catalog
+from openscope.workspace.application import classification as classification_cases
+from openscope.workspace.application import demo as demo_cases
+from openscope.workspace.application import inventories as inventory_cases
+from openscope.workspace.application import reporting as reporting_cases
+from openscope.workspace.application import retention as retention_cases
+from openscope.workspace.application.errors import NotFound as NotFound
 
 
 def _to_factor_out(f: EmissionFactor) -> schemas.FactorOut:
@@ -83,7 +77,10 @@ def _to_factor_out(f: EmissionFactor) -> schemas.FactorOut:
 
 
 class Service:
+    """Retain the existing Service transport/composition boundary."""
+
     def __init__(self, settings: Settings) -> None:
+        """Retain the existing   init   transport/composition boundary."""
         self.settings = settings
         reg = load_bundled_factors()
         for name in settings.datasets:
@@ -101,6 +98,7 @@ class Service:
 
     # -- meta & factors -----------------------------------------------------------------------
     def meta(self) -> schemas.Meta:
+        """Retain the existing meta transport/composition boundary."""
         return schemas.Meta(
             version=__version__,
             datasets=["sample", *self.settings.datasets]
@@ -115,6 +113,7 @@ class Service:
         )
 
     def llm_available(self) -> bool:
+        """Retain the existing llm available transport/composition boundary."""
         if not self.settings.llm_enabled:
             return False
         try:
@@ -131,80 +130,17 @@ class Service:
         limit: int,
         offset: int,
     ) -> schemas.FactorPage:
-        items = self.spend_factors if spend_only else self._factor_list
-        if search:
-            terms = search.lower().split()
-            items = [
-                f
-                for f in items
-                if all(t in f"{f.factor_id} {f.name} {f.source}".lower() for t in terms)
-            ]
-
-            # relevance: terms found in the name first, then the most specific (shortest) name
-            def rank(f: EmissionFactor) -> tuple[int, int, str]:
-                name = f.name.lower()
-                return (-sum(t in name for t in terms), len(name), f.factor_id)
-
-            items = sorted(items, key=rank)
-        if scope is not None:
-            items = [f for f in items if f.scope is not None and int(f.scope) == scope]
-        page = items[offset : offset + limit]
-        return schemas.FactorPage(total=len(items), items=[_to_factor_out(f) for f in page])
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        total, page = catalog.page(
+            self.spend_factors if spend_only else self._factor_list, search, scope, limit, offset
+        )
+        return schemas.FactorPage(total=total, items=[_to_factor_out(f) for f in page])
 
     # -- inventories --------------------------------------------------------------------------
     @staticmethod
     def analytics(inv: Inventory, batch: BatchResult) -> schemas.Analytics:
-        s = inv.summary()
-        headline = inv.headline_results()
-        total_kg = sum(r.co2e_kg for r in headline) or 1.0
-
-        dq: dict[int, list[float]] = defaultdict(lambda: [0.0, 0.0])
-        methods: dict[str, float] = defaultdict(float)
-        for r in headline:
-            dq[r.data_quality_score][0] += r.co2e_kg / 1000
-            dq[r.data_quality_score][1] += 1
-            methods[r.method.value] += r.co2e_kg / 1000
-
-        return schemas.Analytics(
-            totals=schemas.Totals(
-                scope1_tco2e=s["scope1_tco2e"],
-                scope2_location_tco2e=s["scope2_location_tco2e"],
-                scope2_market_tco2e=s["scope2_market_tco2e"],
-                scope2_market_fallback_sites=s["scope2_market_fallback_sites"],
-                scope3_tco2e=s["scope3_tco2e"],
-                scope3_by_category=[
-                    schemas.CategoryTotal(category=int(c), label=c.label, tco2e=round(v, 3))
-                    for c, v in inv.scope3_by_category_t().items()
-                ],
-                total_tco2e=s["total_tco2e"],
-                data_quality_score=s["data_quality_score"],
-                illustrative_factor_share=s["illustrative_factor_share"],
-                line_items=s["line_items"],
-            ),
-            hotspots=[
-                schemas.Hotspot(
-                    activity_id=r.activity_id,
-                    description="",
-                    scope=int(r.scope),
-                    scope3_category=int(r.scope3_category) if r.scope3_category else None,
-                    tco2e=round(r.co2e_t, 3),
-                    share=round(r.co2e_kg / total_kg, 4),
-                )
-                for r in inv.hotspots(10)
-            ],
-            data_quality=[
-                schemas.QualityBucket(score=k, tco2e=round(v[0], 3), lines=int(v[1]))
-                for k, v in sorted(dq.items())
-            ],
-            by_method=[
-                schemas.MethodTotal(method=k, tco2e=round(v, 3))
-                for k, v in sorted(methods.items(), key=lambda kv: -kv[1])
-            ],
-            errors=[
-                schemas.LineError(activity_id=e.activity_id, message=e.message)
-                for e in batch.errors
-            ],
-        )
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return schemas.Analytics.model_validate(analytics_projection.analytics(inv, batch))
 
     def create_inventory(
         self,
@@ -217,40 +153,21 @@ class Service:
         reporting_year: int | None,
         derive_cat3: bool = False,
     ) -> db.Inventory:
-        calc = Calculator(
-            self.registry,
-            gwp_set=gwp_set,
-            reporting_year=reporting_year,
-            derive_cat3=derive_cat3,
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return cast(
+            db.Inventory,
+            inventory_cases.create(
+                workspace_repository.InventoryRepository(session),
+                self.registry,
+                self.analytics,
+                name=name,
+                source=source,
+                activities=activities,
+                gwp_set=gwp_set,
+                reporting_year=reporting_year,
+                derive_cat3=derive_cat3,
+            ),
         )
-        batch = calc.calculate_many(activities)
-        analytics = self.analytics(Inventory(batch.results), batch)
-        acts = batch.activities(activities)
-        descriptions = {k: a.description for k, a in acts.items()}
-        for h in analytics.hotspots:
-            h.description = descriptions.get(h.activity_id, "")
-
-        row = db.Inventory(
-            name=name,
-            source=source,
-            gwp_set=gwp_set,
-            reporting_year=reporting_year,
-            summary=analytics.model_dump(mode="json"),
-            errors=[e.model_dump() for e in analytics.errors],
-        )
-        for r in batch.results:
-            row.lines.append(
-                db.ResultLine(
-                    activity_id=r.activity_id,
-                    scope=int(r.scope),
-                    co2e_kg=r.co2e_kg,
-                    activity=acts[r.activity_id].model_dump(mode="json"),
-                    result=r.model_dump(mode="json"),
-                )
-            )
-        session.add(row)
-        session.commit()
-        return row
 
     def create_inventory_from_csv(
         self,
@@ -262,25 +179,26 @@ class Service:
         reporting_year: int | None,
         derive_cat3: bool = False,
     ) -> db.Inventory:
-        path = _save_upload(content)
-        try:
-            activities = read_activities(path)
-        finally:
-            path.unlink(missing_ok=True)
-        row = self.create_inventory(
-            session,
-            name=name,
-            source="upload",
-            activities=activities,
-            gwp_set=gwp_set,
-            reporting_year=reporting_year,
-            derive_cat3=derive_cat3,
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return cast(
+            db.Inventory,
+            inventory_cases.from_csv(
+                content,
+                read=lambda value: upload_files.read_csv(
+                    value, save=lambda data: _save_upload(data), read=read_activities
+                ),
+                create_inventory=partial(self.create_inventory, session),
+                prune=lambda: self._prune(session),
+                name=name,
+                gwp_set=gwp_set,
+                reporting_year=reporting_year,
+                derive_cat3=derive_cat3,
+            ),
         )
-        self._prune(session)
-        return row
 
     @staticmethod
     def inventory_out(row: db.Inventory, detail: bool = False) -> schemas.InventoryOut:
+        """Retain the existing inventory out transport/composition boundary."""
         analytics = schemas.Analytics.model_validate(row.summary)
         base = {
             "id": row.id,
@@ -299,6 +217,7 @@ class Service:
 
     @staticmethod
     def line_out(row: db.ResultLine) -> schemas.LineOut:
+        """Retain the existing line out transport/composition boundary."""
         r, a = row.result, row.activity
         return schemas.LineOut(
             activity_id=r["activity_id"],
@@ -323,25 +242,20 @@ class Service:
 
     @staticmethod
     def get_inventory(session: Session, inventory_id: int) -> db.Inventory:
-        row = supplier_repository.inventory(session, inventory_id)
-        if row is None:
-            raise NotFound(f"Inventory {inventory_id} not found")
-        return row
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return cast(
+            db.Inventory,
+            inventory_cases.lookup(workspace_repository.InventoryRepository(session), inventory_id),
+        )
 
     # -- classification -----------------------------------------------------------------------
     def _memory(self, session: Session) -> SupplierMemory:
-        rows = session.scalars(select(db.SupplierMemoryRow)).all()
-        return SupplierMemory({r.key: MemoryEntry.model_validate(r.data) for r in rows})
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return workspace_repository.ClassificationRepository(session).memory()
 
     def _save_memory(self, session: Session, memory: SupplierMemory) -> None:
-        for key, entry in memory.entries.items():
-            session.merge(
-                db.SupplierMemoryRow(
-                    tenant_id=session.info.get("tenant_id", "legacy"),
-                    key=key,
-                    data=entry.model_dump(mode="json"),
-                )
-            )
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        workspace_repository.ClassificationRepository(session).save_memory(memory)
 
     def create_run(
         self,
@@ -354,96 +268,71 @@ class Service:
         currency: str | None,
         internal: bool = False,
     ) -> db.ClassificationRun:
-        if not internal:
-            self._check_name(name)
-        path = _save_upload(content)
-        try:
-            lines = read_ledger(path, default_currency=currency)
-        finally:
-            path.unlink(missing_ok=True)
-        llm = None
-        if use_llm:
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+
+        def llm_factory() -> LLMClassifier:
+            """Retain the existing llm factory transport/composition boundary."""
             if not self.llm_available():
                 raise OpenScopeError("Claude classification is not enabled on this server")
-            llm = LLMClassifier.from_env(self.spend_factors, model=self.settings.llm_model)
-        classified = classify_ledger(
-            lines, self.rules, self._memory(session), llm, PipelineConfig(threshold=threshold)
+            return LLMClassifier.from_env(self.spend_factors, model=self.settings.llm_model)
+
+        return cast(
+            db.ClassificationRun,
+            classification_cases.create(
+                workspace_repository.ClassificationRepository(
+                    session, make_line=lambda line: self._run_line_row(line)
+                ),
+                content,
+                name=name,
+                threshold=threshold,
+                use_llm=use_llm,
+                currency=currency,
+                internal=internal,
+                check_name=self._check_name,
+                read=lambda value, currency: upload_files.read_csv(
+                    value,
+                    save=lambda data: _save_upload(data),
+                    read=lambda path: read_ledger(path, default_currency=currency),
+                ),
+                llm_factory=llm_factory,
+                classify=lambda lines, memory, llm, threshold: classify_ledger(
+                    lines, self.rules, memory, llm, PipelineConfig(threshold=threshold)
+                ),
+                prune=lambda: self._prune(session),
+            ),
         )
-        usage: dict[str, Any] = {}
-        if llm is not None:
-            u = llm.usage
-            usage = {
-                "model": llm.model,
-                "requests": u.requests,
-                "input_tokens": u.input_tokens,
-                "cache_read_input_tokens": u.cache_read_input_tokens,
-                "output_tokens": u.output_tokens,
-                "failed_batches": u.failed_batches,
-            }
-        run = db.ClassificationRun(
-            name=name, threshold=threshold, used_llm=llm is not None, llm_usage=usage
-        )
-        for c in classified:
-            run.lines.append(self._run_line_row(c))
-        session.add(run)
-        session.commit()
-        self._prune(session)
-        return run
 
     # -- public demo guards --------------------------------------------------------------------
     def _check_name(self, name: str) -> None:
-        """Ledger runs are protected by their name prefix, so visitors cannot reuse it.
-
-        (Inventories are protected by ``source == "demo"``, so their names are not restricted.)
-        """
-        if self.settings.public_demo and name.strip().lower().startswith("demo:"):
-            raise OpenScopeError("Names starting with 'Demo:' are reserved in the public demo")
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        retention_cases.check_name(name, public_demo=self.settings.public_demo)
 
     def _prune(self, session: Session) -> None:
-        """Public demo: keep only the newest visitor uploads (demo data is never removed)."""
-        if not self.settings.public_demo:
-            return
-        keep = self.settings.demo_max_uploads
-        visitor_inventories = session.scalars(
-            select(db.Inventory)
-            .where(db.Inventory.source != "demo")
-            .order_by(db.Inventory.id.desc())
-            .offset(keep)
-        ).all()
-        visitor_runs = session.scalars(
-            select(db.ClassificationRun)
-            .where(db.ClassificationRun.name.not_like("Demo:%"))
-            .order_by(db.ClassificationRun.id.desc())
-            .offset(keep)
-        ).all()
-        for row in [*visitor_inventories, *visitor_runs]:
-            session.delete(row)
-        if visitor_inventories or visitor_runs:
-            session.commit()
-
-    @staticmethod
-    def _run_line_row(c: cl.ClassifiedLine) -> db.RunLine:
-        return db.RunLine(
-            line_id=c.line.line_id,
-            status=c.status.value,
-            amount=c.line.amount,
-            data=c.model_dump(mode="json"),
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        retention_cases.prune(
+            workspace_repository.RetentionRepository(session),
+            configuration=self.settings,
         )
 
     @staticmethod
+    def _run_line_row(c: cl.ClassifiedLine) -> db.RunLine:
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return workspace_repository.run_line_row(c)
+
+    @staticmethod
     def get_run(session: Session, run_id: int) -> db.ClassificationRun:
-        row = session.get(db.ClassificationRun, run_id)
-        if row is None:
-            raise NotFound(f"Classification run {run_id} not found")
-        return row
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return cast(
+            db.ClassificationRun,
+            classification_cases.lookup(
+                workspace_repository.ClassificationRepository(session), run_id
+            ),
+        )
 
     @staticmethod
     def run_out(session: Session, run: db.ClassificationRun) -> schemas.RunOut:
-        counts = session.execute(
-            select(db.RunLine.status, func.count(), func.sum(func.abs(db.RunLine.amount)))
-            .where(db.RunLine.run_id == run.id)
-            .group_by(db.RunLine.status)
-        ).all()
+        """Retain the existing run out transport/composition boundary."""
+        counts = workspace_repository.ClassificationRepository(session).counts(run.id)
         return schemas.RunOut(
             id=run.id,
             name=run.name,
@@ -458,6 +347,7 @@ class Service:
 
     @staticmethod
     def run_line_out(row: db.RunLine) -> schemas.RunLineOut:
+        """Retain the existing run line out transport/composition boundary."""
         c = cl.ClassifiedLine.model_validate(row.data)
         ln, k = c.line, c.classification
         return schemas.RunLineOut(
@@ -481,71 +371,37 @@ class Service:
     def review_line(
         self, session: Session, run: db.ClassificationRun, line_id: str, review: schemas.ReviewIn
     ) -> db.RunLine:
-        row = session.scalars(
-            select(db.RunLine).where(db.RunLine.run_id == run.id, db.RunLine.line_id == line_id)
-        ).first()
-        if row is None:
-            raise NotFound(f"Line {line_id} not found in run {run.id}")
-        current = cl.ClassifiedLine.model_validate(row.data)
-        decision = {
-            "review_action": review.action,
-            "review_category": str(review.scope3_category or ""),
-            "review_factor_id": review.factor_id or "",
-            "review_note": review.note,
-        }
-        memory = self._memory(session)
-        outcome = apply_review(
-            [(current, decision)],
-            review.reviewer,
-            known_factor_ids={f.factor_id for f in self.registry},
-            memory=memory,
-            now=datetime.now(UTC),
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return cast(
+            db.RunLine,
+            classification_cases.review(
+                workspace_repository.ClassificationRepository(session),
+                run,
+                line_id,
+                review,
+                known_factor_ids=lambda: {f.factor_id for f in self.registry},
+                now=lambda: datetime.now(UTC),
+            ),
         )
-        (updated,) = outcome.lines
-        row.status = updated.status.value
-        row.data = updated.model_dump(mode="json")
-        for e in outcome.audit_entries:
-            run.audit.append(
-                db.AuditEntry(
-                    line_id=str(e["line_id"]),
-                    timestamp=str(e["timestamp"]),
-                    reviewer=str(e["reviewer"]),
-                    action=str(e["action"]),
-                    before=dict(e["before"]),  # type: ignore[call-overload]
-                    after=dict(e["after"]),  # type: ignore[call-overload]
-                    note=str(e["note"]),
-                )
-            )
-        self._save_memory(session, memory)
-        session.commit()
-        return row
 
     def export_run(
         self, session: Session, run: db.ClassificationRun, body: schemas.ExportIn
     ) -> schemas.ExportOut:
-        classified = [cl.ClassifiedLine.model_validate(r.data) for r in run.lines]
-        activities = to_activities(classified)
-        if not activities:
-            raise OpenScopeError("No accepted, classified lines to export yet")
-        inv = self.create_inventory(
-            session,
-            name=body.name,
-            source="classification",
-            activities=activities,
-            gwp_set=body.gwp_set,
-            reporting_year=body.reporting_year,
-        )
-        self._prune(session)
-        pending = sum(1 for c in classified if c.status == cl.Status.NEEDS_REVIEW)
-        return schemas.ExportOut(
-            inventory_id=inv.id, activities=len(activities), pending_lines=pending
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return schemas.ExportOut.model_validate(
+            classification_cases.export(
+                run,
+                body,
+                create_inventory=partial(self.create_inventory, session),
+                prune=lambda: self._prune(session),
+            )
         )
 
     # -- disclosure ------------------------------------------------------------------------------
     @staticmethod
     def _period(row: db.Inventory) -> Period:
-        results = [EmissionResult.model_validate(r.result) for r in row.lines]
-        return Period(Inventory(results), row.reporting_year, row.gwp_set)
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return reporting_cases.period(row)
 
     def disclosure(
         self,
@@ -560,22 +416,23 @@ class Service:
         ets_share: float | None = None,
         grid_mix: GridMix | None = None,
     ) -> Disclosure:
-        prior = self._period(self.get_inventory(session, prior_id)) if prior_id else None
-        base = self._period(self.get_inventory(session, base_id)) if base_id else None
-        return disclosure.build(
-            self._period(row),
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return reporting_cases.build(
+            row,
+            lookup=lambda value: self.get_inventory(session, value),
+            period_for=lambda value: self._period(cast(db.Inventory, value)),
             framework=framework,
-            prior=prior,
-            base=base,
+            prior_id=prior_id,
+            base_id=base_id,
             net_revenue=net_revenue,
             revenue_currency=revenue_currency,
             ets_share=ets_share,
-            calculation_errors=len(row.errors),
             grid_mix=grid_mix,
         )
 
     # -- pathways --------------------------------------------------------------------------------
     def pathway(self, row: db.Inventory, scenario: Scenario) -> schemas.PathwayOut:
+        """Retain the existing pathway transport/composition boundary."""
         inventory, result = self._run_pathway(row, scenario)
         out = schemas.PathwayOut.model_validate(dataclasses.asdict(result))
         e1_4 = targets.build(inventory, scenario, result, row.reporting_year)
@@ -583,21 +440,18 @@ class Service:
         return out
 
     def targets(self, row: db.Inventory, scenario: Scenario) -> targets.TargetDisclosure:
+        """Retain the existing targets transport/composition boundary."""
         inventory, result = self._run_pathway(row, scenario)
         return targets.build(inventory, scenario, result, row.reporting_year)
 
     @staticmethod
     def _run_pathway(row: db.Inventory, scenario: Scenario) -> tuple[Inventory, PathwayResult]:
-        results = [EmissionResult.model_validate(r.result) for r in row.lines]
-        descriptions = {r.activity_id: r.activity.get("description") or "" for r in row.lines}
-        inventory = Inventory(results)
-        return inventory, run_pathway(inventory, scenario, descriptions)
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return reporting_cases.pathway(row, scenario)
 
     def demo_scenario(self) -> Scenario:
-        path = self._demo_file("pathway_demo_scenario.json")
-        if path is None:
-            raise NotFound("No demo scenario on this server")
-        return Scenario.model_validate_json(path.read_text(encoding="utf-8"))
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return demo_cases.scenario(self._demo_file, lambda path: path.read_text(encoding="utf-8"))
 
     # -- demo -----------------------------------------------------------------------------------
     def _demo_file(self, name: str) -> Path | None:
@@ -608,48 +462,14 @@ class Service:
         return p if p.is_file() else None
 
     def load_demo(self, session: Session) -> schemas.DemoOut:
-        acts_file = self._demo_file("uk_demo_activities.csv")
-        ledger_file = self._demo_file("ledger_sample.csv")
-        if acts_file is None or ledger_file is None:
-            raise OpenScopeError("Demo data is not available on this server")
-
-        demo = {
-            r.reporting_year: r
-            for r in session.scalars(select(db.Inventory).where(db.Inventory.source == "demo"))
-        }
-        prior_file = self._demo_file("uk_demo_activities_2024.csv")
-        if 2024 not in demo and prior_file is not None:
-            demo[2024] = self.create_inventory(
-                session,
-                name="Demo: UK company 2024 (DESNZ factors)",
-                source="demo",
-                activities=read_activities(prior_file),
-                gwp_set="AR5",
-                reporting_year=2024,
-                derive_cat3=True,
+        """Temporary live composition/projection adapter; final ownership is Steps 12/13."""
+        return schemas.DemoOut.model_validate(
+            demo_cases.load(
+                workspace_repository.DemoRepository(session),
+                find=self._demo_file,
+                create_inventory=partial(self.create_inventory, session),
+                create_run=partial(self.create_run, session),
+                read_activities=lambda path: read_activities(path),
+                read_bytes=lambda path: path.read_bytes(),
             )
-        if 2025 not in demo:
-            demo[2025] = self.create_inventory(
-                session,
-                name="Demo: UK company 2025 (DESNZ factors)",
-                source="demo",
-                activities=read_activities(acts_file),
-                gwp_set="AR5",
-                reporting_year=2025,
-                derive_cat3=True,
-            )
-        inv = demo[2025]
-        run = session.scalars(
-            select(db.ClassificationRun).where(db.ClassificationRun.name.like("Demo:%"))
-        ).first()
-        if run is None:
-            run = self.create_run(
-                session,
-                ledger_file.read_bytes(),
-                name="Demo: AP ledger 2025",
-                threshold=0.85,
-                use_llm=False,
-                currency=None,
-                internal=True,
-            )
-        return schemas.DemoOut(inventory_id=inv.id, run_id=run.id)
+        )
