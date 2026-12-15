@@ -8,13 +8,12 @@ from collections.abc import Callable, Iterator
 from datetime import UTC as UTC
 from datetime import date
 from datetime import datetime as datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from openscope.api import db
@@ -43,6 +42,7 @@ from openscope.api.supplier_inventory import lineage as lineage
 from openscope.api.supplier_inventory import prepare as prepare
 from openscope.api.supplier_inventory import save_snapshot as save_snapshot
 from openscope.api.supplier_inventory import snapshots as snapshots
+from openscope.infrastructure.persistence.sqlalchemy import suppliers as repository
 from openscope.suppliers.application import commands
 from openscope.suppliers.application import evidence as evidence_cases
 from openscope.suppliers.application import incorporation as incorporation_cases
@@ -111,11 +111,8 @@ class SupplierReview(Model):
 def event(
     session: Session, row: db.SupplierRequest, kind: str, actor: str, data: dict[str, Any]
 ) -> db.SupplierEvent:
-    record = db.SupplierEvent(request_id=row.id, kind=kind, actor=actor, data=data)
-    session.add(record)
-    row.version += 1
-    session.flush()
-    return record
+    """Keep the live compatibility seam over native event/version persistence."""
+    return repository.event(session, row, kind, actor, data)
 
 
 def actor(request: Request) -> str:
@@ -125,7 +122,9 @@ def actor(request: Request) -> str:
 def delivery_status(session: Session, row: db.SupplierRequest) -> str:
     if row.delivery_mail_id is None:
         return "manual"
-    mail = session.get(db.MailOutbox, row.delivery_mail_id)
+    mail = cast(
+        db.MailOutbox | None, repository.SupplierRepository(session).mail(row.delivery_mail_id)
+    )
     if not mail:
         return "unavailable"
     if mail.delivered_at:
@@ -154,7 +153,7 @@ def supplier_out(session: Session, row: db.SupplierRequest) -> dict[str, Any]:
 
 
 def owned(session: Session, request_id: int) -> db.SupplierRequest:
-    row = session.get(db.SupplierRequest, request_id)
+    row = repository.request(session, request_id)
     if row is None:
         raise HTTPException(404, "Supplier request not found")
     return row
@@ -163,17 +162,7 @@ def owned(session: Session, request_id: int) -> db.SupplierRequest:
 def attached(
     session: Session, row: db.SupplierRequest, ids: list[str]
 ) -> list[db.SupplierEvidence]:
-    files = (
-        list(
-            session.scalars(
-                select(db.SupplierEvidence).where(
-                    db.SupplierEvidence.request_id == row.id, db.SupplierEvidence.id.in_(ids)
-                )
-            )
-        )
-        if ids
-        else []
-    )
+    files = repository.attached_files(session, row.id, ids)
     if len(files) != len(ids):
         raise HTTPException(404, "Evidence unavailable")
     return sorted(files, key=lambda f: f.id)

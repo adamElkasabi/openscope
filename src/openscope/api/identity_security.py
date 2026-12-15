@@ -10,9 +10,6 @@ from typing import Any, cast
 
 from cryptography.fernet import Fernet
 from fastapi import HTTPException
-from sqlalchemy import Table, delete, select, text, update
-from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Session
 
@@ -23,12 +20,12 @@ from openscope.identity.domain.policies import (
     IdentityConfigurationError,
     action_expiry,
     action_mail,
-    action_unavailable,
-    rate_window,
     require_mail_configuration,
 )
 from openscope.identity.domain.policies import digest as digest
 from openscope.infrastructure.mail import smtp
+from openscope.infrastructure.persistence.sqlalchemy import identity_security as persistence
+from openscope.infrastructure.persistence.sqlalchemy import outbox
 from openscope.infrastructure.security import identity_secrets, totp
 
 
@@ -51,31 +48,13 @@ def decrypt(settings: Settings, value: str) -> str:
 
 
 def throttle(database: db.Database, key: str, *, limit: int, window: int = 600) -> bool:
-    """Atomic DB fixed-window counter, shared by processes/instances using the same DB.
-
-    Two independent buckets (IP and account) are applied to authentication. Caller fails
-    closed on DB failure. No raw IP or email is stored. Gateway limits still required.
-    """
-    now = time.time()
-    bucket = rate_window(key, now=now, window=window)
-    table = cast(Table, db.RateBucket.__table__)
-    insert = pg_insert if database.engine.dialect.name == "postgresql" else sqlite_insert
-    statement: Any = insert(table).values(key=bucket.key, count=1, expires_at=bucket.expires_at)
-    statement = statement.on_conflict_do_update(
-        index_elements=[table.c.key], set_={"count": table.c.count + 1}
-    ).returning(table.c.count)
-    with database.engine.begin() as connection:
-        count = connection.execute(statement).scalar_one()
-        if bucket.cleanup_due:
-            connection.execute(delete(table).where(table.c.expires_at < now))
-    return bool(count <= limit)
+    """Delegate the original atomic bucket with the live compatibility clock."""
+    return persistence.throttle(database, key, limit=limit, window=window, clock=time)
 
 
 def audit(session: Session, user: db.User, event: str, **details: Any) -> None:
-    db.bind_tenant(session, user.tenant_id)
-    session.add(
-        db.SecurityEvent(tenant_id=user.tenant_id, actor_id=user.id, event=event, details=details)
-    )
+    """Delegate tenant binding and audit insertion without committing."""
+    persistence.audit(session, user, event, **details)
 
 
 def second_factor(user: db.User, code: str | None, settings: Settings) -> bool:
@@ -98,137 +77,50 @@ def queue_action(session: Session, user: db.User, purpose: str, settings: Settin
     token = secrets.token_urlsafe(32)
     expires = action_expiry(purpose, clock=time)
     # Invalidate previous actions of this kind before issuing another one.
-    for old in session.scalars(
-        select(db.ActionToken).where(
-            db.ActionToken.user_id == user.id,
-            db.ActionToken.purpose == purpose,
-            db.ActionToken.used_at.is_(None),
-        )
-    ):
+    for old in persistence.unused_actions(session, user.id, purpose):
         old.used_at = time.time()
-    session.add(
-        db.ActionToken(
-            token_hash=digest(token),
-            user_id=user.id,
-            purpose=purpose,
-            expires_at=expires,
-            used_at=None,
-        )
+    persistence.add_action(
+        session, token_hash=digest(token), user_id=user.id, purpose=purpose, expires_at=expires
     )
     message = action_mail(cast(str, settings.public_url), purpose, token)
-    session.add(
-        db.MailOutbox(
-            recipient=user.email,
-            subject=message.subject,
-            ciphertext=encrypt(settings, message.body),
-            expires_at=expires,
-            claimed_until=0,
-            attempts=0,
-            delivered_at=None,
-        )
+    persistence.add_mail(
+        session,
+        recipient=user.email,
+        subject=message.subject,
+        ciphertext=encrypt(settings, message.body),
+        expires_at=expires,
     )
 
 
 def action(session: Session, token: str, purpose: str) -> tuple[db.ActionToken, db.User]:
-    row = session.scalar(
-        select(db.ActionToken).where(db.ActionToken.token_hash == digest(token)).with_for_update()
-    )
-    if not row or action_unavailable(row.purpose, purpose, row.used_at, row.expires_at, clock=time):
-        raise HTTPException(400, "Action link expired or unavailable")
-    user = session.get(db.User, row.user_id)
-    if not user or not user.is_active:
-        raise HTTPException(400, "Action link expired or unavailable")
-    return row, user
+    """Map native eligibility failures at the historical HTTP boundary."""
+    with identity_errors():
+        return persistence.action(session, token, purpose, clock=time)
 
 
 def revoke_sessions(session: Session, user_id: str) -> None:
-    for row in session.scalars(select(db.LoginSession).where(db.LoginSession.user_id == user_id)):
-        session.delete(row)
+    """Stage native deletions without a new flush or commit."""
+    persistence.revoke_sessions(session, user_id)
 
 
 def supplier_mail_event(conn: Connection, row: Any, kind: str) -> None:
-    if not row["supplier_tenant_id"] or row["supplier_request_id"] is None:
-        return
-    if conn.dialect.name == "postgresql":
-        conn.execute(
-            text("SELECT set_config('openscope.tenant_id', :tenant, true)"),
-            {"tenant": row["supplier_tenant_id"]},
-        )
-    conn.execute(
-        cast(Table, db.SupplierEvent.__table__)
-        .insert()
-        .values(
-            tenant_id=row["supplier_tenant_id"],
-            request_id=row["supplier_request_id"],
-            kind=kind,
-            actor="mail-worker",
-            data={"mail_id": row["id"], "attempt": row["attempts"]},
-        )
-    )
+    """Keep the historical live worker audit seam until Step 13."""
+    outbox.supplier_mail_event(conn, row, kind)
 
 
 def deliver_mail(database: db.Database, settings: Settings, *, maximum: int = 50) -> dict[str, int]:
-    """Outbox worker; CAS leases avoid parallel delivery. SMTP may be at-least-once.
-
-    Never logs recipient, password, secret, body or token. On success erase the body.
-    Stale/expired mail is not delivered. Failures release for a later explicit retry.
-    """
-    mail_ready(settings)
-    sent = failed = 0
-    table = cast(Table, db.MailOutbox.__table__)
-    with database.engine.begin() as conn:
-        ids = list(
-            conn.execute(
-                select(table.c.id)
-                .where(
-                    table.c.delivered_at.is_(None),
-                    table.c.expires_at > time.time(),
-                    table.c.claimed_until < time.time(),
-                    table.c.attempts < 5,
-                )
-                .order_by(table.c.id)
-                .limit(maximum)
-            ).scalars()
-        )
-    for row_id in ids:
-        with database.engine.begin() as conn:
-            claimed = conn.execute(
-                update(table)
-                .where(
-                    table.c.id == row_id,
-                    table.c.claimed_until < time.time(),
-                    table.c.delivered_at.is_(None),
-                    table.c.expires_at > time.time(),
-                    table.c.attempts < 5,
-                )
-                .values(claimed_until=time.time() + 120, attempts=table.c.attempts + 1)
-            ).rowcount
-            row = conn.execute(select(table).where(table.c.id == row_id)).mappings().one()
-        if not claimed:
-            continue
-        try:
-            smtp.send(
-                settings,
-                row["recipient"],
-                row["subject"],
-                body=partial(decrypt, settings, row["ciphertext"]),
-            )
-        except (OSError, smtplib.SMTPException, HTTPException):
-            failed += 1
-            with database.engine.begin() as conn:
-                conn.execute(
-                    update(table).where(table.c.id == row_id).values(claimed_until=time.time() + 60)
-                )
-                supplier_mail_event(conn, row, "invitation.delivery_failed")
-        else:
-            sent += 1
-            with database.engine.begin() as conn:
-                conn.execute(
-                    update(table)
-                    .where(table.c.id == row_id)
-                    .values(delivered_at=time.time(), ciphertext="", claimed_until=0)
-                )
-                supplier_mail_event(conn, row, "invitation.delivered")
-    with database.engine.begin() as conn:
-        conn.execute(update(table).where(table.c.expires_at <= time.time()).values(ciphertext=""))
-    return {"sent": sent, "failed": failed}
+    """Compose the native worker with live historical crypto/SMTP/audit seams."""
+    return outbox.deliver_mail(
+        database,
+        ready=lambda: mail_ready(settings),
+        send=lambda row: smtp.send(
+            settings,
+            row["recipient"],
+            row["subject"],
+            body=partial(decrypt, settings, row["ciphertext"]),
+        ),
+        clock=time,
+        handled_errors=(OSError, smtplib.SMTPException, HTTPException),
+        event=lambda conn, row, kind: supplier_mail_event(conn, row, kind),
+        maximum=maximum,
+    )

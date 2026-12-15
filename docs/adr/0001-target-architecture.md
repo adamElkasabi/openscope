@@ -663,3 +663,21 @@ transaction preservation, qualification-only diagnostic signature handling and
 historical pickle references. 11b repositories/worker persistence and 11c service
 orchestration remain separately gated; Step 12 composition/transport, actual Step 13
 compatibility deletion and Step 15 mixed-test closure remain mandatory.
+
+
+### Completed gate 11b: consumed repositories and native persistence workers
+
+Identity/supplier/evidence query/staging implementations now live in native
+SQLAlchemy repositories consumed through temporary inherited API composition
+facades. Identity throttle/action/audit/session-revocation persistence and supplier
+helper lookups/event/version/snapshot staging delegate inward. Native outbox and
+scanner workers own the original transaction/lease/retry/audit/version sequences,
+with explicit clocks and external-operation callbacks instead of API/Settings/
+Service imports. Existing helper patch seams remain live at composition only.
+
+See [PERSISTENCE_REPOSITORIES_WORKERS.md](../refactoring/PERSISTENCE_REPOSITORIES_WORKERS.md)
+for genuine pre-edit references, preserved effect sequencing and native/real
+PostgreSQL checks. 11c remains a separate service orchestration/persistence closure
+gate; 12 transport/configuration/composition, **actual deletion** of temporary
+facades/old modules/root shims at 13, and mixed-test closure at 15 are not waived.
+No schema migration or additional accounting method/coverage is introduced.

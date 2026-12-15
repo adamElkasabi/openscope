@@ -6,7 +6,6 @@ One active allocation per supplier request / inventory lineage; reversal is also
 
 from __future__ import annotations
 
-import copy
 from datetime import date
 from typing import Annotated, Any, Literal
 
@@ -19,6 +18,7 @@ from openscope.accounting.domain.models import EmissionResult
 from openscope.api import db
 from openscope.api.service import Service
 from openscope.api.supplier_errors import allocation_errors
+from openscope.infrastructure.persistence.sqlalchemy import suppliers as repository
 from openscope.suppliers.domain.allocation import (
     plan_allocation,
     require_current_head,
@@ -64,17 +64,12 @@ def stable_hash(value: Any) -> str:
 
 
 def snapshots(inv: db.Inventory) -> list[dict[str, Any]]:
-    return [
-        {"activity": copy.deepcopy(line.activity), "result": copy.deepcopy(line.result)}
-        for line in inv.lines
-    ]
+    """Retain the historical copy boundary, delegated to native persistence."""
+    return repository.snapshots(inv)
 
 
 def lineage(session: Session, inventory_id: int) -> tuple[int, db.SupplierInventoryState | None]:
-    link = session.get(db.SupplierInventoryLink, inventory_id)
-    root = link.root_id if link else inventory_id
-    tenant = session.info.get("tenant_id", "legacy")
-    state = session.get(db.SupplierInventoryState, (tenant, root))
+    root, state = repository.lineage_state(session, inventory_id)
     if state:
         with allocation_errors():
             require_current_head(inventory_id, state.head_id)
@@ -93,7 +88,7 @@ def prepare(
     root, state = lineage(session, inv.id)
     with allocation_errors():
         require_eligible_request(inv, row, body)
-        submission = session.get(db.SupplierEvent, body.submission_id)
+        submission = repository.submission(session, body.submission_id)
         eligible = require_eligible_submission(inv, row, body, submission, evidence, state)
         existing = snapshots(inv)
         plan = plan_allocation(inv, row, body, eligible, evidence, existing)
@@ -135,30 +130,6 @@ def save_snapshot(
 ) -> db.Inventory:
     results = [EmissionResult.model_validate(line["result"]) for line in lines]
     analytics = service.analytics(Inventory(results), BatchResult(results=results, errors=[]))
-    row = db.Inventory(
-        name=name[:200],
-        source="supplier",
-        gwp_set=parent.gwp_set,
-        reporting_year=parent.reporting_year,
-        summary=analytics.model_dump(mode="json"),
-        errors=[],
+    return repository.stage_snapshot(
+        session, parent, lines, analytics.model_dump(mode="json"), name=name
     )
-    # Preserve prior error evidence: incorporating a supplier does not cure unrelated errors.
-    row.errors = copy.deepcopy(parent.errors)
-    summary = copy.deepcopy(row.summary)
-    summary["errors"] = copy.deepcopy(parent.summary.get("errors", []))
-    row.summary = summary
-    for line in lines:
-        r = line["result"]
-        row.lines.append(
-            db.ResultLine(
-                activity_id=r["activity_id"],
-                scope=r["scope"],
-                co2e_kg=r["co2e_kg"],
-                activity=copy.deepcopy(line["activity"]),
-                result=copy.deepcopy(r),
-            )
-        )
-    session.add(row)
-    session.flush()
-    return row

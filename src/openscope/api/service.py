@@ -40,6 +40,7 @@ from openscope.infrastructure.datasets.factors import (
 from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv
+from openscope.infrastructure.persistence.sqlalchemy import suppliers as supplier_repository
 from openscope.io import read_activities
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import PathwayResult, Scenario
@@ -322,7 +323,7 @@ class Service:
 
     @staticmethod
     def get_inventory(session: Session, inventory_id: int) -> db.Inventory:
-        row = session.get(db.Inventory, inventory_id)
+        row = supplier_repository.inventory(session, inventory_id)
         if row is None:
             raise NotFound(f"Inventory {inventory_id} not found")
         return row

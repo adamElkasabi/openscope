@@ -129,9 +129,10 @@ CI/delivery artifacts, not tracked source.
 
 ## Remaining separately gated ownership
 
-**11b next:** consumed canonical repositories and scanner/outbox persistence/worker
-boundaries. Temporary identity/supplier store/composition bridges and SQL in other
-API consumers are not declared canonical by this foundational move.
+**11b completed in its own gate:** consumed canonical repositories and scanner/outbox
+persistence/worker boundaries; see [PERSISTENCE_REPOSITORIES_WORKERS.md](PERSISTENCE_REPOSITORIES_WORKERS.md).
+Temporary API composition facades and remaining Service SQL are not declared final
+by either move.
 
 **11c:** remaining service orchestration and persistence closure, using the accepted
 transaction boundaries rather than renaming the monolithic Service as a repository.

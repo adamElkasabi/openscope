@@ -115,11 +115,13 @@ def test_api_delegates_instead_of_copying_the_extracted_rules() -> None:
     for module, functions in {
         "openscope.api.auth": {"normalize_email"},
         "openscope.api.identity_security": {
-            "rate_window",
             "action_expiry",
-            "action_unavailable",
             "action_mail",
             "require_mail_configuration",
+        },
+        "openscope.infrastructure.persistence.sqlalchemy.identity_security": {
+            "rate_window",
+            "action_unavailable",
         },
         "openscope.infrastructure.security.totp": {"matching_totp_step", "consume_recovery_code"},
     }.items():

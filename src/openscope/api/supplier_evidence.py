@@ -14,7 +14,6 @@ import time
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import select
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -24,6 +23,7 @@ from openscope.api.settings import Settings
 from openscope.api.supplier_errors import supplier_errors
 from openscope.infrastructure.files import supplier_evidence as file_adapter
 from openscope.infrastructure.files import supplier_scanner as scanner_adapter
+from openscope.infrastructure.persistence.sqlalchemy import scanning
 
 FILE_LIMIT = 5 * 1024 * 1024
 REQUEST_LIMIT = 25 * 1024 * 1024
@@ -100,70 +100,17 @@ def decrypt_file(row: db.SupplierEvidence, settings: Settings) -> bytes:
 def scan_evidence(
     database: db.Database, settings: Settings, tenant_id: str, *, maximum: int = 20
 ) -> dict[str, int]:
-    """Operator worker: supplied executable must implement ClamAV clamscan exit codes.
-
-    0=clean, 1=infected, all errors/timeouts keep content unavailable. Each claim has a
-    five-minute lease; file version guards worker races. No output/path/body is logged.
-    """
+    """Compose native leases and audit with live historical scanner/crypto seams."""
     scanner = scanner_adapter.configured_scanner(settings.evidence_scanner)
-    counts = {"clean": 0, "rejected": 0, "scan_error": 0}
-    with database.sessions() as s:
-        db.bind_tenant(s, tenant_id)
-        ids = list(
-            s.scalars(
-                select(db.SupplierEvidence.id)
-                .where(
-                    db.SupplierEvidence.status.in_(["quarantined", "scan_error"]),
-                    db.SupplierEvidence.claimed_until < time.time(),
-                    db.SupplierEvidence.scan_attempts < 3,
-                )
-                .order_by(db.SupplierEvidence.created_at)
-                .limit(maximum)
-            )
-        )
-    for file_id in ids:
-        with database.sessions() as s:
-            db.bind_tenant(s, tenant_id)
-            row = s.scalar(
-                select(db.SupplierEvidence)
-                .where(db.SupplierEvidence.id == file_id)
-                .with_for_update()
-            )
-            if (
-                row is None
-                or row.status not in {"quarantined", "scan_error"}
-                or row.claimed_until >= time.time()
-                or row.scan_attempts >= 3
-            ):
-                continue
-            row.claimed_until = time.time() + 300
-            row.scan_attempts += 1
-            s.commit()
-            try:
-                content = decrypt_file(row, settings)
-                status = scanner_adapter.scan(scanner, row.filename, content)
-            except (OSError, subprocess.TimeoutExpired, HTTPException):
-                status = "scan_error"
-            row.status, row.claimed_until = status, 0
-            row.scan_result = {
-                "clean": "Scanner completed: no malware detected",
-                "rejected": "Scanner detected unsafe content",
-                "scan_error": "Scan failed; content remains unavailable",
-            }[status]
-            s.add(
-                db.SupplierEvent(
-                    request_id=row.request_id,
-                    kind="evidence.scanned",
-                    actor="evidence-worker",
-                    data={
-                        "evidence_id": row.id,
-                        "sha256": row.sha256,
-                        "status": status,
-                        "scanner": scanner.name,
-                        "attempt": row.scan_attempts,
-                    },
-                )
-            )
-            s.commit()
-            counts[status] += 1
-    return counts
+    return scanning.scan_evidence(
+        database,
+        tenant_id,
+        scanner=scanner,
+        decrypt=lambda row: decrypt_file(row, settings),
+        scan=lambda executable, filename, content: scanner_adapter.scan(
+            executable, filename, content
+        ),
+        clock=time,
+        handled_errors=(OSError, subprocess.TimeoutExpired, HTTPException),
+        maximum=maximum,
+    )
