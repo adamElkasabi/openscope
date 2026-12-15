@@ -454,7 +454,7 @@ RLS = [
 
 
 def persistence_compat_signature(function: Any) -> str:
-    """Compare original signatures while allowing only the explicit ORM ownership move.
+    """Compare original signatures allowing only explicit ORM and Settings ownership moves.
 
     Aliases retain actual class identity. Their repr necessarily names the canonical
     owner now; do not fake __module__ or mutate function annotations to hide that move.
@@ -478,6 +478,16 @@ def persistence_compat_signature(function: Any) -> str:
             "openscope.api.db." + name,
             value,
         )
+    # Step12b: Settings is the same class at its canonical owner, not a new contract.
+    from openscope.api.settings import Settings as HistoricalSettings
+    from openscope.infrastructure.system.settings import Settings
+
+    assert HistoricalSettings is Settings
+    value = re.sub(
+        r"(?<![\w.])" + re.escape(Settings.__module__ + "." + Settings.__qualname__) + r"(?![\w.])",
+        "openscope.api.settings.Settings",
+        value,
+    )
     return value
 
 

@@ -715,3 +715,21 @@ gate. **12b configuration/middleware and 12c thin feature routers/composition re
 separate gates**; no schema migration/accounting coverage is added. Known root
 facade dataset feedback remains explicit Step 13 debt; Step 15 mixed-test closure
 is still mandatory.
+
+### Step 12b: consumed configuration and middleware owners
+
+Settings/environment/demo-rule configuration now lives in `infrastructure/system/`;
+security-header, demo-limiter, authentication and evidence-body transports live in
+`interfaces/api/middleware/`. The real app consumes those classes directly. The
+original authentication session scope, lookup/projection and in-scope state-write
+sequence now have a native SQLAlchemy adapter, injected through minimal structural
+effect/configuration/state contracts without native API feedback. Old Settings/
+protection exports are aliases; old auth/body classes are constructor-only bridges,
+not second middleware algorithms. Existing patch seams remain live at temporary
+composition. See [CONFIGURATION_MIDDLEWARE.md](../refactoring/CONFIGURATION_MIDDLEWARE.md)
+for genuine pre-edit references, preserved settings/request/order semantics and
+verification limits. **12c thin routers/dependencies/final composition is still a
+separate gate**, and Step 13 must **actually delete** these constructors, modules,
+shims/aliases after consumer migration and deliberate pickle guidance. Root facade
+import closure, Step 14 frontend ownership and Step 15 mixed-test/harness closure
+remain required. No schema migration or new accounting method/coverage is included.

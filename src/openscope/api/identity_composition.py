@@ -17,10 +17,10 @@ from openscope.api import db
 from openscope.api import identity_security as security
 from openscope.api.identity_errors import identity_errors_from_security
 from openscope.api.identity_store import IdentityStores
-from openscope.api.settings import Settings
 from openscope.identity.application.models import IdentityContext
 from openscope.identity.application.ports import User
 from openscope.infrastructure.security import totp
+from openscope.infrastructure.system.settings import Settings
 
 
 class PasswordFunctions:

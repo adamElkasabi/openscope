@@ -22,8 +22,8 @@ from openscope.api.auth import password_hash
 from openscope.api.identity_composition import context
 from openscope.api.identity_security import deliver_mail
 from openscope.api.rls import install
-from openscope.api.settings import Settings
 from openscope.identity.application import provisioning
+from openscope.infrastructure.system.settings import Settings
 from openscope.interfaces.api.schemas.identity import Credentials
 
 

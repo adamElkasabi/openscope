@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, Request, Response
 from sqlalchemy.exc import SQLAlchemyError
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.responses import JSONResponse
 from starlette.types import ASGIApp
 
 from openscope.api import db
@@ -17,10 +14,20 @@ from openscope.api import identity_security as security
 from openscope.api.identity_composition import ResponseCookies, context
 from openscope.api.identity_errors import identity_errors
 from openscope.api.identity_store import identity as identity
-from openscope.api.settings import Settings
 from openscope.identity.application import commands, enrollment, provisioning, recovery
 from openscope.identity.application import sessions as session_use_cases
+from openscope.infrastructure.persistence.sqlalchemy import (
+    authentication as authentication_repository,
+)
 from openscope.infrastructure.security import passwords
+from openscope.infrastructure.system.settings import Settings
+from openscope.interfaces.api.middleware.authentication import COOKIE as COOKIE
+from openscope.interfaces.api.middleware.authentication import PUBLIC as PUBLIC
+from openscope.interfaces.api.middleware.authentication import SELF_SERVICE as SELF_SERVICE
+from openscope.interfaces.api.middleware.authentication import AuthenticationBindings
+from openscope.interfaces.api.middleware.authentication import (
+    AuthMiddleware as NativeAuthMiddleware,
+)
 from openscope.interfaces.api.schemas.identity import ChangePassword as ChangePassword
 from openscope.interfaces.api.schemas.identity import CodeIn as CodeIn
 from openscope.interfaces.api.schemas.identity import Credentials as Credentials
@@ -32,30 +39,7 @@ from openscope.interfaces.api.schemas.identity import Register as Register
 from openscope.interfaces.api.schemas.identity import ResetIn as ResetIn
 from openscope.interfaces.api.schemas.identity import TokenIn as TokenIn
 
-COOKIE = "openscope_session"
 digest = security.digest
-PUBLIC = {
-    "/api/health",
-    "/api/meta",
-    "/api/auth/login",
-    "/api/auth/register",
-    "/api/auth/me",
-    "/api/auth/logout",
-    "/api/openapi.json",
-    "/api/auth/recovery/request",
-    "/api/auth/recovery/complete",
-    "/api/auth/verification/request",
-    "/api/auth/verification/complete",
-    "/api/auth/activate",
-}
-SELF_SERVICE = {
-    "/api/auth/mfa/setup",
-    "/api/auth/mfa/confirm",
-    "/api/auth/mfa/disable",
-    "/api/auth/password",
-    "/api/auth/sessions",
-    "/api/auth/sessions/revoke",
-}
 
 
 def password_hash(password: str, salt: str | None = None) -> str:
@@ -71,70 +55,30 @@ def password_matches(password: str, encoded: str) -> bool:
 _DUMMY_HASH = passwords.DUMMY_HASH
 
 
-class AuthMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app: ASGIApp, database: db.Database, settings: Settings) -> None:
-        super().__init__(app)
-        self.database, self.settings = database, settings
+def middleware_bindings(database: db.Database) -> AuthenticationBindings:
+    """Temporary composition: preserve historical patch seams as late-bound callbacks."""
+    return AuthenticationBindings(
+        throttle=lambda key: security.throttle(database, key, limit=30),
+        load_session=lambda token, verified, state: authentication_repository.load_session(
+            database,
+            token,
+            verified,
+            state,
+            digest=lambda value: digest(value),
+            clock=lambda: time.time(),
+            project=lambda user, session: identity(user, session),
+        ),
+        unavailable_errors=(SQLAlchemyError,),
+    )
 
-    async def dispatch(
-        self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
-        path = request.url.path
-        request.state.tenant_id, request.state.user = "legacy", None
-        request.state.mfa_authenticated = False
-        if not self.settings.auth_enabled or not path.startswith("/api/"):
-            return await call_next(request)
-        if request.method not in ("GET", "HEAD", "OPTIONS"):
-            origin = request.headers.get("origin")
-            allowed = set(self.settings.cors_origins) | {str(request.base_url).rstrip("/")}
-            if (origin and origin not in allowed) or request.headers.get(
-                "sec-fetch-site"
-            ) == "cross-site":
-                return JSONResponse({"detail": "Cross-origin write rejected"}, status_code=403)
-        if path.startswith("/api/auth/") and request.method == "POST":
-            ip = request.client.host if request.client else "unknown"
-            try:
-                allowed_request = security.throttle(self.database, f"identity-ip:{ip}", limit=30)
-            except SQLAlchemyError:
-                return JSONResponse({"detail": "Identity service unavailable"}, status_code=503)
-            if not allowed_request:
-                return JSONResponse(
-                    {"detail": "Too many authentication attempts"},
-                    status_code=429,
-                    headers={"Retry-After": "600"},
-                )
-        token = request.cookies.get(COOKIE)
-        if token and len(token) <= 128:
-            with self.database.sessions() as s:
-                login = s.get(db.LoginSession, digest(token))
-                if login and login.expires_at > time.time():
-                    user = s.get(db.User, login.user_id)
-                    if (
-                        user
-                        and user.is_active
-                        and (user.email_verified or not self.settings.require_verified_email)
-                    ):
-                        request.state.user = identity(user, s)
-                        request.state.tenant_id = user.tenant_id
-                        request.state.mfa_authenticated = login.mfa_authenticated
-        public = path in PUBLIC or path.startswith("/api/supplier-portal/")
-        if not public:
-            if request.state.user is None:
-                return JSONResponse({"detail": "Authentication required"}, status_code=401)
-            needs_mfa = self.settings.require_mfa or request.state.user["mfa_enrolled"]
-            if needs_mfa and not request.state.mfa_authenticated and path not in SELF_SERVICE:
-                return JSONResponse(
-                    {"detail": "MFA enrollment or sign-in is required"}, status_code=403
-                )
-            if (
-                request.state.user["role"] == "viewer"
-                and path not in SELF_SERVICE
-                and request.method not in ("GET", "HEAD", "OPTIONS")
-            ):
-                return JSONResponse({"detail": "Read-only workspace role"}, status_code=403)
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        return response
+
+class AuthMiddleware(NativeAuthMiddleware):
+    """Temporary historical constructor only; HTTP implementation is the native owner."""
+
+    def __init__(self, app: ASGIApp, database: db.Database, settings: Settings) -> None:
+        """Retain the old signature and live database attribute until Step13 deletion."""
+        super().__init__(app, settings, middleware_bindings(database))
+        self.database = database
 
 
 def router(database: db.Database, settings: Settings) -> APIRouter:

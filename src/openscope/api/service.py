@@ -21,7 +21,6 @@ from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import ActivityRecord
 from openscope.api import db
-from openscope.api.settings import Settings
 from openscope.classify.application.classify_ledger import (
     PipelineConfig,
     classify_ledger,
@@ -40,6 +39,7 @@ from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv
 from openscope.infrastructure.files.workspace_uploads import _save_upload as _save_upload
 from openscope.infrastructure.persistence.sqlalchemy import workspace as workspace_repository
+from openscope.infrastructure.system.settings import Settings
 from openscope.interfaces.api.schemas import classification as classification_schemas
 from openscope.interfaces.api.schemas import factors as factors_schemas
 from openscope.interfaces.api.schemas import inventory as inventory_schemas

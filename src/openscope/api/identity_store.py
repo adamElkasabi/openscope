@@ -15,10 +15,10 @@ from sqlalchemy.orm import Session
 from openscope.api import db
 from openscope.api import identity_security as security
 from openscope.api.identity_errors import identity_errors_from_security
-from openscope.api.settings import Settings
 from openscope.identity.application.ports import Action, Store, User
 from openscope.infrastructure.persistence.sqlalchemy.identity import IdentityRepository
 from openscope.infrastructure.persistence.sqlalchemy.identity import identity as identity
+from openscope.infrastructure.system.settings import Settings
 
 
 class IdentityStore(IdentityRepository):

@@ -6,9 +6,9 @@ from typing import cast
 from sqlalchemy.orm import Session
 
 from openscope.api.service import Service
-from openscope.api.settings import Settings
 from openscope.api.supplier_errors import supplier_errors_from_legacy
 from openscope.api.supplier_store import SupplierEvidenceStore, SupplierStore
+from openscope.infrastructure.system.settings import Settings
 from openscope.suppliers.application.evidence_ports import StoredEvidence
 from openscope.suppliers.application.models import EvidenceContext, SupplierContext
 

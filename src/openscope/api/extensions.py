@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 
 from openscope.api import db
 from openscope.api.service import Service
-from openscope.api.settings import Settings
 from openscope.infrastructure.files.pcaf_templates import templates
 from openscope.infrastructure.persistence.pcaf_snapshots import SqlAlchemySnapshotStore
+from openscope.infrastructure.system.settings import Settings
 from openscope.interfaces.api.schemas.xbrl import XbrlOptions as XbrlOptions
 from openscope.pcaf.application import snapshots
 from openscope.pcaf.application.ports import FrozenValuationConflict

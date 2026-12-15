@@ -15,7 +15,6 @@ from sqlalchemy.orm import Session
 
 from openscope.api import db
 from openscope.api.identity_errors import identity_errors
-from openscope.api.settings import Settings
 from openscope.identity.domain.policies import (
     IdentityConfigurationError,
     action_expiry,
@@ -27,6 +26,7 @@ from openscope.infrastructure.mail import smtp
 from openscope.infrastructure.persistence.sqlalchemy import identity_security as persistence
 from openscope.infrastructure.persistence.sqlalchemy import outbox
 from openscope.infrastructure.security import identity_secrets, totp
+from openscope.infrastructure.system.settings import Settings
 
 
 def cipher(settings: Settings) -> Fernet:

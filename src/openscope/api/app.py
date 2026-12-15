@@ -29,14 +29,18 @@ from sqlalchemy.orm.exc import StaleDataError
 from openscope import __version__
 from openscope.accounting.domain.energy import GridMix
 from openscope.api import db
-from openscope.api.auth import AuthMiddleware
+from openscope.api.auth import middleware_bindings
 from openscope.api.auth import router as auth_router
-from openscope.api.protection import SecurityHeadersMiddleware, WriteRateLimitMiddleware
 from openscope.api.service import NotFound, Service
-from openscope.api.settings import Settings
 from openscope.infrastructure.persistence.sqlalchemy import workspace as workspace_repository
 from openscope.infrastructure.serialization import disclosure
 from openscope.infrastructure.serialization import planning_targets as target_renderers
+from openscope.infrastructure.system.settings import Settings
+from openscope.interfaces.api.middleware.authentication import AuthMiddleware
+from openscope.interfaces.api.middleware.protection import (
+    SecurityHeadersMiddleware,
+    WriteRateLimitMiddleware,
+)
 from openscope.interfaces.api.schemas import classification as classification_schemas
 from openscope.interfaces.api.schemas import disclosure as disclosure_schemas
 from openscope.interfaces.api.schemas import factors as factors_schemas
@@ -81,10 +85,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.service = service
     app.state.database = database
 
-    from openscope.api.supplier_evidence import EvidenceBodyLimit
+    from openscope.api import supplier_evidence
+    from openscope.interfaces.api.middleware.evidence import EvidenceBodyLimit
 
-    app.add_middleware(EvidenceBodyLimit)
-    app.add_middleware(AuthMiddleware, database=database, settings=settings)
+    app.add_middleware(EvidenceBodyLimit, file_limit=lambda: supplier_evidence.FILE_LIMIT)
+    app.add_middleware(AuthMiddleware, settings=settings, bindings=middleware_bindings(database))
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(SecurityHeadersMiddleware, frame_ancestors=settings.frame_ancestors)
     if settings.public_demo:

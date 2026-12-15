@@ -44,7 +44,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | Identity/API authentication and management | 9a policies, 9b application use cases and 9c concrete security/mail adapters complete; SQL worker and persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md), [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) and [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md) |
 | Supplier workflow/evidence/incorporation | 10a allocation policy, 10b lifecycle/incorporation and 10c evidence/scanner extraction gated; reuse canonical 9c mail/crypto; scanner/outbox SQL and final API/composition remain Steps 11/12; see [SUPPLIER_ADAPTERS.md](SUPPLIER_ADAPTERS.md) |
 | Persistence, RLS and service orchestration | 11a foundations, 11b consumed repositories/workers and 11c workspace Service orchestration/persistence gated; no hidden schema migration; see [PERSISTENCE_FOUNDATIONS.md](PERSISTENCE_FOUNDATIONS.md) [PERSISTENCE_REPOSITORIES_WORKERS.md](PERSISTENCE_REPOSITORIES_WORKERS.md) and [SERVICE_ORCHESTRATION.md](SERVICE_ORCHESTRATION.md) |
-| API transport/configuration/routers/composition | 12a feature-owned HTTP DTOs extracted and separately gated; 12b configuration/middleware and 12c thin routers/composition remain; see [HTTP_TRANSPORT_DTOS.md](HTTP_TRANSPORT_DTOS.md) |
+| API transport/configuration/routers/composition | 12a feature-owned HTTP DTOs and 12b consumed configuration/middleware separately gated; 12c thin routers/composition remains; see [HTTP_TRANSPORT_DTOS.md](HTTP_TRANSPORT_DTOS.md) and [CONFIGURATION_MIDDLEWARE.md](CONFIGURATION_MIDDLEWARE.md) |
 | Remaining importers/`io.py`, CLI/entry points and shim deletion | Step 13, independently gated substeps |
 | Angular feature ownership, transport/state/presentation and strict tooling | 14a–14i |
 | Test/harness/CI/documentation closure | Step 15 |
@@ -128,3 +128,19 @@ pass independently; the temporary Service is not final composition. Existing roo
 facade dataset import feedback remains Step 13 debt, and no remaining mixed flat
 test closure is claimed before Step 15. No accounting method/coverage or schema
 migration accompanies this transport extraction.
+
+
+## Configuration and middleware bridges require actual deletion
+
+12b gives Settings and request middleware actual native owners and a consumed
+native authentication lookup adapter; see
+[CONFIGURATION_MIDDLEWARE.md](CONFIGURATION_MIDDLEWARE.md). Historical Settings/
+protection exports are identity aliases, while auth/body classes preserve only
+old constructors and inherit native request handling. `api/auth.middleware_bindings`
+and the file-limit callback still compose live old seams temporarily. 12c must
+move final composition/dependencies and thin routers; Step 13 must migrate
+remaining consumers and **delete** these constructor bridges, old settings/
+protection modules and superseded exports. Historical class-pickle support is
+intermediate, not permanent. Existing root dataset facade feedback and remaining
+mixed flat tests still require actual Step 13/15 closure. No schema/accounting
+coverage change is hidden in this gate.

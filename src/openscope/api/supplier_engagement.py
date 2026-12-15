@@ -20,7 +20,6 @@ from openscope.api.identity_security import digest, throttle
 from openscope.api.identity_security import encrypt as encrypt
 from openscope.api.identity_security import mail_ready as mail_ready
 from openscope.api.service import Service
-from openscope.api.settings import Settings
 from openscope.api.supplier_composition import EvidenceBindings, evidence_context
 from openscope.api.supplier_composition import context as supplier_context
 from openscope.api.supplier_errors import supplier_errors
@@ -36,6 +35,7 @@ from openscope.api.supplier_inventory import prepare as prepare
 from openscope.api.supplier_inventory import save_snapshot as save_snapshot
 from openscope.api.supplier_inventory import snapshots as snapshots
 from openscope.infrastructure.persistence.sqlalchemy import suppliers as repository
+from openscope.infrastructure.system.settings import Settings
 from openscope.interfaces.api.schemas.supplier_allocation import (
     Allocation,
     Apply,
