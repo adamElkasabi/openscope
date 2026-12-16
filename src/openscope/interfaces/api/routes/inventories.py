@@ -1,0 +1,76 @@
+"""Inventories HTTP routes; preserve original signatures, decorators and response semantics."""
+
+from typing import Annotated, Literal
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    UploadFile,
+)
+from sqlalchemy.orm import Session
+
+from openscope.interfaces.api.dependencies import WorkspaceBindings
+from openscope.interfaces.api.schemas import inventory as inventory_schemas
+
+
+def router(bindings: WorkspaceBindings) -> APIRouter:
+    """Build this feature's routes over explicit existing service/session/effect bindings."""
+    service, settings = bindings.service, bindings.settings
+    SessionDep = Annotated[Session, Depends(bindings.get_session)]
+    read_upload = bindings.read_upload
+    api = APIRouter(prefix="/api")
+
+    @api.get("/inventories", tags=["inventories"])
+    def list_inventories(session: SessionDep) -> list[inventory_schemas.InventoryOut]:
+        rows = bindings.inventory_listing(session)
+        return [service.inventory_out(r) for r in rows]
+
+    @api.post("/inventories", status_code=201, tags=["inventories"])
+    async def create_inventory(
+        session: SessionDep,
+        file: Annotated[UploadFile, File(description="Activities CSV")],
+        name: Annotated[str, Form(min_length=1, max_length=200)],
+        gwp_set: Annotated[Literal["AR5", "AR6"], Form()] = "AR6",
+        reporting_year: Annotated[int | None, Form()] = None,
+        derive_cat3: Annotated[bool, Form()] = False,
+    ) -> inventory_schemas.InventoryDetail:
+        content = await read_upload(file)
+        row = service.create_inventory_from_csv(
+            session,
+            content,
+            name=name,
+            gwp_set=gwp_set,
+            reporting_year=reporting_year,
+            derive_cat3=derive_cat3,
+        )
+        return service.inventory_out(row, detail=True)  # type: ignore[return-value]
+
+    @api.get("/inventories/{inventory_id}", tags=["inventories"])
+    def get_inventory(inventory_id: int, session: SessionDep) -> inventory_schemas.InventoryDetail:
+        row = service.get_inventory(session, inventory_id)
+        return service.inventory_out(row, detail=True)  # type: ignore[return-value]
+
+    @api.get("/inventories/{inventory_id}/lines", tags=["inventories"])
+    def inventory_lines(
+        inventory_id: int,
+        session: SessionDep,
+        scope: Annotated[int | None, Query(ge=1, le=3)] = None,
+    ) -> list[inventory_schemas.LineOut]:
+        inv = service.get_inventory(session, inventory_id)
+        return [service.line_out(r) for r in inv.lines if scope is None or r.scope == scope]
+
+    @api.delete("/inventories/{inventory_id}", status_code=204, tags=["inventories"])
+    def delete_inventory(inventory_id: int, session: SessionDep) -> None:
+        if settings.public_demo:
+            raise HTTPException(403, "Deleting is disabled in the public demo")
+        if bindings.inventory_protected(session, inventory_id):
+            raise HTTPException(
+                409, "Supplier incorporation history protects this inventory; use reversal"
+            )
+        bindings.delete_inventory(session, inventory_id)
+
+    return api

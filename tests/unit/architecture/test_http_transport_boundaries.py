@@ -120,7 +120,11 @@ def test_production_consumers_do_not_import_legacy_dtos_and_core_has_no_http_fee
             if node.module == "openscope.api":
                 assert "schemas" not in {a.name for a in node.names}
             if node.module and node.module.startswith("openscope.interfaces"):
-                assert path.is_relative_to(root / "api") or path.is_relative_to(root / "interfaces")
+                assert (
+                    path.is_relative_to(root / "api")
+                    or path.is_relative_to(root / "interfaces")
+                    or path == root / "bootstrap.py"  # Single explicit composition root, not core.
+                )
                 count += 1
     assert count >= 50  # explicit compatibility exports plus actual consumers
 

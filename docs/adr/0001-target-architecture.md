@@ -733,3 +733,26 @@ separate gate**, and Step 13 must **actually delete** these constructors, module
 shims/aliases after consumer migration and deliberate pickle guidance. Root facade
 import closure, Step 14 frontend ownership and Step 15 mixed-test/harness closure
 remain required. No schema migration or new accounting method/coverage is included.
+
+### Step 12c: thin native feature routers and the consumed composition root
+
+All 68 HTTP operations (67 handlers) now belong to eleven native
+`interfaces/api/routes/` feature factories. A single `bootstrap.create_app` composes
+them with native dependency/error/static owners and the existing adapters/use
+cases; both lazy ASGI import paths export that same factory. Docker's source
+entrypoint and OpenAPI generation consume the native entry. The real app no longer
+uses the three old router factories, and native routes import neither old API nor
+Settings/bootstrap and issue no SQL/transaction/file-read calls. The original
+session/upload/capability, construction/middleware/route order, exceptions, schema
+and SPA/lazy lifecycle behavior remain independently referenced. See
+[ROUTING_COMPOSITION.md](../refactoring/ROUTING_COMPOSITION.md).
+
+This completes Step 12's separately gated transport/configuration/router assembly
+moves, **not Step 13 deletion or total facade/import closure**. The explicit old
+Service and identity/supplier effect providers are still temporary, consumed
+compatibility composition, not claimed pure/canonical final adapters. Step 13 must
+migrate/close their remaining implementation/consumer/importer/root feedback and
+**actually delete** old app/error/router/constructor/module/alias bridges, with
+public import/pickle guidance. No permanent shims, schema migration or additional
+accounting coverage are authorized. Step 14 frontend ownership and Step 15 actual
+mixed-test/harness/lifecycle closure stay mandatory.

@@ -34,4 +34,4 @@ ENV PORT=8000
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s \
   CMD python -c "import os, urllib.request as u; u.urlopen('http://localhost:%s/api/health' % os.environ['PORT'])"
-CMD ["sh", "-c", "exec uvicorn openscope.api.app:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "exec uvicorn openscope.interfaces.api.app:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]

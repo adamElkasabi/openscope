@@ -111,7 +111,7 @@ assert not any(n in sys.modules for n in ['fastapi','sqlalchemy','smtplib','cryp
 
 
 def test_migrated_handlers_only_adapt_transport_and_delegate() -> None:
-    spec = importlib.util.find_spec("openscope.api.supplier_engagement")
+    spec = importlib.util.find_spec("openscope.interfaces.api.routes.suppliers")
     assert spec is not None and spec.origin is not None
     tree = ast.parse(Path(spec.origin).read_text())
     router = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "router")

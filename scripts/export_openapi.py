@@ -5,8 +5,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from openscope.api.app import create_app
-from openscope.api.settings import Settings
+from openscope.infrastructure.system.settings import Settings
+from openscope.interfaces.api.app import create_app
 
 out = Path(sys.argv[1] if len(sys.argv) > 1 else "openapi.json")
 with tempfile.TemporaryDirectory() as d:

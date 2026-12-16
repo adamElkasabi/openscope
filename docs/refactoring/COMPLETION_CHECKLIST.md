@@ -44,7 +44,7 @@ accidental shims and are not deleted indiscriminately. No deletion is claimed no
 | Identity/API authentication and management | 9a policies, 9b application use cases and 9c concrete security/mail adapters complete; SQL worker and persistence/API bridges remain for Steps 11/12; see [IDENTITY_POLICIES.md](IDENTITY_POLICIES.md), [IDENTITY_APPLICATION.md](IDENTITY_APPLICATION.md) and [IDENTITY_ADAPTERS.md](IDENTITY_ADAPTERS.md) |
 | Supplier workflow/evidence/incorporation | 10a allocation policy, 10b lifecycle/incorporation and 10c evidence/scanner extraction gated; reuse canonical 9c mail/crypto; scanner/outbox SQL and final API/composition remain Steps 11/12; see [SUPPLIER_ADAPTERS.md](SUPPLIER_ADAPTERS.md) |
 | Persistence, RLS and service orchestration | 11a foundations, 11b consumed repositories/workers and 11c workspace Service orchestration/persistence gated; no hidden schema migration; see [PERSISTENCE_FOUNDATIONS.md](PERSISTENCE_FOUNDATIONS.md) [PERSISTENCE_REPOSITORIES_WORKERS.md](PERSISTENCE_REPOSITORIES_WORKERS.md) and [SERVICE_ORCHESTRATION.md](SERVICE_ORCHESTRATION.md) |
-| API transport/configuration/routers/composition | 12a feature-owned HTTP DTOs and 12b consumed configuration/middleware separately gated; 12c thin routers/composition remains; see [HTTP_TRANSPORT_DTOS.md](HTTP_TRANSPORT_DTOS.md) and [CONFIGURATION_MIDDLEWARE.md](CONFIGURATION_MIDDLEWARE.md) |
+| API transport/configuration/routers/composition | 12a DTOs, 12b consumed configuration/middleware and 12c native feature routes/dependencies/composition separately gated; Step 13 actual compatibility/facade closure remains; see [HTTP_TRANSPORT_DTOS.md](HTTP_TRANSPORT_DTOS.md), [CONFIGURATION_MIDDLEWARE.md](CONFIGURATION_MIDDLEWARE.md) and [ROUTING_COMPOSITION.md](ROUTING_COMPOSITION.md) |
 | Remaining importers/`io.py`, CLI/entry points and shim deletion | Step 13, independently gated substeps |
 | Angular feature ownership, transport/state/presentation and strict tooling | 14a–14i |
 | Test/harness/CI/documentation closure | Step 15 |
@@ -144,3 +144,21 @@ protection modules and superseded exports. Historical class-pickle support is
 intermediate, not permanent. Existing root dataset facade feedback and remaining
 mixed flat tests still require actual Step 13/15 closure. No schema/accounting
 coverage change is hidden in this gate.
+
+
+## Step 12c is not a waiver of Step 13 closure
+
+Native routes/dependencies/error/static owners and `bootstrap.create_app` now own
+the real HTTP assembly; the old app/auth/extension/supplier router factories do
+not contain endpoint implementations. The real app consumes the eleven native
+features directly, not those historical factories. See
+[ROUTING_COMPOSITION.md](ROUTING_COMPOSITION.md). Old Service and identity/supplier
+context/store/security effect providers still bridge already extracted use cases
+and repositories. Step 13 must close their remaining canonical implementation/
+consumer/importer/CLI/root feedback and **delete** the old modules, constructor
+bridges, aliases and superseded entrypoints—not simply add more compatibility
+wrappers. Settings/protection/schema/db/RLS exports, app/error/router entries and
+historical pickle support remain temporary. Native source Docker/OpenAPI entrypoint
+migration is not a claim of running Docker. Existing mixed flat tests and framework
+resource/lifecycle cleanup still require actual Step 15 closure; frontend source
+ownership remains Step 14. No schema/accounting coverage work is included here.

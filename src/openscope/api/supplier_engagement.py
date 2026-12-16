@@ -7,10 +7,10 @@ import time
 from collections.abc import Callable, Iterator
 from datetime import UTC as UTC
 from datetime import datetime as datetime
-from typing import Annotated, Any, cast
+from typing import Any, cast
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -36,11 +36,7 @@ from openscope.api.supplier_inventory import save_snapshot as save_snapshot
 from openscope.api.supplier_inventory import snapshots as snapshots
 from openscope.infrastructure.persistence.sqlalchemy import suppliers as repository
 from openscope.infrastructure.system.settings import Settings
-from openscope.interfaces.api.schemas.supplier_allocation import (
-    Allocation,
-    Apply,
-    Reverse,
-)
+from openscope.interfaces.api.routes.suppliers import SupplierBindings
 from openscope.interfaces.api.schemas.supplier_engagement import Delivery as Delivery
 from openscope.interfaces.api.schemas.supplier_engagement import Model as Model
 from openscope.interfaces.api.schemas.supplier_engagement import Number as Number
@@ -50,12 +46,7 @@ from openscope.interfaces.api.schemas.supplier_engagement import (
     SupplierSubmission as SupplierSubmission,
 )
 from openscope.interfaces.api.schemas.supplier_engagement import Text as Text
-from openscope.suppliers.application import commands
 from openscope.suppliers.application import evidence as evidence_cases
-from openscope.suppliers.application import incorporation as incorporation_cases
-from openscope.suppliers.application import requests as request_cases
-from openscope.suppliers.application import submissions as submission_cases
-from openscope.suppliers.application.models import EvidenceContext, SupplierContext
 
 
 def event(
@@ -138,187 +129,39 @@ def download(row: db.SupplierEvidence, settings: Settings) -> Response:
     )
 
 
+def route_bindings(
+    database: db.Database,
+    service: Service,
+    get_session: Callable[..., Iterator[Session]],
+    settings: Settings,
+) -> SupplierBindings:
+    """Temporary live old helper bindings; delete after Step13 consumer migration."""
+    from openscope.interfaces.api.dependencies import supplier_portal
+
+    return SupplierBindings(
+        get_session,
+        supplier_portal(
+            database,
+            throttle=lambda key, **kw: throttle(database, key, **kw),
+            digest=lambda value: digest(value),
+            clock=lambda: time.time(),
+        ),
+        lambda session: supplier_context(session, service, settings, legacy=sys.modules[__name__]),
+        lambda session: evidence_context(session, service, settings, legacy=sys.modules[__name__]),
+        lambda request: actor(request),
+        lambda session, request_id: owned(session, request_id),
+        lambda session, row, ids: attached(session, row, ids),
+        lambda row: download(row, settings),
+    )
+
+
 def router(
     database: db.Database,
     service: Service,
     get_session: Callable[..., Iterator[Session]],
     settings: Settings,
 ) -> APIRouter:
-    api = APIRouter(tags=["supplier engagement"])
-    SessionDep = Annotated[Session, Depends(get_session)]
+    """Temporary historical factory signature; no endpoint or dependency implementation."""
+    from openscope.interfaces.api.routes.suppliers import router as native_router
 
-    def _context(session: Session) -> SupplierContext:
-        return supplier_context(session, service, settings, legacy=sys.modules[__name__])
-
-    def _evidence_context(session: Session) -> EvidenceContext:
-        return evidence_context(session, service, settings, legacy=sys.modules[__name__])
-
-    @api.post("/supplier-requests", status_code=201)
-    def invite(body: SupplierInvite, session: SessionDep, request: Request) -> dict[str, Any]:
-        with supplier_errors():
-            return request_cases.invite(
-                _context(session),
-                commands.Invite(
-                    body.supplier,
-                    body.email,
-                    body.reporting_year,
-                    body.expires_in_days,
-                    body.delivery,
-                ),
-                lambda: actor(request),
-            )
-
-    @api.get("/supplier-requests")
-    def requests(session: SessionDep) -> list[dict[str, Any]]:
-        with supplier_errors():
-            return request_cases.requests(_context(session))
-
-    @api.get("/supplier-requests/{request_id}/history")
-    def history(request_id: int, session: SessionDep) -> list[dict[str, Any]]:
-        with supplier_errors():
-            return request_cases.history(_context(session), request_id)
-
-    @api.post("/supplier-requests/{request_id}/delivery")
-    def redeliver(
-        request_id: int, body: Delivery, session: SessionDep, request: Request
-    ) -> dict[str, Any]:
-        with supplier_errors():
-            return request_cases.redeliver(
-                _context(session),
-                request_id,
-                commands.Delivery(body.expires_in_days, body.delivery),
-                lambda: actor(request),
-            )
-
-    @api.post("/supplier-requests/{request_id}/revoke")
-    def revoke(request_id: int, session: SessionDep, request: Request) -> dict[str, Any]:
-        with supplier_errors():
-            return request_cases.revoke(_context(session), request_id, lambda: actor(request))
-
-    @api.post("/supplier-requests/{request_id}/review")
-    def review(
-        request_id: int, body: SupplierReview, session: SessionDep, request: Request
-    ) -> dict[str, Any]:
-        with supplier_errors():
-            return submission_cases.review(
-                _context(session),
-                request_id,
-                commands.Review(
-                    body.decision, body.note, body.submission_id, body.expected_version
-                ),
-                lambda: actor(request),
-            )
-
-    @api.get("/supplier-requests/{request_id}/evidence")
-    def files(request_id: int, session: SessionDep) -> list[dict[str, Any]]:
-        with supplier_errors():
-            return evidence_cases.files(_evidence_context(session), request_id)
-
-    @api.get("/supplier-requests/{request_id}/evidence/{file_id}/download")
-    def internal_download(request_id: int, file_id: str, session: SessionDep) -> Response:
-        row = owned(session, request_id)
-        file = attached(session, row, [file_id])[0]
-        return download(file, settings)
-
-    def portal_session(
-        request: Request, authorization: Annotated[str | None, Header()] = None
-    ) -> Iterator[tuple[Session, db.SupplierRequest]]:
-        if not authorization or not authorization.startswith("Bearer "):
-            raise HTTPException(401, "Supplier invitation token required")
-        token = authorization[7:]
-        if not token or len(token) > 128:
-            raise HTTPException(404, "Invitation unavailable")
-        ip = request.client.host if request.client else "unknown"
-        if not throttle(database, f"supplier-ip:{ip}", limit=240) or not throttle(
-            database, f"supplier-token:{digest(token)}", limit=120
-        ):
-            raise HTTPException(
-                429, "Supplier request limit reached", headers={"Retry-After": "600"}
-            )
-        with database.sessions() as s:
-            capability = s.get(db.SupplierCapability, digest(token))
-            if capability is None:
-                raise HTTPException(404, "Invitation expired, revoked or invalid")
-            db.bind_tenant(s, capability.tenant_id)
-            row = s.get(db.SupplierRequest, capability.request_id)
-            if row is None or row.status == "revoked" or row.expires_at <= time.time():
-                raise HTTPException(404, "Invitation expired, revoked or invalid")
-            yield s, row
-
-    PortalDep = Annotated[tuple[Session, db.SupplierRequest], Depends(portal_session)]
-
-    @api.get("/supplier-portal/request", tags=["supplier portal"])
-    def portal_get(pair: PortalDep) -> dict[str, Any]:
-        s, row = pair
-        with supplier_errors():
-            return submission_cases.portal_get(_context(s), row)
-
-    @api.post("/supplier-portal/evidence", status_code=201, tags=["supplier portal"])
-    async def upload(pair: PortalDep, file: Annotated[UploadFile, File()]) -> dict[str, Any]:
-        s, row = pair
-        with supplier_errors():
-            return await evidence_cases.upload(_evidence_context(s), row, file)
-
-    @api.get("/supplier-portal/evidence/{file_id}/download", tags=["supplier portal"])
-    def portal_download(file_id: str, pair: PortalDep) -> Response:
-        s, row = pair
-        return download(attached(s, row, [file_id])[0], settings)
-
-    @api.post("/supplier-portal/evidence/{file_id}/withdraw", tags=["supplier portal"])
-    def withdraw(file_id: str, pair: PortalDep) -> dict[str, Any]:
-        s, row = pair
-        with supplier_errors():
-            return evidence_cases.withdraw(_evidence_context(s), row, file_id)
-
-    @api.post("/supplier-portal/request", tags=["supplier portal"])
-    def portal_submit(body: SupplierSubmission, pair: PortalDep) -> dict[str, Any]:
-        s, row = pair
-        with supplier_errors():
-            return submission_cases.submit(
-                _context(s),
-                row,
-                commands.Submission(
-                    body.model_dump(mode="json"),
-                    body.period_start,
-                    body.period_end,
-                    list(body.evidence_ids),
-                ),
-            )
-
-    @api.post("/supplier-requests/{request_id}/incorporation/preview")
-    def preview(request_id: int, body: Allocation, session: SessionDep) -> dict[str, Any]:
-        with supplier_errors():
-            return incorporation_cases.preview(
-                _context(session),
-                request_id,
-                commands.Allocation(body.inventory_id, body.model_dump(mode="json")),
-            )
-
-    @api.post("/supplier-requests/{request_id}/incorporation", status_code=201)
-    def incorporate(
-        request_id: int, body: Apply, session: SessionDep, request: Request
-    ) -> dict[str, Any]:
-        with supplier_errors():
-            return incorporation_cases.apply(
-                _context(session),
-                request_id,
-                commands.Allocation(
-                    body.inventory_id, body.model_dump(mode="json", exclude={"preview_token"})
-                ),
-                body.preview_token,
-                lambda: actor(request),
-            )
-
-    @api.post("/supplier-requests/{request_id}/incorporation/reverse", status_code=201)
-    def reverse(
-        request_id: int, body: Reverse, session: SessionDep, request: Request
-    ) -> dict[str, Any]:
-        with supplier_errors():
-            return incorporation_cases.reverse(
-                _context(session),
-                request_id,
-                commands.Reverse(body.inventory_id, body.incorporation_event_id, body.reason),
-                lambda: actor(request),
-            )
-
-    return api
+    return native_router(route_bindings(database, service, get_session, settings))
