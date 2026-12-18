@@ -13,7 +13,7 @@ from openscope.cli import main
 from openscope.energy import energy_mix
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
-from openscope.importers import eea
+from openscope.infrastructure.files.factor_importers import eea
 from openscope.inventory import Inventory
 from openscope.shared.errors import FactorError
 from openscope.shared.reporting import Scope, Scope2Method

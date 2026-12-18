@@ -13,7 +13,7 @@ from openscope.energy import MIX_GRID, MIX_RESIDUAL, MIX_STATED, GridMix, energy
 from openscope.engine import Calculator
 from openscope.factors import FactorRegistry
 from openscope.factors.domain.models import EmissionFactor
-from openscope.importers import aib
+from openscope.infrastructure.files.factor_importers import aib
 from openscope.inventory import Inventory
 from openscope.shared.errors import FactorError
 from openscope.shared.reporting import Scope, Scope2Method

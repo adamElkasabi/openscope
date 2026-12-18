@@ -156,7 +156,7 @@ def cmd_datasets(args: argparse.Namespace) -> int:
 
 
 def cmd_import_desnz(args: argparse.Namespace) -> int:
-    from openscope.importers import desnz
+    from openscope.infrastructure.files.factor_importers import desnz
 
     report = desnz.read_workbook(args.workbook, args.year)
     reg = FactorRegistry(report.factors)
@@ -181,7 +181,7 @@ def cmd_import_desnz(args: argparse.Namespace) -> int:
 
 
 def cmd_import_aib(args: argparse.Namespace) -> int:
-    from openscope.importers import aib
+    from openscope.infrastructure.files.factor_importers import aib
 
     report = aib.read_workbook(args.workbook, args.year)
     reg = FactorRegistry(report.factors)
@@ -208,7 +208,7 @@ def cmd_import_aib(args: argparse.Namespace) -> int:
 
 
 def cmd_import_eea(args: argparse.Namespace) -> int:
-    from openscope.importers import eea
+    from openscope.infrastructure.files.factor_importers import eea
 
     report = eea.read_json(args.json_file, args.first_year)
     reg = FactorRegistry(report.factors)
@@ -238,7 +238,7 @@ def _spend_factors(reg: FactorRegistry) -> list[EmissionFactor]:
 
 
 def cmd_import_useeio(args: argparse.Namespace) -> int:
-    from openscope.importers import useeio
+    from openscope.infrastructure.files.factor_importers import useeio
 
     report = useeio.import_factors(args.by_ghg, args.co2e)
     reg = FactorRegistry(report.factors)

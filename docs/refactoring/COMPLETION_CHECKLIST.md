@@ -177,3 +177,21 @@ followed by actual deletion of all other superseded modules/constructors/aliases
 13a deliberately preserves the existing mixed inventory/I/O/CLI test file and all
 its assertions; Step 15 still cannot pass with flat mixed tests remaining. Step 14
 frontend ownership is unchanged. **Do not mark Step 13 complete yet.**
+
+## Step 13b progress: provider package actually deleted
+
+After 13a's actual `io.py` removal, **13b deletes `src/openscope/importers/`** and
+all four child modules, moving consumed local provider adapters to
+`infrastructure/files/factor_importers/`. CLI and six existing test consumers use
+canonical imports; source/wheel negative imports and deliberate old callable/report
+pickle failures protect actual deletion. The optional `openscope[importers]` extra
+is retained; it is not an old Python path. See
+[PROVIDER_IMPORTERS.md](PROVIDER_IMPORTERS.md). Numerical/provider interpretation,
+resource files and all existing test assertions are preserved.
+
+**Step 13 is still not complete.** Remaining CLI/facade/entrypoint/root dataset and
+Service/identity/supplier/effect/helper/adapter consumer closure must be independently
+gated, then the remaining enumerated compatibility paths actually deleted—not
+renamed into permanent wrappers. Existing flat provider/energy/Category 3 tests
+change only imports here; their proper mixed-layout/harness/lifecycle closure stays
+mandatory Step 15, not falsely completed by bulk relocation. Step 14 is unchanged.

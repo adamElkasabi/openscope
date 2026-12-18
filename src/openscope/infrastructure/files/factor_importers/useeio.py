@@ -73,6 +73,8 @@ class _Commodity:
 
 @dataclass
 class ImportReport:
+    """Retain ordered factors and the original per-gas/reconciliation diagnostics."""
+
     factors: list[EmissionFactor]
     per_gas: int = 0
     total_only: int = 0
@@ -92,6 +94,7 @@ def _read(path: Path) -> list[dict[str, str]]:
 def import_factors(
     by_ghg: str | Path, co2e: str | Path | None = None, *, year: int = 2022
 ) -> ImportReport:
+    """Read local EPA CSV inputs with the original gas mapping and reconciliation policy."""
     commodities: dict[str, _Commodity] = {}
     report = ImportReport(factors=[])
 

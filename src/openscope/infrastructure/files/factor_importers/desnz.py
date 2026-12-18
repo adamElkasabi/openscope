@@ -28,7 +28,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from openscope.factors.domain.models import EmissionFactor, FactorStatus
 from openscope.shared.errors import FactorError
@@ -95,6 +95,8 @@ class _Group:
 
 @dataclass
 class ImportReport:
+    """Retain parsed factors, skipped rows and original gas/energy/biogenic/link counters."""
+
     factors: list[EmissionFactor]
     skipped_energy_rows: int = 0
     skipped_unknown_unit: dict[str, int] = field(default_factory=dict)
@@ -109,7 +111,7 @@ def _gwp_basis(level1: str) -> str:
     return "AR4" if level1.strip().lower() == "wtt- bioenergy" else "AR5"
 
 
-def _clean(v: Any) -> str:
+def _clean(v: object) -> str:
     return "" if v is None else str(v).strip()
 
 
@@ -370,7 +372,23 @@ def read_workbook(path: str | Path, year: int | None = None) -> ImportReport:
         wb.close()
 
 
-def _detect_year(wb: Any) -> int:
+class _YearSheet(Protocol):
+    """Only the leading cell rows consumed by year detection."""
+
+    def iter_rows(self, *, max_row: int, values_only: bool) -> Iterable[Sequence[object]]:
+        """Expose the existing leading-row read without constructing or owning a workbook."""
+        ...
+
+
+class _YearWorkbook(Protocol):
+    """Only named-sheet access consumed by year detection."""
+
+    def __getitem__(self, key: str) -> _YearSheet:
+        """Return the same open sheet; lifetime stays with the reader's finally boundary."""
+        ...
+
+
+def _detect_year(wb: _YearWorkbook) -> int:
     for row in wb[SHEET].iter_rows(max_row=10, values_only=True):
         for cell in row:
             if m := re.search(r"GHG Conversion Factor (\d{4})", _clean(cell)):

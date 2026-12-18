@@ -775,3 +775,22 @@ and remaining Service/identity/supplier/native adapter/consumer/root import clos
 then actual remaining compatibility-module/constructor/alias deletions still need
 independent gates. The remaining flat mixed tests require Step 15 ownership closure;
 no accounting/data/schema change, release publication or permanent shim is added.
+
+### Step 13b: actual provider-package deletion and canonical local-file owners
+
+AIB/DESNZ/EEA/USEEIO adapters now live in
+`infrastructure/files/factor_importers/`; the whole old `importers/` package and
+four child paths are **deleted**, not aliased. CLI/six existing test consumers and
+README/methodology source links migrate; the optional `openscope[importers]` extra
+remains. Complete-module executable AST preservation and genuine pre-edit synthetic
+reports/workbooks/CLI byte/error references protect provider interpretations,
+provenance, year/mix/reconciliation/upstream policies and finally-close boundaries.
+Old callable/report pickles deliberately fail with the removed imports; see
+[PROVIDER_IMPORTERS.md](../refactoring/PROVIDER_IMPORTERS.md) for explicit trusted
+migration and limits. Existing infrastructure D/ANN applies without exemptions.
+
+**This completes only 13b, not Step 13.** Thin CLI/facade/entrypoints, root dataset
+feedback, remaining Service/identity/supplier/native adapter/effect/consumer closure
+and actual remaining shim/constructor/module/alias deletions need independent gates.
+No schema, accounting method/coverage, factor asset, published release or mixed-test
+closure is bundled. Step 14/15 ownership and harness/lifecycle work remain mandatory.

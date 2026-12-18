@@ -100,7 +100,7 @@ renewables included. The emissions come from the national GHG inventories, which
   autoproducers, and the AIB values are combustion CO2 only.
 
 The importer reads the figure's JSON from the EEA website's content API (URL in
-`importers/eea.py`) and keeps 2015 onwards.
+`infrastructure/files/factor_importers/eea.py`) and keeps 2015 onwards.
 
 ### EU electricity: AIB European Residual Mixes
 

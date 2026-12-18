@@ -269,7 +269,7 @@ Agency's GHG intensity of electricity generation for the 27 Member States and th
 average, 2015–2025 (g CO2e/kWh, generation-based; 2025 is an EEA early estimate). Use it as
 the location-based factor: `EEA-DE` resolves to the year of each activity. The EEA allows
 reuse with acknowledgement; refresh it with `openscope import-eea` (see
-[`importers/eea.py`](src/openscope/importers/eea.py) for the JSON source). Pair it with the
+[`infrastructure/files/factor_importers/eea.py`](src/openscope/infrastructure/files/factor_importers/eea.py) for the JSON source). Pair it with the
 AIB residual mix for market-based figures.
 
 **Factor editions matched to the year.** DESNZ publishes a new edition every June, and an

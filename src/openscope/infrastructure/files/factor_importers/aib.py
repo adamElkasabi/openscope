@@ -56,6 +56,8 @@ _COUNTRY = re.compile(r"^[A-Z]{2}$")
 
 @dataclass
 class ImportReport:
+    """Retain ordered factors and the original residual/production/mix diagnostics."""
+
     factors: list[EmissionFactor]
     residual: int = 0
     production: int = 0
@@ -64,7 +66,7 @@ class ImportReport:
     mix_not_reconciled: list[str] = field(default_factory=list)
 
 
-def _number(v: Any) -> float | None:
+def _number(v: object) -> float | None:
     """A cell as a number; ``"9.78%"`` becomes 0.0978. ``NA`` and blanks are None."""
     if v is None or isinstance(v, bool):
         return None
@@ -79,7 +81,7 @@ def _number(v: Any) -> float | None:
         return None
 
 
-def _header(cell: Any) -> str:
+def _header(cell: object) -> str:
     return " ".join(str(cell or "").split()).lower()
 
 
@@ -129,6 +131,7 @@ def parse(
     production_rows: Iterable[Sequence[Any]],
     year: int,
 ) -> ImportReport:
+    """Parse the three supplied AIB sheet row streams with the original mix policy."""
     co2_header, co2 = _rows_by_country(co2_rows)
     rm_header, residual = _rows_by_country(residual_rows)
     pm_header, production = _rows_by_country(production_rows)
@@ -202,6 +205,7 @@ def _factor(
 
 
 def read_workbook(path: str | Path, year: int | None = None) -> ImportReport:
+    """Read a local AIB workbook, retaining explicit/name-derived year and close semantics."""
     try:
         import openpyxl
     except ImportError as exc:  # pragma: no cover - optional dependency

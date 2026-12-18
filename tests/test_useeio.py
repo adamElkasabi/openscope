@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from openscope import ActivityRecord, Calculator, FactorRegistry, Scope, Scope3Category
-from openscope.importers import useeio
+from openscope.infrastructure.files.factor_importers import useeio
 from openscope.shared.errors import FactorError
 from openscope.shared.gwp import gwp
 

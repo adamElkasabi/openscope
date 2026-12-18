@@ -59,6 +59,8 @@ COUNTRY_CODES = {
 
 @dataclass
 class ImportReport:
+    """Retain ordered factors, country/year counts and original unknown-country diagnostics."""
+
     factors: list[EmissionFactor]
     countries: int = 0
     years: list[int] = field(default_factory=list)
@@ -79,7 +81,7 @@ def _country(label: str) -> str:
     return "".join(out).strip()
 
 
-def _value(v: Any) -> float | None:
+def _value(v: object) -> float | None:
     if v is None:
         return None
     try:
@@ -90,6 +92,7 @@ def _value(v: Any) -> float | None:
 
 
 def parse(data: dict[str, Any], first_year: int = FIRST_YEAR) -> ImportReport:
+    """Parse the supplied figure data with the original country/year/value selection."""
     try:
         sources = data["visualization"]["dataSources"]
         countries = [_country(c) for c in sources["Countries"]]
@@ -150,6 +153,7 @@ def _factor(code: str, name: str, year: int, g_per_kwh: float, estimate: bool) -
 
 
 def read_json(path: str | Path, first_year: int = FIRST_YEAR) -> ImportReport:
+    """Read a local figure JSON file and preserve original I/O/JSON error wrapping."""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
