@@ -1,52 +1,15 @@
-"""CSV import/export for activity data and results."""
+"""Result CSV output with existing column order, line endings, precision and iteration effects."""
 
 from __future__ import annotations
 
 import csv
 import json
 from collections.abc import Iterable
-from datetime import date
 from pathlib import Path
 
-from pydantic import ValidationError
+from openscope.accounting.domain.models import EmissionResult
 
-from openscope.accounting.domain.models import ActivityRecord, EmissionResult
-from openscope.shared.errors import OpenScopeError
-
-ACTIVITY_COLUMNS = [
-    "activity_id",
-    "description",
-    "quantity",
-    "unit",
-    "scope",
-    "scope3_category",
-    "scope2_method",
-    "factor_id",
-    "method",
-    "period_start",
-    "period_end",
-    "site",
-    "supplier",
-]
-
-
-def read_activities(path: str | Path) -> list[ActivityRecord]:
-    """Read activity data from CSV. Raises with the offending line number on bad rows."""
-    path = Path(path)
-    out: list[ActivityRecord] = []
-    with path.open(newline="", encoding="utf-8-sig") as fh:
-        reader = csv.DictReader(fh)
-        missing = {"activity_id", "quantity", "unit", "scope"} - set(reader.fieldnames or [])
-        if missing:
-            raise OpenScopeError(f"{path}: missing required columns {sorted(missing)}")
-        for line, row in enumerate(reader, start=2):
-            data = {k: v.strip() for k, v in row.items() if k and v is not None and v.strip()}
-            try:
-                out.append(ActivityRecord.model_validate(data))
-            except ValidationError as exc:
-                raise OpenScopeError(f"{path}:{line}: {exc}") from exc
-    return out
-
+__all__ = ["RESULT_COLUMNS", "write_results"]
 
 RESULT_COLUMNS = [
     "activity_id",
@@ -68,6 +31,7 @@ RESULT_COLUMNS = [
 
 
 def write_results(results: Iterable[EmissionResult], path: str | Path) -> None:
+    """Write original columns and rounding, retaining streaming/truncation/failure semantics."""
     with Path(path).open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=RESULT_COLUMNS)
         writer.writeheader()
@@ -91,13 +55,3 @@ def write_results(results: Iterable[EmissionResult], path: str | Path) -> None:
                     "trace": " | ".join(r.trace),
                 }
             )
-
-
-def _json_default(o: object) -> str:
-    if isinstance(o, date):
-        return o.isoformat()
-    raise TypeError(type(o))
-
-
-def dumps_json(obj: object) -> str:
-    return json.dumps(obj, indent=2, default=_json_default)

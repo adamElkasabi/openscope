@@ -35,6 +35,7 @@ from openscope.infrastructure.datasets.factors import (
     load_bundled_factors,
     load_factor_dataset,
 )
+from openscope.infrastructure.files.activities import read_activities
 from openscope.infrastructure.files.classification_evaluation import read_labels
 from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.infrastructure.files.classification_memory import (
@@ -49,7 +50,8 @@ from openscope.infrastructure.files.classification_review import (
 from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv, write_factor_csv
 from openscope.infrastructure.files.money import load_fx_csv, load_price_index_csv
-from openscope.io import dumps_json, read_activities, write_results
+from openscope.infrastructure.files.results import write_results
+from openscope.infrastructure.serialization.json_output import dumps_json
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.money import FXTable, PriceIndex, SpendNormaliser
 
@@ -413,7 +415,7 @@ def cmd_classify(args: argparse.Namespace) -> int:
 
 
 def cmd_review_apply(args: argparse.Namespace) -> int:
-    from openscope.io import ACTIVITY_COLUMNS
+    from openscope.infrastructure.files.activities import ACTIVITY_COLUMNS
 
     reg = _registry(args.factors, args.no_bundled, args.dataset)
     memory = load_supplier_memory(args.memory) if args.memory else None

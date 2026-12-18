@@ -162,3 +162,18 @@ historical pickle support remain temporary. Native source Docker/OpenAPI entrypo
 migration is not a claim of running Docker. Existing mixed flat tests and framework
 resource/lifecycle cleanup still require actual Step 15 closure; frontend source
 ownership remains Step 14. No schema/accounting coverage work is included here.
+
+## Step 13 progress: actual root I/O deletion, not total closure
+
+13a migrates root CSV/JSON implementation and all six consumers to explicit native
+file/serialization owners and **deletes `src/openscope/io.py`**. Source and fresh
+wheel guards reject its return. See [IO_CLOSURE.md](IO_CLOSURE.md) for the deliberate
+old-import/function-pickle break, unchanged data interpretation and bounded gate.
+The earlier phrase "no deletion is claimed now" describes the original checklist;
+this is the first recorded Step 13 actual deletion. The other enumerated shims are
+**not** thereby deleted or waived. Provider importers, CLI/facade/entrypoint and
+Service/identity/supplier/effect/adapter/consumer/root feedback closure remain,
+followed by actual deletion of all other superseded modules/constructors/aliases.
+13a deliberately preserves the existing mixed inventory/I/O/CLI test file and all
+its assertions; Step 15 still cannot pass with flat mixed tests remaining. Step 14
+frontend ownership is unchanged. **Do not mark Step 13 complete yet.**

@@ -13,8 +13,8 @@ from openscope.accounting.domain.calculator import Calculator
 from openscope.accounting.domain.models import EmissionResult
 from openscope.factors.domain.models import EmissionFactor
 from openscope.infrastructure.datasets.factors import load_bundled_factors, load_factor_dataset
+from openscope.infrastructure.files.activities import read_activities
 from openscope.inventory import Inventory
-from openscope.io import read_activities
 from openscope.shared.reporting import CalculationMethod
 
 

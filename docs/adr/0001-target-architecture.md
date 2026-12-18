@@ -756,3 +756,22 @@ migrate/close their remaining implementation/consumer/importer/root feedback and
 public import/pickle guidance. No permanent shims, schema migration or additional
 accounting coverage are authorized. Step 14 frontend ownership and Step 15 actual
 mixed-test/harness/lifecycle closure stay mandatory.
+
+### Step 13a: first actual deletion — root activity/result I/O
+
+Activity CSV input, result CSV output and in-memory JSON encoding now have consumed
+owners in `infrastructure/files/{activities,results}.py` and
+`infrastructure/serialization/json_output.py`. All six existing consumer files use
+those owners directly and **`io.py` is actually deleted**, with negative source/
+installed-wheel imports rather than a replacement alias. Existing executable
+algorithms/formats/errors and every migrated test assertion remain unchanged;
+genuine pre-edit byte/error/iteration references retain the one real Python-version
+JSON TypeError difference. Old function-object pickles deliberately fail rather
+than silently remap, with trusted-code import migration guidance in
+[IO_CLOSURE.md](../refactoring/IO_CLOSURE.md).
+
+**Step 13 is started, not complete.** Provider importers, thin CLI/facade/entrypoint
+and remaining Service/identity/supplier/native adapter/consumer/root import closure,
+then actual remaining compatibility-module/constructor/alias deletions still need
+independent gates. The remaining flat mixed tests require Step 15 ownership closure;
+no accounting/data/schema change, release publication or permanent shim is added.

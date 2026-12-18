@@ -15,8 +15,8 @@ from openscope.engine import Calculator, cat3_kind
 from openscope.factors import FactorRegistry
 from openscope.factors.domain.models import EmissionFactor
 from openscope.importers.desnz import link_cat3
+from openscope.infrastructure.files.activities import read_activities
 from openscope.inventory import Inventory
-from openscope.io import read_activities
 from openscope.shared.reporting import Scope, Scope2Method, Scope3Category
 
 EX = Path(__file__).resolve().parents[1] / "examples"

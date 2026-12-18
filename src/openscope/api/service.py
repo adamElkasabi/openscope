@@ -34,6 +34,7 @@ from openscope.infrastructure.datasets.factors import (
     load_factor_dataset,
 )
 from openscope.infrastructure.files import workspace_uploads as upload_files
+from openscope.infrastructure.files.activities import read_activities
 from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.infrastructure.files.classification_rules import load_rule_csv
 from openscope.infrastructure.files.factors import load_factor_csv
@@ -46,7 +47,6 @@ from openscope.interfaces.api.schemas import inventory as inventory_schemas
 from openscope.interfaces.api.schemas import metadata as metadata_schemas
 from openscope.interfaces.api.schemas import planning as planning_schemas
 from openscope.interfaces.api.schemas import workspace as workspace_schemas
-from openscope.io import read_activities
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import PathwayResult, Scenario
 from openscope.reporting.domain.models import Disclosure, Period
