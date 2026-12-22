@@ -1,0 +1,18 @@
+<h1 class="text-xl font-semibold">Upload data</h1>
+<p class="text-sm text-muted mb-5">CSV files up to 10 MB. Nothing leaves this server.</p>
+
+@if (state.error()) {
+  <div class="mb-4">
+    <os-notice kind="critical" title="Upload failed.">{{ state.error() }}</os-notice>
+  </div>
+}
+
+<div class="grid gap-4 grid-cols-1 lg:grid-cols-2">
+  <os-inventory-upload-form [busy]="state.busy()" (submitted)="uploadActivities($event)" />
+
+  <os-ledger-upload-form
+    [busy]="state.busy()"
+    [llmEnabled]="!!state.meta()?.llm_enabled"
+    (submitted)="uploadLedger($event)"
+  />
+</div>

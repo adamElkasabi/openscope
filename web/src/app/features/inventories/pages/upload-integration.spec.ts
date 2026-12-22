@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { UploadPage } from '../../../pages/upload';
+import { UploadPage } from '../../classification/pages/upload';
 
 /** The mixed upload route remains composition, preserving shared busy/error UX for both forms. */
 describe('inventory upload route integration', () => {

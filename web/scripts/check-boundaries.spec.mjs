@@ -121,3 +121,95 @@ for (const [file, source] of [
     assert.deepEqual(checkSource(file, source), []);
   });
 }
+
+// Step 14c: actual classification ownership plus narrow mixed-upload composition.
+for (const source of [
+  "import { HttpClient } from '@angular/common/http';",
+  "import { Router as Navigation } from '@angular/router';",
+  "import { ClassificationApi } from '../data-access/classification.api';",
+  "import { ReviewState } from '../state/review.state';",
+  "import { ReviewerStorage } from '../data-access/reviewer.storage';",
+  "import { inject } from '@angular/core';",
+  "export { ReviewPage } from '../pages/review';",
+  "const state = () => import('../state/review.state');",
+  "localStorage.getItem('openscope.reviewer');",
+]) {
+  test(`rejects classification presentation side effect: ${source}`, () => {
+    assert.ok(checkSource('features/classification/components/bad.ts', source).length > 0);
+  });
+}
+for (const [file, source] of [
+  ['features/classification/state/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['features/classification/state/bad.ts', "import { Router } from '@angular/router';"],
+  [
+    'features/classification/state/bad.ts',
+    "import { ApiService } from '../../../core/api/api.service';",
+  ],
+  [
+    'features/classification/state/bad.ts',
+    "import { ReviewView } from '../components/review-view';",
+  ],
+  ['features/classification/state/bad.ts', "window.localStorage.setItem('reviewer', 'Alice');"],
+  [
+    'features/classification/pages/bad.ts',
+    "import { ClassificationApi } from '../data-access/classification.api';",
+  ],
+  [
+    'features/classification/data-access/bad.ts',
+    "export { ReviewState } from '../state/review.state';",
+  ],
+  [
+    'features/classification/state/bad.ts',
+    "import { InventoryApi } from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/classification/components/bad.ts',
+    "import type { Factor } from '../../factors/data-access/factor.models';",
+  ],
+  [
+    'core/api/bad.ts',
+    "export type { Run } from '../../features/classification/data-access/classification.models';",
+  ],
+  ['app.routes.ts', "const page = () => import('./pages/review');"],
+  ['app.routes.ts', "const page = () => import('./pages/upload');"],
+]) {
+  test(`rejects classification reverse/removed owner: ${file}: ${source}`, () => {
+    assert.ok(checkSource(file, source).length > 0);
+  });
+}
+for (const [file, source] of [
+  [
+    'features/classification/components/good.ts',
+    "import type { Run } from '../data-access/classification.models';",
+  ],
+  ['features/classification/components/good.ts', "import { RouterLink } from '@angular/router';"],
+  [
+    'features/classification/state/review.state.ts',
+    "import { ClassificationApi } from '../data-access/classification.api';",
+  ],
+  [
+    'features/classification/state/review.state.ts',
+    "import { FactorsApi } from '../../factors/data-access/factor.api';",
+  ],
+  [
+    'features/classification/state/upload.state.ts',
+    "import { InventoryApi } from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/classification/pages/upload.ts',
+    "import { InventoryUploadForm } from '../../inventories/components/upload-form';",
+  ],
+  [
+    'features/classification/data-access/classification.models.ts',
+    "export type { Factor } from '../../factors/data-access/factor.models';",
+  ],
+  [
+    'features/classification/data-access/reviewer.storage.ts',
+    "localStorage.getItem('openscope.reviewer');",
+  ],
+  ['app.routes.ts', "const page = () => import('./features/classification/pages/review');"],
+]) {
+  test(`allows classification native owner: ${file}: ${source}`, () => {
+    assert.deepEqual(checkSource(file, source), []);
+  });
+}

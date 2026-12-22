@@ -23,12 +23,12 @@ const pages: Routes = [
   {
     path: 'review',
     title: 'Scope 3 review · openscope',
-    loadComponent: () => import('./pages/review').then((m) => m.ReviewPage),
+    loadComponent: () => import('./features/classification/pages/review').then((m) => m.ReviewPage),
   },
   {
     path: 'review/:runId',
     title: 'Scope 3 review · openscope',
-    loadComponent: () => import('./pages/review').then((m) => m.ReviewPage),
+    loadComponent: () => import('./features/classification/pages/review').then((m) => m.ReviewPage),
   },
   {
     path: 'pathways',
@@ -58,7 +58,7 @@ const pages: Routes = [
   {
     path: 'upload',
     title: 'Upload · openscope',
-    loadComponent: () => import('./pages/upload').then((m) => m.UploadPage),
+    loadComponent: () => import('./features/classification/pages/upload').then((m) => m.UploadPage),
   },
   {
     path: 'pcaf',

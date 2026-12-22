@@ -3,11 +3,6 @@ import type { components } from './generated/schema';
 /** Types generated from the FastAPI OpenAPI spec (`npm run gen:api`). */
 export type Schemas = components['schemas'];
 export type Meta = Schemas['Meta'];
-export type Run = Schemas['RunOut'];
-export type RunLine = Schemas['RunLineOut'];
-export type ReviewIn = Schemas['ReviewIn'];
-export type Audit = Schemas['AuditOut'];
-export type ExportOut = Schemas['ExportOut'];
 export type DemoOut = Schemas['DemoOut'];
 export type Scenario = Schemas['Scenario'];
 export type Lever = Schemas['Lever'];

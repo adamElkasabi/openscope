@@ -1,0 +1,235 @@
+@if (loaded() && runs().length === 0) {
+  <os-empty title="No classification runs yet">
+    Upload a purchase-ledger export to classify it into Scope 3 categories, or load the demo ledger.
+    <ng-container actions>
+      <button class="btn btn-primary" (click)="demoRequested.emit()">Load demo data</button>
+      <a class="btn" routerLink="/upload">Upload ledger</a>
+    </ng-container>
+  </os-empty>
+} @else if (run(); as r) {
+  <h1 class="text-xl font-semibold mb-3">Scope 3 review</h1>
+  <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+    <div class="w-full sm:w-auto">
+      <label for="run" class="block text-xs text-muted mb-1">Classification run</label>
+      <select
+        id="run"
+        class="input w-full sm:w-auto sm:min-w-72"
+        [value]="r.id"
+        (change)="runSelected.emit(value($event))"
+      >
+        @for (x of runs(); track x.id) {
+          <option [value]="x.id">{{ x.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="flex flex-wrap items-end gap-2 w-full sm:w-auto">
+      <div>
+        <label for="reviewer" class="block text-xs text-muted mb-1"
+          >Reviewer (for the audit log)</label
+        >
+        <input
+          id="reviewer"
+          class="input w-48"
+          [value]="reviewer()"
+          placeholder="Your name"
+          (input)="reviewerChanged.emit(value($event))"
+        />
+      </div>
+      <button class="btn btn-primary" (click)="exportRequested.emit(r)" [disabled]="busy()">
+        Export accepted → inventory
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="mb-4">
+      <os-notice kind="critical" title="Action failed.">{{ error() }}</os-notice>
+    </div>
+  }
+  @if (failedBatches(r) > 0) {
+    <div class="mb-4">
+      <os-notice kind="warning" title="Some model batches failed.">
+        Their lines were left for review rather than guessed.
+      </os-notice>
+    </div>
+  }
+
+  <div class="grid gap-3 grid-cols-2 lg:grid-cols-4 mb-4" role="tablist" aria-label="Line status">
+    @for (s of statuses; track s) {
+      <button
+        role="tab"
+        class="card p-3 text-left"
+        [attr.aria-selected]="status() === s"
+        [class.ring-2]="status() === s"
+        [class.ring-accent]="status() === s"
+        (click)="statusChanged.emit(s)"
+      >
+        <div class="text-sm text-muted">{{ label(s) }}</div>
+        <div class="text-xl font-semibold num">{{ r.by_status[s] ?? 0 }}</div>
+        <div class="text-xs text-muted num">{{ spendShare(r, s) }} of spend</div>
+      </button>
+    }
+  </div>
+
+  <div class="card overflow-x-auto mb-6">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Ledger line</th>
+          <th class="text-right">Amount</th>
+          <th>Proposal</th>
+          <th class="text-right">Conf.</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lines(); track l.line_id) {
+          <tr>
+            <td class="max-w-sm">
+              <div class="font-medium">{{ l.supplier || '—' }}</div>
+              <div>{{ l.description }}</div>
+              <div class="text-xs text-muted">
+                {{ l.line_id }} · {{ l.account }} {{ l.account_name }}
+              </div>
+            </td>
+            <td class="text-right num whitespace-nowrap">{{ cash(l.amount, l.currency) }}</td>
+            <td class="max-w-xs">
+              @if (l.decision === 'exclude') {
+                <div>Exclude</div>
+              } @else if (l.scope3_category) {
+                <div>Cat {{ l.scope3_category }} · {{ categoryLabel(l.scope3_category) }}</div>
+                <div class="font-mono text-xs text-muted">{{ l.factor_id || 'no factor' }}</div>
+              } @else {
+                <div class="text-muted">No proposal</div>
+              }
+              <div class="text-xs text-muted mt-0.5">{{ l.source }} · {{ l.rationale }}</div>
+            </td>
+            <td class="text-right num">{{ l.source === 'none' ? '–' : pct(l.confidence) }}</td>
+            <td class="whitespace-nowrap">
+              @if (editing() === l.line_id) {
+                <form
+                  class="flex flex-col gap-1.5 w-72"
+                  (submit)="$event.preventDefault(); overrideSubmitted.emit({ run: r, line: l })"
+                >
+                  <select
+                    class="input"
+                    aria-label="Scope 3 category"
+                    required
+                    (change)="categoryChanged.emit(value($event))"
+                  >
+                    <option value="">Category…</option>
+                    @for (c of meta()?.scope3_categories ?? []; track c.value) {
+                      <option [value]="c.value" [selected]="String(c.value) === ovCategory()">
+                        {{ c.value }}. {{ c.label }}
+                      </option>
+                    }
+                  </select>
+                  <input
+                    class="input"
+                    list="factor-options"
+                    aria-label="Emission factor"
+                    placeholder="Search factor (e.g. hotels, software)"
+                    required
+                    [value]="ovFactor()"
+                    (input)="factorChanged.emit(value($event).trim())"
+                  />
+                  <datalist id="factor-options">
+                    @for (f of factorsFor(ovCategory()); track f.factor_id) {
+                      <option [value]="f.factor_id">{{ f.name }}</option>
+                    }
+                  </datalist>
+                  <div class="text-xs text-muted min-h-4" role="status" aria-live="polite">
+                    {{ factorName(ovFactor()) }}
+                  </div>
+                  <input
+                    class="input"
+                    placeholder="Note (why)"
+                    aria-label="Note"
+                    (input)="noteChanged.emit(value($event))"
+                  />
+                  <div class="flex gap-1.5">
+                    <button
+                      class="btn btn-primary"
+                      type="submit"
+                      [disabled]="!ovCategory() || !ovFactor()"
+                    >
+                      Save
+                    </button>
+                    <button class="btn" type="button" (click)="editingChanged.emit(null)">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="flex gap-1.5">
+                  @if (canAccept(l)) {
+                    <button
+                      class="btn"
+                      (click)="acted.emit({ run: r, line: l, body: { action: 'accept' } })"
+                    >
+                      Accept
+                    </button>
+                  }
+                  <button class="btn" (click)="overrideStarted.emit(l)">Override</button>
+                  @if (l.decision !== 'exclude' || l.source !== 'reviewer') {
+                    <button
+                      class="btn"
+                      (click)="acted.emit({ run: r, line: l, body: { action: 'exclude' } })"
+                    >
+                      Exclude
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="text-center text-muted py-8">Nothing here.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <section class="card p-4 min-w-0">
+    <h2 class="font-semibold mb-1">Audit log</h2>
+    <p class="text-sm text-muted mb-3">Every reviewer decision, newest first.</p>
+    <div class="overflow-x-auto">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Reviewer</th>
+            <th>Line</th>
+            <th>Action</th>
+            <th>Change</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of audit(); track a.id) {
+            <tr>
+              <td class="whitespace-nowrap text-xs num">
+                {{ a.timestamp.replace('T', ' ').slice(0, 19) }}
+              </td>
+              <td>{{ a.reviewer }}</td>
+              <td class="font-mono text-xs">{{ a.line_id }}</td>
+              <td>{{ a.action }}</td>
+              <td class="text-xs">
+                {{ describe(a.before) }} → <b>{{ describe(a.after) }}</b>
+              </td>
+              <td class="text-xs">{{ a.note }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center text-muted py-6">No decisions yet.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <p class="text-muted">Loading…</p>
+}

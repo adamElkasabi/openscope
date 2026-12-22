@@ -856,3 +856,18 @@ AST boundary controls expand to the real factors owners. See
 [FRONTEND_FACTORS.md](../refactoring/FRONTEND_FACTORS.md) and the external observed
 acceptance report. Steps **14c–14i and 15 remain mandatory**, separately gated; no
 accounting/schema/provider or lifecycle-policy change is bundled.
+
+
+### Frontend classification 14c
+
+Step 14c gives classification its native seven-method HTTP client and generated
+wire aliases, browser reviewer-storage adapter, route-scoped review orchestration,
+pure review presentation and thin route effects/navigation. Ledger form presentation
+and the mixed upload route's actual shared busy/error orchestration are extracted
+without taking inventory transport/form ownership away from inventory. Cross-feature
+edges are explicit and narrowly guarded; no old review/upload page or aggregate
+classification forwarding method remains. Independent contracts first passed against
+the pushed, hosted-green Step 14b source before extraction. See
+[FRONTEND_CLASSIFICATION.md](../refactoring/FRONTEND_CLASSIFICATION.md) and the external
+observed acceptance report. Steps **14d–14i and 15 remain mandatory**, independently
+gated. No financial/schema/provider/security or new lifecycle policy is bundled.

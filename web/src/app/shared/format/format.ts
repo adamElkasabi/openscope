@@ -35,10 +35,3 @@ export const METHOD_LABELS: Record<string, string> = {
   spend_based: 'Spend-based',
   estimated: 'Estimated',
 };
-
-export const STATUS_LABELS: Record<string, string> = {
-  needs_review: 'Needs review',
-  auto_accepted: 'Auto-accepted',
-  reviewed: 'Reviewed',
-  excluded: 'Excluded',
-};

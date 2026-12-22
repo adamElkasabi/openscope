@@ -1,0 +1,64 @@
+<form class="card p-5 space-y-3" (submit)="$event.preventDefault(); submit()">
+  <h2 class="font-semibold">Purchase ledger → Scope 3 classification</h2>
+  <p class="text-sm text-muted">
+    An AP / GL export. Common ERP column names are recognised (<code class="text-xs"
+      >Vendor, Memo, GL Code, Net Amount, Currency…</code
+    >).
+  </p>
+  <label class="block text-sm"
+    >Name
+    <input
+      class="input w-full mt-1"
+      required
+      [value]="runName()"
+      (input)="runName.set(value($event))"
+    />
+  </label>
+  <div class="flex gap-3">
+    <label class="block text-sm"
+      >Auto-accept confidence
+      <input
+        class="input mt-1 w-28 block"
+        type="number"
+        min="0"
+        max="1"
+        step="0.05"
+        [value]="threshold()"
+        (input)="threshold.set(number($event))"
+      />
+    </label>
+    <label class="block text-sm"
+      >Currency (if no column)
+      <input
+        class="input mt-1 w-24 block"
+        maxlength="3"
+        placeholder="USD"
+        (input)="currency.set(value($event).toUpperCase())"
+      />
+    </label>
+  </div>
+  <label class="flex items-center gap-2 text-sm" [class.text-muted]="!llmEnabled()">
+    <input
+      type="checkbox"
+      [disabled]="!llmEnabled()"
+      [checked]="useLlm()"
+      (change)="useLlm.set(checked($event))"
+    />
+    Classify remaining lines with Claude
+    @if (!llmEnabled()) {
+      <span class="text-xs">(not enabled on this server)</span>
+    }
+  </label>
+  <input
+    type="file"
+    accept=".csv,text/csv"
+    aria-label="Ledger CSV"
+    required
+    (change)="ledgerFile.set(file($event))"
+  />
+  <div>
+    <button class="btn btn-primary" type="submit" [disabled]="busy() || !ledgerFile()">
+      Classify ledger
+    </button>
+  </div>
+</form>

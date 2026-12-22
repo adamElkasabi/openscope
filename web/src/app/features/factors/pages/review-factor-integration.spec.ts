@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ReviewPage } from '../../../pages/review';
+import { ReviewPage } from '../../classification/pages/review';
 import { REFERENCE_PAGE } from '../testing/factor.fixtures';
 
 describe('existing review route factor consumer', () => {
