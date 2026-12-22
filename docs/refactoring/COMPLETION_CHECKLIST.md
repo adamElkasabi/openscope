@@ -62,7 +62,7 @@ hosted-CI/push/deployment proof or a claim of live provider/SMTP/antivirus certi
 | Persistence/RLS/workspace orchestration | 11a–11c policies/schema/transaction semantics retained; db/RLS/Service compatibility entries deleted |
 | HTTP DTOs/configuration/middleware/routes/composition | 12a–12c native owners retained; temporary exports/factories/constructors deleted |
 | Local I/O/provider, CLI/library and remaining compatibility closure | Step 13; final verification/handoff details in [STEP13_CLOSURE.md](STEP13_CLOSURE.md) |
-| Angular feature ownership, transport/state/presentation and strict tooling | **Step 14a** shared boundaries/inventories: [ledger](FRONTEND_INVENTORIES.md); **14b factors**: [ledger](FRONTEND_FACTORS.md); **14c classification**: [ledger](FRONTEND_CLASSIFICATION.md); **14d–14i remain**; browser/build success alone does not complete feature ownership |
+| Angular feature ownership, transport/state/presentation and strict tooling | **Step 14a** shared boundaries/inventories: [ledger](FRONTEND_INVENTORIES.md); **14b factors**: [ledger](FRONTEND_FACTORS.md); **14c classification**: [ledger](FRONTEND_CLASSIFICATION.md); **14d planning**: [ledger](FRONTEND_PLANNING.md); **14e–14i remain**; browser/build success alone does not complete feature ownership |
 | Mixed tests, shared harness/CI/documentation/resource/lifecycle closure | **Step 15 remains**; exact gate below |
 
 ## Mixed test layout must end at Step 15

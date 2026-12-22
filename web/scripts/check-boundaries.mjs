@@ -16,6 +16,8 @@ const legacy = [
   'pages/factors',
   'pages/review',
   'pages/upload',
+  'pages/pathways',
+  'pages/targets-panel',
 ];
 
 /** Check actual import/export/dynamic-import nodes, not documentation substrings. */
@@ -23,10 +25,12 @@ export function checkSource(file, source) {
   const problems = [];
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const production = !file.endsWith('.spec.ts');
-  const feature = file.match(/^features\/(inventories|factors|classification)\//)?.[1];
-  const component = /^features\/(inventories|factors|classification)\/components\//.test(file);
-  const state = /^features\/(inventories|factors|classification)\/state\//.test(file);
-  const route = /^features\/(inventories|factors|classification)\/pages\//.test(file);
+  const feature = file.match(/^features\/(inventories|factors|classification|planning)\//)?.[1];
+  const component = /^features\/(inventories|factors|classification|planning)\/components\//.test(
+    file,
+  );
+  const state = /^features\/(inventories|factors|classification|planning)\/state\//.test(file);
+  const route = /^features\/(inventories|factors|classification|planning)\/pages\//.test(file);
   function check(specifier, names = []) {
     const target = specifier.startsWith('.')
       ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier))
@@ -42,7 +46,7 @@ export function checkSource(file, source) {
       component &&
       /\/(data-access|state|pages)\//.test(target) &&
       target !==
-        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : 'classification'}.models`
+        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : 'classification'}.models`
     )
       reject('presentation cannot consume transport/state/routes');
     if (component && target.startsWith('core/'))
@@ -56,7 +60,7 @@ export function checkSource(file, source) {
     if (route && /\/data-access\/[^/]+\.api$/.test(target))
       reject('route binds state, not HTTP transport');
     if (
-      /^features\/(inventories|factors|classification)\/data-access\//.test(file) &&
+      /^features\/(inventories|factors|classification|planning)\/data-access\//.test(file) &&
       /\/(state|components|pages)\//.test(target)
     )
       reject('transport cannot depend on state/UI/routes');
@@ -66,7 +70,10 @@ export function checkSource(file, source) {
       !target.startsWith('features/factors/')
     )
       reject('factors must not depend on another feature');
-    if (['factors', 'classification'].includes(feature) && target === 'core/api/api.service')
+    if (
+      ['factors', 'classification', 'planning'].includes(feature) &&
+      target === 'core/api/api.service'
+    )
       reject('migrated features must use native transport, not the transitional aggregate');
     if (
       feature === 'classification' &&
@@ -90,24 +97,40 @@ export function checkSource(file, source) {
         reject('classification cross-feature composition must use the explicit native owner');
     }
     if (
-      feature === 'classification' &&
+      ['classification', 'planning'].includes(feature) &&
       component &&
       target === '@angular/core' &&
       names.includes('inject')
     )
-      reject('classification presentation receives data/intent bindings, not injected services');
+      reject('feature presentation receives data/intent bindings, not injected services');
+    if (
+      feature === 'planning' &&
+      target.startsWith('features/') &&
+      !target.startsWith('features/planning/')
+    ) {
+      const composition = {
+        'features/planning/state/planning.state.ts': [
+          'features/inventories/data-access/inventory.api',
+        ],
+        'features/planning/data-access/planning.models.ts': [
+          'features/inventories/data-access/inventory.models',
+        ],
+      };
+      if (!(composition[file] ?? []).includes(target))
+        reject('planning cross-feature composition must use the explicit native owner');
+    }
     if (file.startsWith('shared/charts/') && target.startsWith('@angular/'))
       reject('chart option builders and tokens stay framework-free');
   }
   function visit(node) {
     if (
       production &&
-      feature === 'classification' &&
+      ['classification', 'planning'].includes(feature) &&
       (component || state) &&
       ts.isIdentifier(node) &&
       node.text === 'localStorage'
     )
-      problems.push(`${file}: reviewer storage belongs in data-access, not UI/state`);
+      problems.push(`${file}: browser storage belongs in data-access, not UI/state`);
 
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&

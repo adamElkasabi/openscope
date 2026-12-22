@@ -1,10 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
-import type { Schemas } from '../core/api/contracts';
-import { percent, tco2e } from '../shared/format/format';
-
-type TargetsOut = Schemas['TargetsOut'];
-export type TargetsFormat = 'md' | 'csv' | 'json';
+import type { TargetsOut, TargetsFormat } from '../data-access/planning.models';
+import { percent, tco2e } from '../../../shared/format/format';
 
 /** ESRS E1-4 GHG emission reduction targets, derived from the pathway scenario. */
 @Component({

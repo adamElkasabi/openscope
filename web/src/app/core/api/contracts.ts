@@ -4,9 +4,6 @@ import type { components } from './generated/schema';
 export type Schemas = components['schemas'];
 export type Meta = Schemas['Meta'];
 export type DemoOut = Schemas['DemoOut'];
-export type Scenario = Schemas['Scenario'];
-export type Lever = Schemas['Lever'];
-export type PathwayOut = Schemas['PathwayOut'];
 export type DisclosureOut = Schemas['DisclosureOut'];
 
 export interface DisclosureQuery {

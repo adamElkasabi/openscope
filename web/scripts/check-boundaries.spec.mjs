@@ -213,3 +213,69 @@ for (const [file, source] of [
     assert.deepEqual(checkSource(file, source), []);
   });
 }
+
+// Step 14d: native planning owners; exact inventory composition only.
+for (const [file, source] of [
+  ['app.routes.ts', "const page=()=>import('./pages/pathways');"],
+  ['app.routes.ts', "export {TargetsPanel} from './pages/targets-panel';"],
+  ['features/planning/components/bad.ts', "import {HttpClient} from '@angular/common/http';"],
+  ['features/planning/components/bad.ts', "import {inject as service} from '@angular/core';"],
+  ['features/planning/components/bad.ts', "import {Router as Navigate} from '@angular/router';"],
+  ['features/planning/components/bad.ts', "export {PlanningState} from '../state/planning.state';"],
+  ['features/planning/components/bad.ts', "const api=()=>import('../data-access/planning.api');"],
+  [
+    'features/planning/components/bad.ts',
+    "import {ThemeService} from '../../../core/theme/theme.service';",
+  ],
+  ['features/planning/components/bad.ts', "localStorage.getItem('openscope.scenario.7');"],
+  ['features/planning/state/bad.ts', "import {HttpClient} from '@angular/common/http';"],
+  ['features/planning/state/bad.ts', "import {Router} from '@angular/router';"],
+  ['features/planning/state/bad.ts', "import {ApiService} from '../../../core/api/api.service';"],
+  ['features/planning/state/bad.ts', "export {PathwaysView} from '../components/pathways-view';"],
+  ['features/planning/state/bad.ts', "localStorage.setItem('openscope.scenario.7','{}');"],
+  [
+    'features/planning/state/bad.ts',
+    "import {InventoryApi} from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/planning/state/bad.ts',
+    "import {ReviewState} from '../../classification/state/review.state';",
+  ],
+  ['features/planning/pages/bad.ts', "import {PlanningApi} from '../data-access/planning.api';"],
+  [
+    'features/planning/data-access/bad.ts',
+    "export {PlanningState} from '../state/planning.state';",
+  ],
+  [
+    'core/api/bad.ts',
+    "export type {Scenario} from '../../features/planning/data-access/planning.models';",
+  ],
+  [
+    'shared/charts/bad.ts',
+    "import type {Scenario} from '../../features/planning/data-access/planning.models';",
+  ],
+])
+  test(`rejects planning ownership feedback: ${file}: ${source}`, () =>
+    assert.ok(checkSource(file, source).length > 0));
+for (const [file, source] of [
+  [
+    'features/planning/components/good.ts',
+    "import type {Scenario} from '../data-access/planning.models';",
+  ],
+  ['features/planning/components/good.ts', "import {RouterLink} from '@angular/router';"],
+  [
+    'features/planning/state/planning.state.ts',
+    "import {InventoryApi} from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/planning/data-access/planning.models.ts',
+    "export type {InventoryDetail} from '../../inventories/data-access/inventory.models';",
+  ],
+  [
+    'features/planning/data-access/scenario.storage.ts',
+    "localStorage.getItem('openscope.scenario.7');",
+  ],
+  ['app.routes.ts', "const page=()=>import('./features/planning/pages/pathways');"],
+])
+  test(`allows planning native owner: ${file}: ${source}`, () =>
+    assert.deepEqual(checkSource(file, source), []));

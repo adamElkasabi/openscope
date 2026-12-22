@@ -871,3 +871,17 @@ the pushed, hosted-green Step 14b source before extraction. See
 [FRONTEND_CLASSIFICATION.md](../refactoring/FRONTEND_CLASSIFICATION.md) and the external
 observed acceptance report. Steps **14d–14i and 15 remain mandatory**, independently
 gated. No financial/schema/provider/security or new lifecycle policy is bundled.
+### Frontend planning 14d
+
+Step 14d gives planning a native three-method HTTP client and generated model
+boundary, route-scoped scenario/simulation state, native browser persistence and
+target-download effect adapters, service-free pathway/targets presentation and a
+thin route/theme/navigation container. Both old root files and aggregate planning
+methods/core aliases are removed; the remaining aggregate is disclosure-only until
+14e. The original inventory-selection, draft/default/edit, simulation/demo/error,
+chart/table/readiness and object-URL lifetime behavior is retained. No broader
+cancellation, result-invalidation or JSON-validation policy is hidden in this move.
+Thirty independent contracts passed against unchanged Step 14c before extraction.
+See [FRONTEND_PLANNING.md](../refactoring/FRONTEND_PLANNING.md) and the external
+observed acceptance report. Steps **14e–14i and 15 remain mandatory**, independently
+gated; this does not add accounting methods, provider coverage or backend changes.
