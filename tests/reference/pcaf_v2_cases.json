@@ -1,0 +1,2634 @@
+[
+  {
+    "id": "listed_equity_corporate_bonds/reported",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "listed_equity_corporate_bonds",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "evic",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "common_market_cap": 300,
+            "preferred_market_cap": 50,
+            "debt": 600,
+            "minority_interest": 50
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "listed_equity",
+            "listed": true
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "reported",
+            "scope1_tco2e": 1000,
+            "scope2_tco2e": 200,
+            "verified": false,
+            "source": "Synthetic borrower emissions"
+          },
+          "scope3": {
+            "method": "reported",
+            "source": "Synthetic Scope 3",
+            "tco2e": 3000
+          },
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 100,
+      "scope2": 20,
+      "scope3": 300,
+      "quality": 2
+    }
+  },
+  {
+    "id": "listed_equity_corporate_bonds/physical_energy",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "listed_equity_corporate_bonds",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "evic",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "common_market_cap": 300,
+            "preferred_market_cap": 50,
+            "debt": 600,
+            "minority_interest": 50
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "listed_equity",
+            "listed": true
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "physical_energy",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10000,
+                "unit": "kWh",
+                "factor_kgco2e_per_unit": 0.2,
+                "factor_unit": "kWh",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All annual operations, including process emissions",
+            "process_scope1_tco2e": 1
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.3,
+      "scope2": 0.2,
+      "scope3": null,
+      "quality": 2
+    }
+  },
+  {
+    "id": "listed_equity_corporate_bonds/physical_production",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "listed_equity_corporate_bonds",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "evic",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "common_market_cap": 300,
+            "preferred_market_cap": 50,
+            "debt": 600,
+            "minority_interest": 50
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "listed_equity",
+            "listed": true
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "physical_production",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 10,
+                "unit": "tonne",
+                "factor_kgco2e_per_unit": 100,
+                "factor_unit": "tonne",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10,
+                "unit": "tonne",
+                "factor_kgco2e_per_unit": 20,
+                "factor_unit": "tonne",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All annual production",
+            "process_scope1_tco2e": 0
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.1,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 3
+    }
+  },
+  {
+    "id": "listed_equity_corporate_bonds/economic_revenue",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "listed_equity_corporate_bonds",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "evic",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "common_market_cap": 300,
+            "preferred_market_cap": 50,
+            "debt": 600,
+            "minority_interest": 50
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "listed_equity",
+            "listed": true
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_revenue",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "revenue": {
+              "amount": 5000,
+              "currency": "EUR",
+              "as_of": "2025-12-31",
+              "source": "Synthetic reference snapshot"
+            },
+            "boundary_note": "Annual company revenue sector estimate"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 50,
+      "scope2": 10,
+      "scope3": null,
+      "quality": 4
+    }
+  },
+  {
+    "id": "listed_equity_corporate_bonds/economic_assets",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "listed_equity_corporate_bonds",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": null,
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "listed_equity",
+            "listed": true
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_assets",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "boundary_note": "Direct financed estimate using sector asset intensity"
+          },
+          "scope3": null,
+          "missing_valuation_reason": "Borrower financial denominator unavailable",
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 10,
+      "scope2": 2,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "listed_equity_corporate_bonds/economic_turnover",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "listed_equity_corporate_bonds",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": null,
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "listed_equity",
+            "listed": true
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_turnover",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "asset_turnover": 2,
+            "turnover_source": "Synthetic sector turnover",
+            "boundary_note": "Direct financed estimate using annual turnover"
+          },
+          "scope3": null,
+          "missing_valuation_reason": "Borrower financial denominator unavailable",
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 20,
+      "scope2": 4,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "business_loans_unlisted_equity/reported",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "business_loans_unlisted_equity",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "total_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "business_loan",
+            "listed": false
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "reported",
+            "scope1_tco2e": 1000,
+            "scope2_tco2e": 200,
+            "verified": false,
+            "source": "Synthetic borrower emissions"
+          },
+          "scope3": {
+            "method": "reported",
+            "source": "Synthetic Scope 3",
+            "tco2e": 3000
+          },
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 100,
+      "scope2": 20,
+      "scope3": 300,
+      "quality": 2
+    }
+  },
+  {
+    "id": "business_loans_unlisted_equity/physical_energy",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "business_loans_unlisted_equity",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "total_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "business_loan",
+            "listed": false
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "physical_energy",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10000,
+                "unit": "kWh",
+                "factor_kgco2e_per_unit": 0.2,
+                "factor_unit": "kWh",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All annual operations, including process emissions",
+            "process_scope1_tco2e": 1
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.3,
+      "scope2": 0.2,
+      "scope3": null,
+      "quality": 2
+    }
+  },
+  {
+    "id": "business_loans_unlisted_equity/physical_production",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "business_loans_unlisted_equity",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "total_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "business_loan",
+            "listed": false
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "physical_production",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 10,
+                "unit": "tonne",
+                "factor_kgco2e_per_unit": 100,
+                "factor_unit": "tonne",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10,
+                "unit": "tonne",
+                "factor_kgco2e_per_unit": 20,
+                "factor_unit": "tonne",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All annual production",
+            "process_scope1_tco2e": 0
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.1,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 3
+    }
+  },
+  {
+    "id": "business_loans_unlisted_equity/economic_revenue",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "business_loans_unlisted_equity",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "total_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "business_loan",
+            "listed": false
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_revenue",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "revenue": {
+              "amount": 5000,
+              "currency": "EUR",
+              "as_of": "2025-12-31",
+              "source": "Synthetic reference snapshot"
+            },
+            "boundary_note": "Annual company revenue sector estimate"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 50,
+      "scope2": 10,
+      "scope3": null,
+      "quality": 4
+    }
+  },
+  {
+    "id": "business_loans_unlisted_equity/economic_assets",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "business_loans_unlisted_equity",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": null,
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "business_loan",
+            "listed": false
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_assets",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "boundary_note": "Direct financed estimate using sector asset intensity"
+          },
+          "scope3": null,
+          "missing_valuation_reason": "Borrower financial denominator unavailable",
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 10,
+      "scope2": 2,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "business_loans_unlisted_equity/economic_turnover",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "business_loans_unlisted_equity",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": null,
+          "asset": {
+            "kind": "company",
+            "country": "DE",
+            "sector": "manufacturing",
+            "instrument": "business_loan",
+            "listed": false
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_turnover",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "asset_turnover": 2,
+            "turnover_source": "Synthetic sector turnover",
+            "boundary_note": "Direct financed estimate using annual turnover"
+          },
+          "scope3": null,
+          "missing_valuation_reason": "Borrower financial denominator unavailable",
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 20,
+      "scope2": 4,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "project_finance/reported",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "project_finance",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "project_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "project",
+            "country": "DE",
+            "sector": "manufacturing",
+            "project_id": "project-one"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "reported",
+            "scope1_tco2e": 1000,
+            "scope2_tco2e": 200,
+            "verified": false,
+            "source": "Synthetic borrower emissions"
+          },
+          "scope3": {
+            "method": "reported",
+            "source": "Synthetic Scope 3",
+            "tco2e": 3000
+          },
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 100,
+      "scope2": 20,
+      "scope3": 300,
+      "quality": 2
+    }
+  },
+  {
+    "id": "project_finance/physical_energy",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "project_finance",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "project_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "project",
+            "country": "DE",
+            "sector": "manufacturing",
+            "project_id": "project-one"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "physical_energy",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10000,
+                "unit": "kWh",
+                "factor_kgco2e_per_unit": 0.2,
+                "factor_unit": "kWh",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All annual operations, including process emissions",
+            "process_scope1_tco2e": 1
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.3,
+      "scope2": 0.2,
+      "scope3": null,
+      "quality": 2
+    }
+  },
+  {
+    "id": "project_finance/physical_production",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "project_finance",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "project_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "project",
+            "country": "DE",
+            "sector": "manufacturing",
+            "project_id": "project-one"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "physical_production",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 10,
+                "unit": "tonne",
+                "factor_kgco2e_per_unit": 100,
+                "factor_unit": "tonne",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10,
+                "unit": "tonne",
+                "factor_kgco2e_per_unit": 20,
+                "factor_unit": "tonne",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All annual production",
+            "process_scope1_tco2e": 0
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.1,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 3
+    }
+  },
+  {
+    "id": "project_finance/economic_revenue",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "project_finance",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "project_equity_plus_debt",
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic balance sheet",
+            "equity": 400,
+            "debt": 600
+          },
+          "asset": {
+            "kind": "project",
+            "country": "DE",
+            "sector": "manufacturing",
+            "project_id": "project-one"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_revenue",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "revenue": {
+              "amount": 5000,
+              "currency": "EUR",
+              "as_of": "2025-12-31",
+              "source": "Synthetic reference snapshot"
+            },
+            "boundary_note": "Annual company revenue sector estimate"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 50,
+      "scope2": 10,
+      "scope3": null,
+      "quality": 4
+    }
+  },
+  {
+    "id": "project_finance/economic_assets",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "project_finance",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": null,
+          "asset": {
+            "kind": "project",
+            "country": "DE",
+            "sector": "manufacturing",
+            "project_id": "project-one"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_assets",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "boundary_note": "Direct financed estimate using sector asset intensity"
+          },
+          "scope3": null,
+          "missing_valuation_reason": "Borrower financial denominator unavailable",
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 10,
+      "scope2": 2,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "project_finance/economic_turnover",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "project_finance",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": null,
+          "asset": {
+            "kind": "project",
+            "country": "DE",
+            "sector": "manufacturing",
+            "project_id": "project-one"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "economic_turnover",
+            "intensity": {
+              "scope1_tco2e_per_unit": 0.1,
+              "scope2_tco2e_per_unit": 0.02,
+              "currency": "EUR",
+              "factor_year": 2025,
+              "geography": "DE",
+              "sector": "manufacturing",
+              "source": "Synthetic sector intensity"
+            },
+            "asset_turnover": 2,
+            "turnover_source": "Synthetic sector turnover",
+            "boundary_note": "Direct financed estimate using annual turnover"
+          },
+          "scope3": null,
+          "missing_valuation_reason": "Borrower financial denominator unavailable",
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 20,
+      "scope2": 4,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "commercial_real_estate/energy_specific",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "commercial_real_estate",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_energy",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10000,
+                "unit": "kWh",
+                "factor_kgco2e_per_unit": 0.2,
+                "factor_unit": "kWh",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All occupant and shared facility energy",
+            "process_scope1_tco2e": 0,
+            "supplier_specific": true
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.2,
+      "scope2": 0.2,
+      "scope3": null,
+      "quality": 1
+    }
+  },
+  {
+    "id": "commercial_real_estate/energy_average",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "commercial_real_estate",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_energy",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10000,
+                "unit": "kWh",
+                "factor_kgco2e_per_unit": 0.2,
+                "factor_unit": "kWh",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All occupant and shared facility energy",
+            "process_scope1_tco2e": 0,
+            "supplier_specific": false
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.2,
+      "scope2": 0.2,
+      "scope3": null,
+      "quality": 2
+    }
+  },
+  {
+    "id": "commercial_real_estate/building_energy_label",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "commercial_real_estate",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_energy_label",
+            "annual_energy": 10,
+            "energy_source": "Synthetic energy statistics",
+            "factor_scope1_kgco2e_per_kwh": 0.1,
+            "factor_scope2_kgco2e_per_kwh": 0.2,
+            "factor_source": "Synthetic energy mix",
+            "factor_year": 2025,
+            "geography": "DE",
+            "property_type": "office"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.01,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 3
+    }
+  },
+  {
+    "id": "commercial_real_estate/building_statistical_area",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "commercial_real_estate",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_statistical_area",
+            "annual_energy": 10,
+            "energy_source": "Synthetic energy statistics",
+            "factor_scope1_kgco2e_per_kwh": 0.1,
+            "factor_scope2_kgco2e_per_kwh": 0.2,
+            "factor_source": "Synthetic energy mix",
+            "factor_year": 2025,
+            "geography": "DE",
+            "property_type": "office"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.01,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 4
+    }
+  },
+  {
+    "id": "commercial_real_estate/building_average",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "commercial_real_estate",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_average",
+            "annual_energy": 1000,
+            "energy_source": "Synthetic energy statistics",
+            "factor_scope1_kgco2e_per_kwh": 0.1,
+            "factor_scope2_kgco2e_per_kwh": 0.2,
+            "factor_source": "Synthetic energy mix",
+            "factor_year": 2025,
+            "geography": "DE",
+            "property_type": "office"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.01,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "mortgages/energy_specific",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "mortgages",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_energy",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10000,
+                "unit": "kWh",
+                "factor_kgco2e_per_unit": 0.2,
+                "factor_unit": "kWh",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All occupant and shared facility energy",
+            "process_scope1_tco2e": 0,
+            "supplier_specific": true
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.2,
+      "scope2": 0.2,
+      "scope3": null,
+      "quality": 1
+    }
+  },
+  {
+    "id": "mortgages/energy_average",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "mortgages",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_energy",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              },
+              {
+                "scope": 2,
+                "quantity": 10000,
+                "unit": "kWh",
+                "factor_kgco2e_per_unit": 0.2,
+                "factor_unit": "kWh",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "All occupant and shared facility energy",
+            "process_scope1_tco2e": 0,
+            "supplier_specific": false
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.2,
+      "scope2": 0.2,
+      "scope3": null,
+      "quality": 2
+    }
+  },
+  {
+    "id": "mortgages/building_energy_label",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "mortgages",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_energy_label",
+            "annual_energy": 10,
+            "energy_source": "Synthetic energy statistics",
+            "factor_scope1_kgco2e_per_kwh": 0.1,
+            "factor_scope2_kgco2e_per_kwh": 0.2,
+            "factor_source": "Synthetic energy mix",
+            "factor_year": 2025,
+            "geography": "DE",
+            "property_type": "office"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.01,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 3
+    }
+  },
+  {
+    "id": "mortgages/building_statistical_area",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "mortgages",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_statistical_area",
+            "annual_energy": 10,
+            "energy_source": "Synthetic energy statistics",
+            "factor_scope1_kgco2e_per_kwh": 0.1,
+            "factor_scope2_kgco2e_per_kwh": 0.2,
+            "factor_source": "Synthetic energy mix",
+            "factor_year": 2025,
+            "geography": "DE",
+            "property_type": "office"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.01,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 4
+    }
+  },
+  {
+    "id": "mortgages/building_average",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "mortgages",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "property_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "building",
+            "country": "DE",
+            "property_type": "office",
+            "property_id": "property-one",
+            "floor_area_m2": 100,
+            "energy_label": "B",
+            "energy_label_source": "Synthetic official label reference"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "building_average",
+            "annual_energy": 1000,
+            "energy_source": "Synthetic energy statistics",
+            "factor_scope1_kgco2e_per_kwh": 0.1,
+            "factor_scope2_kgco2e_per_kwh": 0.2,
+            "factor_source": "Synthetic energy mix",
+            "factor_year": 2025,
+            "geography": "DE",
+            "property_type": "office"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.01,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "vehicle/fuel",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "motor_vehicle_loans",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "vehicle_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "vehicle",
+            "country": "DE",
+            "vehicle_id": "vehicle-one",
+            "vehicle_type": "passenger_car",
+            "make_model": "Synthetic hybrid model"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "vehicle_fuel",
+            "activities": [
+              {
+                "scope": 1,
+                "quantity": 1000,
+                "unit": "litre",
+                "factor_kgco2e_per_unit": 2,
+                "factor_unit": "litre",
+                "factor_year": 2025,
+                "factor_source": "Synthetic factor, not an official dataset",
+                "activity_source": "Synthetic physical record",
+                "geography": "DE"
+              }
+            ],
+            "boundary_note": "Annual operational fuel",
+            "process_scope1_tco2e": 0
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.2,
+      "scope2": 0,
+      "scope3": null,
+      "quality": 1
+    }
+  },
+  {
+    "id": "vehicle/distance_score_1",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "motor_vehicle_loans",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "vehicle_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "vehicle",
+            "country": "DE",
+            "vehicle_id": "vehicle-one",
+            "vehicle_type": "passenger_car",
+            "make_model": "Synthetic hybrid model"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "vehicle_distance",
+            "annual_distance_km": 10000,
+            "distance_basis": "actual",
+            "distance_source": "Synthetic annual distance",
+            "efficiency_basis": "make_model",
+            "fuel_litres_per_100km": 6,
+            "electricity_kwh_per_100km": 10,
+            "fuel_factor_kgco2e_per_litre": 2.5,
+            "electricity_factor_kgco2e_per_kwh": 0.2,
+            "efficiency_source": "Synthetic hybrid efficiency",
+            "factor_source": "Synthetic combustion/grid factors",
+            "factor_year": 2025,
+            "geography": "DE"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.15,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 1
+    }
+  },
+  {
+    "id": "vehicle/distance_score_2",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "motor_vehicle_loans",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "vehicle_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "vehicle",
+            "country": "DE",
+            "vehicle_id": "vehicle-one",
+            "vehicle_type": "passenger_car",
+            "make_model": "Synthetic hybrid model"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "vehicle_distance",
+            "annual_distance_km": 10000,
+            "distance_basis": "local_statistics",
+            "distance_source": "Synthetic annual distance",
+            "efficiency_basis": "make_model",
+            "fuel_litres_per_100km": 6,
+            "electricity_kwh_per_100km": 10,
+            "fuel_factor_kgco2e_per_litre": 2.5,
+            "electricity_factor_kgco2e_per_kwh": 0.2,
+            "efficiency_source": "Synthetic hybrid efficiency",
+            "factor_source": "Synthetic combustion/grid factors",
+            "factor_year": 2025,
+            "geography": "DE"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.15,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 2
+    }
+  },
+  {
+    "id": "vehicle/distance_score_3",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "motor_vehicle_loans",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "vehicle_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "vehicle",
+            "country": "DE",
+            "vehicle_id": "vehicle-one",
+            "vehicle_type": "passenger_car",
+            "make_model": "Synthetic hybrid model"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "vehicle_distance",
+            "annual_distance_km": 10000,
+            "distance_basis": "regional_statistics",
+            "distance_source": "Synthetic annual distance",
+            "efficiency_basis": "make_model",
+            "fuel_litres_per_100km": 6,
+            "electricity_kwh_per_100km": 10,
+            "fuel_factor_kgco2e_per_litre": 2.5,
+            "electricity_factor_kgco2e_per_kwh": 0.2,
+            "efficiency_source": "Synthetic hybrid efficiency",
+            "factor_source": "Synthetic combustion/grid factors",
+            "factor_year": 2025,
+            "geography": "DE"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.15,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 3
+    }
+  },
+  {
+    "id": "vehicle/distance_score_4",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "motor_vehicle_loans",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "vehicle_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "vehicle",
+            "country": "DE",
+            "vehicle_id": "vehicle-one",
+            "vehicle_type": "passenger_car",
+            "make_model": "Synthetic hybrid model"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "vehicle_distance",
+            "annual_distance_km": 10000,
+            "distance_basis": "local_statistics",
+            "distance_source": "Synthetic annual distance",
+            "efficiency_basis": "vehicle_type",
+            "fuel_litres_per_100km": 6,
+            "electricity_kwh_per_100km": 10,
+            "fuel_factor_kgco2e_per_litre": 2.5,
+            "electricity_factor_kgco2e_per_kwh": 0.2,
+            "efficiency_source": "Synthetic hybrid efficiency",
+            "factor_source": "Synthetic combustion/grid factors",
+            "factor_year": 2025,
+            "geography": "DE"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.15,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 4
+    }
+  },
+  {
+    "id": "vehicle/distance_score_5",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "EUR",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "motor_vehicle_loans",
+          "outstanding": {
+            "amount": 100,
+            "currency": "EUR",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "vehicle_value_at_origination",
+            "currency": "EUR",
+            "as_of": "2020-01-01",
+            "source": "Synthetic balance sheet",
+            "amount": 1000
+          },
+          "asset": {
+            "kind": "vehicle",
+            "country": "DE",
+            "vehicle_id": "vehicle-one",
+            "vehicle_type": "passenger_car",
+            "make_model": "Synthetic hybrid model"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "vehicle_distance",
+            "annual_distance_km": 10000,
+            "distance_basis": "regional_statistics",
+            "distance_source": "Synthetic annual distance",
+            "efficiency_basis": "average_vehicle",
+            "fuel_litres_per_100km": 6,
+            "electricity_kwh_per_100km": 10,
+            "fuel_factor_kgco2e_per_litre": 2.5,
+            "electricity_factor_kgco2e_per_kwh": 0.2,
+            "efficiency_source": "Synthetic hybrid efficiency",
+            "factor_source": "Synthetic combustion/grid factors",
+            "factor_year": 2025,
+            "geography": "DE"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 0.15,
+      "scope2": 0.02,
+      "scope3": null,
+      "quality": 5
+    }
+  },
+  {
+    "id": "sovereign/verified",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "USD",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "sovereign_debt",
+          "outstanding": {
+            "amount": 100,
+            "currency": "USD",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "ppp_adjusted_gdp",
+            "amount": 1000,
+            "currency": "USD",
+            "as_of": "2025-12-31",
+            "source": "Synthetic PPP GDP, current international dollars"
+          },
+          "asset": {
+            "kind": "sovereign",
+            "country": "DEU",
+            "boundary": "territorial_production_excluding_lulucf",
+            "gdp_year": 2025,
+            "lulucf_net_tco2e": -100,
+            "lulucf_source": "Synthetic net LULUCF",
+            "consumption_tco2e": 1400,
+            "consumption_source": "Synthetic consumption emissions"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "reported",
+            "scope1_tco2e": 1000,
+            "scope2_tco2e": 200,
+            "verified": true,
+            "source": "Synthetic borrower emissions",
+            "verification_reference": "Synthetic UNFCCC review"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 100,
+      "scope2": 20,
+      "scope3": null,
+      "quality": 1
+    }
+  },
+  {
+    "id": "sovereign/unverified",
+    "portfolio": {
+      "schema_version": 2,
+      "standard_edition": "PCAF-PartA-2025-third-edition-2026-01-15",
+      "name": "Example portfolio",
+      "reporting_date": "2025-12-31",
+      "currency": "USD",
+      "fx_rates": [],
+      "total_portfolio_outstanding": 100,
+      "consolidation": "operational_control",
+      "boundary_description": "Synthetic example. Replace with the full financial perimeter.",
+      "base_year_recalculation_policy": "Recalculate for significant structural or methodology changes; synthetic example only.",
+      "significance_threshold_percent": 5,
+      "exposures": [
+        {
+          "status": "included",
+          "id": "reference",
+          "name": "Synthetic borrower",
+          "asset_class": "sovereign_debt",
+          "outstanding": {
+            "amount": 100,
+            "currency": "USD",
+            "as_of": "2025-12-31",
+            "source": "Synthetic reference snapshot"
+          },
+          "origination_date": "2020-01-01",
+          "valuation": {
+            "basis": "ppp_adjusted_gdp",
+            "amount": 1000,
+            "currency": "USD",
+            "as_of": "2025-12-31",
+            "source": "Synthetic PPP GDP, current international dollars"
+          },
+          "asset": {
+            "kind": "sovereign",
+            "country": "DEU",
+            "boundary": "territorial_production_excluding_lulucf",
+            "gdp_year": 2025,
+            "lulucf_net_tco2e": -100,
+            "lulucf_source": "Synthetic net LULUCF",
+            "consumption_tco2e": 1400,
+            "consumption_source": "Synthetic consumption emissions"
+          },
+          "emissions_year": 2025,
+          "emissions": {
+            "method": "reported",
+            "scope1_tco2e": 1000,
+            "scope2_tco2e": 200,
+            "verified": false,
+            "source": "Synthetic borrower emissions"
+          },
+          "scope3": null,
+          "emissions_period_start": "2025-01-01",
+          "emissions_period_end": "2025-12-31"
+        }
+      ]
+    },
+    "expected": {
+      "scope1": 100,
+      "scope2": 20,
+      "scope3": null,
+      "quality": 2
+    }
+  }
+]

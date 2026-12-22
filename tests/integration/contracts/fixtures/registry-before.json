@@ -1,0 +1,75 @@
+{
+  "available": [
+    "desnz-2024",
+    "desnz-2025",
+    "desnz-2026",
+    "eea-electricity",
+    "sample",
+    "useeio-1.3"
+  ],
+  "baseline": "52d483a",
+  "datasets": {
+    "desnz": {
+      "csv_sha256": "a9804314ff6925374df3eb5e1cf03f18fd6631ba0f9e3054bbb25f538e1aad36",
+      "ordered_models_sha256": "57057e6705f9db02133aafb739d786750de4661613b0dd7d1415c115932a9232",
+      "rows": 8022
+    },
+    "desnz-2024": {
+      "csv_sha256": "aa6d2a8e1ff3521002b98aa944af7b5093dfb53e53d05899c2f7064b176f5544",
+      "ordered_models_sha256": "434874c208971155c7a89760d5fd932b34cb2ff8b4187126adbd35aad092145e",
+      "rows": 2672
+    },
+    "desnz-2025": {
+      "csv_sha256": "2f2bd9c44f3f813180bd80d5111cb1627b027b36700013d55f96f3134549904c",
+      "ordered_models_sha256": "826ce35b6545bca2909e429d20b703fdb4d7fa47173f1097bda21e4684c79e95",
+      "rows": 2672
+    },
+    "desnz-2026": {
+      "csv_sha256": "35ccc360f9f8d9f1a61b60a932e53d355ff1661dc45fbd55e4f359b815deba4c",
+      "ordered_models_sha256": "c1968349df119cb4b3eda572d50a3cf5c979c55294130c004cb8a7cd81f71f5b",
+      "rows": 2678
+    },
+    "eea-electricity": {
+      "csv_sha256": "657b7531b7aacf0c6755e40d17ed86c692eb521a4e102cae9514e97c4ae68898",
+      "ordered_models_sha256": "42ee77f68119b86dcc8d2c24444300fc8224278e0dfdb3507d5fd32cdd9a15ba",
+      "rows": 308
+    },
+    "sample": {
+      "csv_sha256": "8f39a1edeafcb3081fc9feb5bef4376294de85a1d05f3951f60053e9cf13af0e",
+      "ordered_models_sha256": "50272e477715bc742b849078e4c67c9fd7650a4b0806781983e93874b2015c51",
+      "rows": 17
+    },
+    "useeio-1.3": {
+      "csv_sha256": "22e481874624f32ed762c98c4def975e174ed4bc838327666fb2b64e21e14973",
+      "ordered_models_sha256": "03860196d47290e6e13806016f8bc768e746865b58f13ab72369baca67ae1587",
+      "rows": 1016
+    }
+  },
+  "legacy_pickle": "gASVuwMAAAAAAACMGm9wZW5zY29wZS5mYWN0b3JzLnJlZ2lzdHJ5lIwORmFjdG9yUmVnaXN0cnmUk5QpgZR9lCiMCF9mYWN0b3JzlH2UKIwLVEVTVC0yMDI2LUGUjB9vcGVuc2NvcGUuZmFjdG9ycy5kb21haW4ubW9kZWxzlIwORW1pc3Npb25GYWN0b3KUk5QpgZR9lCiMCF9fZGljdF9flH2UKIwJZmFjdG9yX2lklGgHjARuYW1llIwEMjAyNpSMDWFjdGl2aXR5X3VuaXSUjANrV2iUjAVnYXNlc5R9lIwHY28yZV9rZ5RHQAA1P3ztkWiMCWd3cF9iYXNpc5ROjAVzY29wZZROjA9zY29wZTNfY2F0ZWdvcnmUTowNc2NvcGUyX21ldGhvZJROjAZyZWdpb26UjAZHTE9CQUyUjAR5ZWFylE3qB4wGc291cmNllIwEdGVzdJSMCnNvdXJjZV91cmyUTowGc3RhdHVzlGgIjAxGYWN0b3JTdGF0dXOUk5SMCXJlZmVyZW5jZZSFlFKUjAVub3Rlc5ROjBNlbmVyZ3lfa3doX3Blcl91bml0lE6MDWVuZXJneV9zb3VyY2WUTowPYmlvZ2VuaWNfY28yX2tnlE6MDGZvc3NpbF9zaGFyZZROjA1udWNsZWFyX3NoYXJllE6MD3JlbmV3YWJsZV9zaGFyZZROjA9jYXQzX2ZhY3Rvcl9pZHOUKXWMEl9fcHlkYW50aWNfZXh0cmFfX5ROjBdfX3B5ZGFudGljX2ZpZWxkc19zZXRfX5SPlChoHmgdaBBoEmgPaBaQjBRfX3B5ZGFudGljX3ByaXZhdGVfX5ROdWKMC1RFU1QtMjAyNC1BlGgKKYGUfZQoaA19lChoD2gzaBCMBDIwMjSUaBJoE2gUfZRoFkdAADEm6XjU/mgXTmgYTmgZTmgaTmgbaBxoHU3oB2geaB9oIE5oIWgmaCdOaChOaClOaCpOaCtOaCxOaC1OaC4pdWgvTmgwj5QoaB5oHWgQaBJoD2gWkGgyTnVijAtURVNULTIwMjUtQZRoCimBlH2UKGgNfZQoaA9oOmgQjAQyMDI1lGgSaBNoFH2UaBZHQAAzMzMzMzNoF05oGE5oGU5oGk5oG2gcaB1N6QdoHmgfaCBOaCFoJmgnTmgoTmgpTmgqTmgrTmgsTmgtTmguKXVoL05oMI+UKGgeaB1oEGgSaA9oFpBoMk51YnWMCV9lZGl0aW9uc5R9lIwGVEVTVC1BlH2UKE3qB2gHTegHaDNN6QdoOnVzdWIu",
+  "resolutions": {
+    "2019": [
+      "TEST-2024-A",
+      "WARNING: no 2019 or earlier edition of TEST-A; using 2024, the earliest available"
+    ],
+    "2024": [
+      "TEST-2024-A",
+      "Edition: 2024, matching the activity year"
+    ],
+    "2025": [
+      "TEST-2025-A",
+      "Edition: 2025, matching the activity year"
+    ],
+    "2026": [
+      "TEST-2026-A",
+      "Edition: 2026, matching the activity year"
+    ],
+    "2028": [
+      "TEST-2026-A",
+      "WARNING: no 2028 edition of TEST-A; using 2026, the latest earlier one"
+    ],
+    "None": [
+      "TEST-2026-A",
+      "Edition: 2026 (latest; the activity has no year)"
+    ]
+  }
+}

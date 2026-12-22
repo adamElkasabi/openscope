@@ -1,0 +1,900 @@
+{
+  "enums": {
+    "CalculationMethod": {
+      "AVERAGE_DATA": "average_data",
+      "ESTIMATED": "estimated",
+      "HYBRID": "hybrid",
+      "SPEND_BASED": "spend_based",
+      "SUPPLIER_SPECIFIC": "supplier_specific"
+    },
+    "EnergySource": {
+      "ELECTRICITY": "electricity",
+      "FOSSIL_FUEL": "fossil_fuel",
+      "HEAT": "heat",
+      "NON_ENERGY": "non_energy",
+      "RENEWABLE_ELECTRICITY": "renewable_electricity",
+      "RENEWABLE_FUEL": "renewable_fuel"
+    },
+    "FactorStatus": {
+      "CUSTOM": "custom",
+      "ILLUSTRATIVE": "illustrative",
+      "REFERENCE": "reference"
+    },
+    "Scope": {
+      "SCOPE_1": 1,
+      "SCOPE_2": 2,
+      "SCOPE_3": 3
+    },
+    "Scope2Method": {
+      "LOCATION_BASED": "location_based",
+      "MARKET_BASED": "market_based"
+    },
+    "Scope3Category": {
+      "BUSINESS_TRAVEL": 6,
+      "CAPITAL_GOODS": 2,
+      "DOWNSTREAM_LEASED_ASSETS": 13,
+      "DOWNSTREAM_TRANSPORTATION": 9,
+      "EMPLOYEE_COMMUTING": 7,
+      "END_OF_LIFE_OF_SOLD_PRODUCTS": 12,
+      "FRANCHISES": 14,
+      "FUEL_AND_ENERGY_RELATED": 3,
+      "INVESTMENTS": 15,
+      "PROCESSING_OF_SOLD_PRODUCTS": 10,
+      "PURCHASED_GOODS_AND_SERVICES": 1,
+      "UPSTREAM_LEASED_ASSETS": 8,
+      "UPSTREAM_TRANSPORTATION": 4,
+      "USE_OF_SOLD_PRODUCTS": 11,
+      "WASTE": 5
+    }
+  },
+  "instances": {
+    "ActivityRecord": {
+      "activity_id": "baseline",
+      "description": "",
+      "factor_id": "MODEL-BASELINE",
+      "method": "average_data",
+      "period_end": "2025-12-31",
+      "period_start": "2025-01-01",
+      "price_year": null,
+      "quantity": 100.0,
+      "scope": 2,
+      "scope2_method": "location_based",
+      "scope3_category": null,
+      "site": null,
+      "supplier": null,
+      "unit": "kWh"
+    },
+    "EmissionFactor": {
+      "activity_unit": "kWh",
+      "biogenic_co2_kg": null,
+      "cat3_factor_ids": [
+        "UPSTREAM"
+      ],
+      "co2e_kg": null,
+      "energy_kwh_per_unit": 1.0,
+      "energy_source": "electricity",
+      "factor_id": "MODEL-BASELINE",
+      "fossil_share": 0.5,
+      "gases": {
+        "CH4": 0.001,
+        "CO2": 0.2
+      },
+      "gwp_basis": null,
+      "name": "baseline",
+      "notes": null,
+      "nuclear_share": 0.2,
+      "region": "GLOBAL",
+      "renewable_share": 0.3,
+      "scope": 2,
+      "scope2_method": "location_based",
+      "scope3_category": null,
+      "source": "test-source",
+      "source_url": null,
+      "status": "reference",
+      "year": null
+    },
+    "EmissionResult": {
+      "activity_id": "baseline",
+      "biogenic_co2_kg": null,
+      "co2e_kg": 22.98,
+      "converted_quantity": 100.0,
+      "data_quality_score": 3,
+      "derived_from": null,
+      "energy_kwh": 100.0,
+      "energy_source": "electricity",
+      "factor_id": "MODEL-BASELINE",
+      "factor_source": "test-source",
+      "factor_status": "reference",
+      "factor_unit": "kWh",
+      "gas_kg": {
+        "CH4": 0.1,
+        "CO2": 20.0
+      },
+      "gwp_set": "AR6",
+      "method": "average_data",
+      "quantity": 100.0,
+      "scope": 2,
+      "scope2_method": "location_based",
+      "scope3_category": null,
+      "site": null,
+      "supply_mix": [
+        0.5,
+        0.2,
+        0.3
+      ],
+      "trace": [
+        "preserved baseline"
+      ],
+      "unit": "kWh"
+    }
+  },
+  "labels": {
+    "1": "Purchased goods and services",
+    "10": "Processing of sold products",
+    "11": "Use of sold products",
+    "12": "End-of-life treatment of sold products",
+    "13": "Downstream leased assets",
+    "14": "Franchises",
+    "15": "Investments",
+    "2": "Capital goods",
+    "3": "Fuel- and energy-related activities",
+    "4": "Upstream transportation and distribution",
+    "5": "Waste generated in operations",
+    "6": "Business travel",
+    "7": "Employee commuting",
+    "8": "Upstream leased assets",
+    "9": "Downstream transportation and distribution"
+  },
+  "legacy_pickles": {
+    "ActivityRecord": "gASVBQIAAAAAAACMEG9wZW5zY29wZS5tb2RlbHOUjA5BY3Rpdml0eVJlY29yZJSTlCmBlH2UKIwIX19kaWN0X1+UfZQojAthY3Rpdml0eV9pZJSMCGJhc2VsaW5llIwLZGVzY3JpcHRpb26UjACUjAhxdWFudGl0eZRHQFkAAAAAAACMBHVuaXSUjANrV2iUjAVzY29wZZRoAIwFU2NvcGWUk5RLAoWUUpSMD3Njb3BlM19jYXRlZ29yeZROjA1zY29wZTJfbWV0aG9klGgAjAxTY29wZTJNZXRob2SUk5SMDmxvY2F0aW9uX2Jhc2VklIWUUpSMCWZhY3Rvcl9pZJSMDk1PREVMLUJBU0VMSU5FlIwGbWV0aG9klGgAjBFDYWxjdWxhdGlvbk1ldGhvZJSTlIwMYXZlcmFnZV9kYXRhlIWUUpSMDHBlcmlvZF9zdGFydJSMCGRhdGV0aW1llIwEZGF0ZZSTlEMEB+kBAZSFlFKUjApwZXJpb2RfZW5klGglQwQH6QwflIWUUpSMCnByaWNlX3llYXKUTowEc2l0ZZROjAhzdXBwbGllcpROdYwSX19weWRhbnRpY19leHRyYV9flE6MF19fcHlkYW50aWNfZmllbGRzX3NldF9flI+UKGgUaAxoKWgaaAdoImgLaA6QjBRfX3B5ZGFudGljX3ByaXZhdGVfX5ROdWIu",
+    "EmissionFactor": "gASV1gIAAAAAAACMEG9wZW5zY29wZS5tb2RlbHOUjA5FbWlzc2lvbkZhY3RvcpSTlCmBlH2UKIwIX19kaWN0X1+UfZQojAlmYWN0b3JfaWSUjA5NT0RFTC1CQVNFTElORZSMBG5hbWWUjAhiYXNlbGluZZSMDWFjdGl2aXR5X3VuaXSUjANrV2iUjAVnYXNlc5R9lCiMA0NPMpRHP8mZmZmZmZqMA0NINJRHP1BiTdLxqfx1jAdjbzJlX2tnlE6MCWd3cF9iYXNpc5ROjAVzY29wZZRoAIwFU2NvcGWUk5RLAoWUUpSMD3Njb3BlM19jYXRlZ29yeZROjA1zY29wZTJfbWV0aG9klGgAjAxTY29wZTJNZXRob2SUk5SMDmxvY2F0aW9uX2Jhc2VklIWUUpSMBnJlZ2lvbpSMBkdMT0JBTJSMBHllYXKUTowGc291cmNllIwLdGVzdC1zb3VyY2WUjApzb3VyY2VfdXJslE6MBnN0YXR1c5RoAIwMRmFjdG9yU3RhdHVzlJOUjAlyZWZlcmVuY2WUhZRSlIwFbm90ZXOUTowTZW5lcmd5X2t3aF9wZXJfdW5pdJRHP/AAAAAAAACMDWVuZXJneV9zb3VyY2WUaACMDEVuZXJneVNvdXJjZZSTlIwLZWxlY3RyaWNpdHmUhZRSlIwPYmlvZ2VuaWNfY28yX2tnlE6MDGZvc3NpbF9zaGFyZZRHP+AAAAAAAACMDW51Y2xlYXJfc2hhcmWURz/JmZmZmZmajA9yZW5ld2FibGVfc2hhcmWURz/TMzMzMzMzjA9jYXQzX2ZhY3Rvcl9pZHOUjAhVUFNUUkVBTZSFlHWMEl9fcHlkYW50aWNfZXh0cmFfX5ROjBdfX3B5ZGFudGljX2ZpZWxkc19zZXRfX5SPlChoCWgZaC1oImg3aCxoB2gLaA1oNmg1aDRoE5CMFF9fcHlkYW50aWNfcHJpdmF0ZV9flE51Yi4=",
+    "EmissionResult": "gASVRgMAAAAAAACMEG9wZW5zY29wZS5tb2RlbHOUjA5FbWlzc2lvblJlc3VsdJSTlCmBlH2UKIwIX19kaWN0X1+UfZQojAthY3Rpdml0eV9pZJSMCGJhc2VsaW5llIwFc2NvcGWUaACMBVNjb3BllJOUSwKFlFKUjA9zY29wZTNfY2F0ZWdvcnmUTowNc2NvcGUyX21ldGhvZJRoAIwMU2NvcGUyTWV0aG9klJOUjA5sb2NhdGlvbl9iYXNlZJSFlFKUjAZtZXRob2SUaACMEUNhbGN1bGF0aW9uTWV0aG9klJOUjAxhdmVyYWdlX2RhdGGUhZRSlIwEc2l0ZZROjAlmYWN0b3JfaWSUjA5NT0RFTC1CQVNFTElORZSMDWZhY3Rvcl9zb3VyY2WUjAt0ZXN0LXNvdXJjZZSMDWZhY3Rvcl9zdGF0dXOUaACMDEZhY3RvclN0YXR1c5STlIwJcmVmZXJlbmNllIWUUpSMB2d3cF9zZXSUjANBUjaUjAhxdWFudGl0eZRHQFkAAAAAAACMBHVuaXSUjANrV2iUjBJjb252ZXJ0ZWRfcXVhbnRpdHmUR0BZAAAAAAAAjAtmYWN0b3JfdW5pdJRoKowGZ2FzX2tnlH2UKIwDQ08ylEdANAAAAAAAAIwDQ0g0lEc/uZmZmZmZmnWMB2NvMmVfa2eUR0A2+uFHrhR7jBJkYXRhX3F1YWxpdHlfc2NvcmWUSwOMBXRyYWNllF2UjBJwcmVzZXJ2ZWQgYmFzZWxpbmWUYYwKZW5lcmd5X2t3aJRHQFkAAAAAAACMDWVuZXJneV9zb3VyY2WUaACMDEVuZXJneVNvdXJjZZSTlIwLZWxlY3RyaWNpdHmUhZRSlIwPYmlvZ2VuaWNfY28yX2tnlE6MCnN1cHBseV9taXiURz/gAAAAAAAARz/JmZmZmZmaRz/TMzMzMzMzh5SMDGRlcml2ZWRfZnJvbZROdYwSX19weWRhbnRpY19leHRyYV9flE6MF19fcHlkYW50aWNfZmllbGRzX3NldF9flI+UKGgsaCtoJmgJaA9oMmgpaD5oNmg3aDFoM2gHaA5oKGggaBVoLWgcaB6QjBRfX3B5ZGFudGljX3ByaXZhdGVfX5ROdWIu"
+  },
+  "schemas": {
+    "ActivityRecord": {
+      "$defs": {
+        "CalculationMethod": {
+          "description": "How the activity data was obtained, from most to least specific.\n\nOrdered to align with the data-quality hierarchy used in the GHG Protocol\nScope 3 guidance and PCAF (1 = best, 5 = worst).",
+          "enum": [
+            "supplier_specific",
+            "hybrid",
+            "average_data",
+            "spend_based",
+            "estimated"
+          ],
+          "title": "CalculationMethod",
+          "type": "string"
+        },
+        "Scope": {
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "title": "Scope",
+          "type": "integer"
+        },
+        "Scope2Method": {
+          "enum": [
+            "location_based",
+            "market_based"
+          ],
+          "title": "Scope2Method",
+          "type": "string"
+        },
+        "Scope3Category": {
+          "description": "The 15 categories of the GHG Protocol Corporate Value Chain (Scope 3) Standard.",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "title": "Scope3Category",
+          "type": "integer"
+        }
+      },
+      "description": "One line of activity data: a fuel bill, a meter reading, a ledger line\u2026",
+      "properties": {
+        "activity_id": {
+          "title": "Activity Id",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "factor_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Factor Id"
+        },
+        "method": {
+          "$ref": "#/$defs/CalculationMethod",
+          "default": "average_data"
+        },
+        "period_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period End"
+        },
+        "period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period Start"
+        },
+        "price_year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Year"
+        },
+        "quantity": {
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "number"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "scope2_method": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope2Method"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scope3_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope3Category"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site"
+        },
+        "supplier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supplier"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "activity_id",
+        "quantity",
+        "unit",
+        "scope"
+      ],
+      "title": "ActivityRecord",
+      "type": "object"
+    },
+    "EmissionFactor": {
+      "$defs": {
+        "EnergySource": {
+          "description": "What an activity's energy is, for ESRS E1-5 energy consumption and mix.",
+          "enum": [
+            "fossil_fuel",
+            "renewable_fuel",
+            "electricity",
+            "renewable_electricity",
+            "heat",
+            "non_energy"
+          ],
+          "title": "EnergySource",
+          "type": "string"
+        },
+        "FactorStatus": {
+          "enum": [
+            "reference",
+            "illustrative",
+            "custom"
+          ],
+          "title": "FactorStatus",
+          "type": "string"
+        },
+        "Scope": {
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "title": "Scope",
+          "type": "integer"
+        },
+        "Scope2Method": {
+          "enum": [
+            "location_based",
+            "market_based"
+          ],
+          "title": "Scope2Method",
+          "type": "string"
+        },
+        "Scope3Category": {
+          "description": "The 15 categories of the GHG Protocol Corporate Value Chain (Scope 3) Standard.",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "title": "Scope3Category",
+          "type": "integer"
+        }
+      },
+      "description": "An emission factor expressed per one ``activity_unit``.\n\nEither per-gas values (``gases``, in kg of gas per unit) or a pre-aggregated\n``co2e_kg`` may be given. Per-gas factors are preferred because they allow\nre-calculation under a different GWP set.",
+      "properties": {
+        "activity_unit": {
+          "title": "Activity Unit",
+          "type": "string"
+        },
+        "biogenic_co2_kg": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Biogenic Co2 Kg"
+        },
+        "cat3_factor_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cat3 Factor Ids",
+          "type": "array"
+        },
+        "co2e_kg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Co2E Kg"
+        },
+        "energy_kwh_per_unit": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Energy Kwh Per Unit"
+        },
+        "energy_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnergySource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "factor_id": {
+          "title": "Factor Id",
+          "type": "string"
+        },
+        "fossil_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fossil Share"
+        },
+        "gases": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Gases",
+          "type": "object"
+        },
+        "gwp_basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gwp Basis"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "nuclear_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nuclear Share"
+        },
+        "region": {
+          "default": "GLOBAL",
+          "title": "Region",
+          "type": "string"
+        },
+        "renewable_share": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Renewable Share"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scope2_method": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope2Method"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scope3_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope3Category"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "status": {
+          "$ref": "#/$defs/FactorStatus",
+          "default": "reference"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        }
+      },
+      "required": [
+        "factor_id",
+        "name",
+        "activity_unit",
+        "source"
+      ],
+      "title": "EmissionFactor",
+      "type": "object"
+    },
+    "EmissionResult": {
+      "$defs": {
+        "CalculationMethod": {
+          "description": "How the activity data was obtained, from most to least specific.\n\nOrdered to align with the data-quality hierarchy used in the GHG Protocol\nScope 3 guidance and PCAF (1 = best, 5 = worst).",
+          "enum": [
+            "supplier_specific",
+            "hybrid",
+            "average_data",
+            "spend_based",
+            "estimated"
+          ],
+          "title": "CalculationMethod",
+          "type": "string"
+        },
+        "EnergySource": {
+          "description": "What an activity's energy is, for ESRS E1-5 energy consumption and mix.",
+          "enum": [
+            "fossil_fuel",
+            "renewable_fuel",
+            "electricity",
+            "renewable_electricity",
+            "heat",
+            "non_energy"
+          ],
+          "title": "EnergySource",
+          "type": "string"
+        },
+        "FactorStatus": {
+          "enum": [
+            "reference",
+            "illustrative",
+            "custom"
+          ],
+          "title": "FactorStatus",
+          "type": "string"
+        },
+        "Scope": {
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "title": "Scope",
+          "type": "integer"
+        },
+        "Scope2Method": {
+          "enum": [
+            "location_based",
+            "market_based"
+          ],
+          "title": "Scope2Method",
+          "type": "string"
+        },
+        "Scope3Category": {
+          "description": "The 15 categories of the GHG Protocol Corporate Value Chain (Scope 3) Standard.",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "title": "Scope3Category",
+          "type": "integer"
+        }
+      },
+      "description": "The outcome of applying one factor to one activity, with a full audit trail.",
+      "properties": {
+        "activity_id": {
+          "title": "Activity Id",
+          "type": "string"
+        },
+        "biogenic_co2_kg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Biogenic Co2 Kg"
+        },
+        "co2e_kg": {
+          "title": "Co2E Kg",
+          "type": "number"
+        },
+        "converted_quantity": {
+          "title": "Converted Quantity",
+          "type": "number"
+        },
+        "data_quality_score": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Data Quality Score",
+          "type": "integer"
+        },
+        "derived_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From"
+        },
+        "energy_kwh": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Energy Kwh"
+        },
+        "energy_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnergySource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "factor_id": {
+          "title": "Factor Id",
+          "type": "string"
+        },
+        "factor_source": {
+          "title": "Factor Source",
+          "type": "string"
+        },
+        "factor_status": {
+          "$ref": "#/$defs/FactorStatus"
+        },
+        "factor_unit": {
+          "title": "Factor Unit",
+          "type": "string"
+        },
+        "gas_kg": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Gas Kg",
+          "type": "object"
+        },
+        "gwp_set": {
+          "title": "Gwp Set",
+          "type": "string"
+        },
+        "method": {
+          "$ref": "#/$defs/CalculationMethod"
+        },
+        "quantity": {
+          "title": "Quantity",
+          "type": "number"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "scope2_method": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope2Method"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope3_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope3Category"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site"
+        },
+        "supply_mix": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supply Mix"
+        },
+        "trace": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Trace",
+          "type": "array"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "activity_id",
+        "scope",
+        "scope3_category",
+        "scope2_method",
+        "method",
+        "factor_id",
+        "factor_source",
+        "factor_status",
+        "gwp_set",
+        "quantity",
+        "unit",
+        "converted_quantity",
+        "factor_unit",
+        "gas_kg",
+        "co2e_kg",
+        "data_quality_score",
+        "trace"
+      ],
+      "title": "EmissionResult",
+      "type": "object"
+    }
+  }
+}

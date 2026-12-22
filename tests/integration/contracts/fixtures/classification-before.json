@@ -1,0 +1,2093 @@
+{
+  "baseline": "5826ac1",
+  "schemas": {
+    "LedgerLine": {
+      "description": "One line of a general-ledger / accounts-payable export.",
+      "properties": {
+        "line_id": {
+          "title": "Line Id",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "supplier": {
+          "default": "",
+          "title": "Supplier",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "account": {
+          "default": "",
+          "title": "Account",
+          "type": "string"
+        },
+        "account_name": {
+          "default": "",
+          "title": "Account Name",
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "cost_center": {
+          "default": "",
+          "title": "Cost Center",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line_id",
+        "amount",
+        "currency"
+      ],
+      "title": "LedgerLine",
+      "type": "object"
+    },
+    "Classification": {
+      "$defs": {
+        "Decision": {
+          "enum": [
+            "classify",
+            "exclude",
+            "unsure"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "Scope3Category": {
+          "description": "The 15 categories of the GHG Protocol Corporate Value Chain (Scope 3) Standard.",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "title": "Scope3Category",
+          "type": "integer"
+        },
+        "Source": {
+          "enum": [
+            "rule",
+            "memory",
+            "llm",
+            "reviewer",
+            "none"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "scope3_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Scope3Category"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "factor_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Factor Id"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision",
+        "confidence",
+        "source"
+      ],
+      "title": "Classification",
+      "type": "object"
+    },
+    "ClassifiedLine": {
+      "$defs": {
+        "Classification": {
+          "properties": {
+            "decision": {
+              "$ref": "#/$defs/Decision"
+            },
+            "scope3_category": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Scope3Category"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "factor_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Factor Id"
+            },
+            "confidence": {
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Confidence",
+              "type": "number"
+            },
+            "source": {
+              "$ref": "#/$defs/Source"
+            },
+            "rationale": {
+              "default": "",
+              "title": "Rationale",
+              "type": "string"
+            }
+          },
+          "required": [
+            "decision",
+            "confidence",
+            "source"
+          ],
+          "title": "Classification",
+          "type": "object"
+        },
+        "Decision": {
+          "enum": [
+            "classify",
+            "exclude",
+            "unsure"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "LedgerLine": {
+          "description": "One line of a general-ledger / accounts-payable export.",
+          "properties": {
+            "line_id": {
+              "title": "Line Id",
+              "type": "string"
+            },
+            "description": {
+              "default": "",
+              "title": "Description",
+              "type": "string"
+            },
+            "supplier": {
+              "default": "",
+              "title": "Supplier",
+              "type": "string"
+            },
+            "amount": {
+              "title": "Amount",
+              "type": "number"
+            },
+            "currency": {
+              "title": "Currency",
+              "type": "string"
+            },
+            "account": {
+              "default": "",
+              "title": "Account",
+              "type": "string"
+            },
+            "account_name": {
+              "default": "",
+              "title": "Account Name",
+              "type": "string"
+            },
+            "date": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Date"
+            },
+            "cost_center": {
+              "default": "",
+              "title": "Cost Center",
+              "type": "string"
+            }
+          },
+          "required": [
+            "line_id",
+            "amount",
+            "currency"
+          ],
+          "title": "LedgerLine",
+          "type": "object"
+        },
+        "Scope3Category": {
+          "description": "The 15 categories of the GHG Protocol Corporate Value Chain (Scope 3) Standard.",
+          "enum": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "title": "Scope3Category",
+          "type": "integer"
+        },
+        "Source": {
+          "enum": [
+            "rule",
+            "memory",
+            "llm",
+            "reviewer",
+            "none"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "Status": {
+          "enum": [
+            "auto_accepted",
+            "needs_review",
+            "excluded",
+            "reviewed"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "line": {
+          "$ref": "#/$defs/LedgerLine"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        }
+      },
+      "required": [
+        "line",
+        "classification",
+        "status"
+      ],
+      "title": "ClassifiedLine",
+      "type": "object"
+    }
+  },
+  "enums": {
+    "Decision": {
+      "CLASSIFY": "classify",
+      "EXCLUDE": "exclude",
+      "UNSURE": "unsure"
+    },
+    "Source": {
+      "RULE": "rule",
+      "MEMORY": "memory",
+      "LLM": "llm",
+      "REVIEWER": "reviewer",
+      "NONE": "none"
+    },
+    "Status": {
+      "AUTO_ACCEPTED": "auto_accepted",
+      "NEEDS_REVIEW": "needs_review",
+      "EXCLUDED": "excluded",
+      "REVIEWED": "reviewed"
+    }
+  },
+  "model_inputs": [
+    {
+      "model": "LedgerLine",
+      "input": {
+        "line_id": "A",
+        "amount": 10.12345,
+        "currency": "EUR",
+        "date": "2025-01-31",
+        "extra": "ignored"
+      },
+      "expected": {
+        "value": {
+          "line_id": "A",
+          "description": "",
+          "supplier": "",
+          "amount": 10.12345,
+          "currency": "EUR",
+          "account": "",
+          "account_name": "",
+          "date": "2025-01-31",
+          "cost_center": ""
+        },
+        "prompt": {
+          "line_id": "A",
+          "description": "",
+          "supplier": "",
+          "account": "",
+          "account_name": "",
+          "amount": 10.12,
+          "currency": "EUR"
+        }
+      }
+    },
+    {
+      "model": "LedgerLine",
+      "input": {
+        "line_id": "A",
+        "amount": -100,
+        "currency": "USD"
+      },
+      "expected": {
+        "value": {
+          "line_id": "A",
+          "description": "",
+          "supplier": "",
+          "amount": -100.0,
+          "currency": "USD",
+          "account": "",
+          "account_name": "",
+          "date": null,
+          "cost_center": ""
+        },
+        "prompt": {
+          "line_id": "A",
+          "description": "",
+          "supplier": "",
+          "account": "",
+          "account_name": "",
+          "amount": -100.0,
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "model": "Classification",
+      "input": {
+        "decision": "classify",
+        "confidence": 1,
+        "source": "rule",
+        "scope3_category": 1
+      },
+      "expected": {
+        "value": {
+          "decision": "classify",
+          "scope3_category": 1,
+          "factor_id": null,
+          "confidence": 1.0,
+          "source": "rule",
+          "rationale": ""
+        },
+        "prompt": null
+      }
+    },
+    {
+      "model": "Classification",
+      "input": {
+        "decision": "classify",
+        "confidence": 1.1,
+        "source": "rule"
+      },
+      "expected": {
+        "errors": [
+          {
+            "type": "less_than_equal",
+            "loc": [
+              "confidence"
+            ],
+            "msg": "Input should be less than or equal to 1",
+            "input": 1.1,
+            "ctx": {
+              "le": 1.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "model": "Classification",
+      "input": {
+        "decision": "bogus",
+        "confidence": 0.5,
+        "source": "rule"
+      },
+      "expected": {
+        "errors": [
+          {
+            "type": "enum",
+            "loc": [
+              "decision"
+            ],
+            "msg": "Input should be 'classify', 'exclude' or 'unsure'",
+            "input": "bogus",
+            "ctx": {
+              "expected": "'classify', 'exclude' or 'unsure'"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "model": "LedgerLine",
+      "input": {
+        "line_id": "A",
+        "amount": "not-number",
+        "currency": "USD"
+      },
+      "expected": {
+        "errors": [
+          {
+            "type": "float_parsing",
+            "loc": [
+              "amount"
+            ],
+            "msg": "Input should be a valid number, unable to parse string as a number",
+            "input": "not-number"
+          }
+        ]
+      }
+    }
+  ],
+  "lines": [
+    {
+      "line_id": "0",
+      "description": "",
+      "supplier": "ACME",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "",
+      "account_name": "",
+      "date": null,
+      "cost_center": ""
+    },
+    {
+      "line_id": "1",
+      "description": "tax",
+      "supplier": "",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "",
+      "account_name": "",
+      "date": null,
+      "cost_center": ""
+    },
+    {
+      "line_id": "2",
+      "description": "Business travel",
+      "supplier": "",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "",
+      "account_name": "",
+      "date": null,
+      "cost_center": ""
+    },
+    {
+      "line_id": "3",
+      "description": "",
+      "supplier": "Cloud Tax",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "",
+      "account_name": "",
+      "date": null,
+      "cost_center": ""
+    },
+    {
+      "line_id": "4",
+      "description": "",
+      "supplier": "",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "TRAVEL",
+      "account_name": "",
+      "date": null,
+      "cost_center": ""
+    },
+    {
+      "line_id": "5",
+      "description": "",
+      "supplier": "",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "",
+      "account_name": "tax payable",
+      "date": null,
+      "cost_center": ""
+    },
+    {
+      "line_id": "6",
+      "description": "ordinary supplies",
+      "supplier": "",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "",
+      "account_name": "",
+      "date": null,
+      "cost_center": ""
+    },
+    {
+      "line_id": "7",
+      "description": "",
+      "supplier": "acme",
+      "amount": 100.12345,
+      "currency": "USD",
+      "account": "tax",
+      "account_name": "",
+      "date": null,
+      "cost_center": ""
+    }
+  ],
+  "csv_cases": [
+    {
+      "name": "empty",
+      "csv": "",
+      "expected": {
+        "rules": [],
+        "length": 0,
+        "matches": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "header-only",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\n",
+      "expected": {
+        "rules": [],
+        "length": 0,
+        "matches": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "valid",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,supplier,acme,classify,1,F,preferred\nR2,any,tax,exclude,,,\n",
+      "expected": {
+        "rules": [
+          {
+            "rule_id": "R1",
+            "field": "supplier",
+            "pattern": "acme",
+            "flags": 34,
+            "decision": "classify",
+            "scope3_category": 1,
+            "factor_id": "F",
+            "note": "preferred"
+          },
+          {
+            "rule_id": "R2",
+            "field": "any",
+            "pattern": "tax",
+            "flags": 34,
+            "decision": "exclude",
+            "scope3_category": null,
+            "factor_id": null,
+            "note": ""
+          }
+        ],
+        "length": 2,
+        "matches": [
+          {
+            "rule": "R1",
+            "classification": {
+              "decision": "classify",
+              "scope3_category": 1,
+              "factor_id": "F",
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R1: preferred"
+            }
+          },
+          {
+            "rule": "R2",
+            "classification": {
+              "decision": "exclude",
+              "scope3_category": null,
+              "factor_id": null,
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R2"
+            }
+          },
+          null,
+          {
+            "rule": "R2",
+            "classification": {
+              "decision": "exclude",
+              "scope3_category": null,
+              "factor_id": null,
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R2"
+            }
+          },
+          null,
+          {
+            "rule": "R2",
+            "classification": {
+              "decision": "exclude",
+              "scope3_category": null,
+              "factor_id": null,
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R2"
+            }
+          },
+          null,
+          {
+            "rule": "R1",
+            "classification": {
+              "decision": "classify",
+              "scope3_category": 1,
+              "factor_id": "F",
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R1: preferred"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "comments",
+      "csv": "# ignored\nrule_id,field,pattern,decision,scope3_category,factor_id,note\n# ignored\nR1,description,travel,classify,6,F,\n",
+      "expected": {
+        "rules": [
+          {
+            "rule_id": "R1",
+            "field": "description",
+            "pattern": "travel",
+            "flags": 34,
+            "decision": "classify",
+            "scope3_category": 6,
+            "factor_id": "F",
+            "note": ""
+          }
+        ],
+        "length": 1,
+        "matches": [
+          null,
+          null,
+          {
+            "rule": "R1",
+            "classification": {
+              "decision": "classify",
+              "scope3_category": 6,
+              "factor_id": "F",
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R1"
+            }
+          },
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "bad-field",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,amount,1,exclude,,,\n",
+      "expected": {
+        "error": "OpenScopeError",
+        "message": "rules.csv:2: invalid rule: field must be one of ('description', 'supplier', 'account', 'account_name', 'any')"
+      }
+    },
+    {
+      "name": "unsure",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,description,.,unsure,,,\n",
+      "expected": {
+        "error": "OpenScopeError",
+        "message": "rules.csv:2: invalid rule: rules must be 'exclude' or 'classify'"
+      }
+    },
+    {
+      "name": "bad-decision",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,description,.,other,,,\n",
+      "expected": {
+        "error": "OpenScopeError",
+        "message": "rules.csv:2: invalid rule: 'other' is not a valid Decision"
+      }
+    },
+    {
+      "name": "missing-category",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,description,.,classify,,,\n",
+      "expected": {
+        "error": "OpenScopeError",
+        "message": "rules.csv:2: invalid rule: classify rules need a scope3_category"
+      }
+    },
+    {
+      "name": "invalid-category",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,description,.,classify,16,,\n",
+      "expected": {
+        "error": "OpenScopeError",
+        "message": "rules.csv:2: invalid rule: 16 is not a valid Scope3Category"
+      }
+    },
+    {
+      "name": "bad-regex",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,description,[,exclude,,,\n",
+      "expected": {
+        "error": "OpenScopeError",
+        "message": "rules.csv:2: invalid rule: unterminated character set at position 0"
+      }
+    },
+    {
+      "name": "missing-header",
+      "csv": "rule_id,pattern\nR1,tax\n",
+      "expected": {
+        "error": "OpenScopeError",
+        "message": "rules.csv:2: invalid rule: 'field'"
+      }
+    },
+    {
+      "name": "whitespace",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\n R1 , supplier ,acme,classify, 1 , F , note \n",
+      "expected": {
+        "rules": [
+          {
+            "rule_id": "R1",
+            "field": "supplier",
+            "pattern": "acme",
+            "flags": 34,
+            "decision": "classify",
+            "scope3_category": 1,
+            "factor_id": "F",
+            "note": "note"
+          }
+        ],
+        "length": 1,
+        "matches": [
+          {
+            "rule": "R1",
+            "classification": {
+              "decision": "classify",
+              "scope3_category": 1,
+              "factor_id": "F",
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R1: note"
+            }
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "rule": "R1",
+            "classification": {
+              "decision": "classify",
+              "scope3_category": 1,
+              "factor_id": "F",
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R1: note"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "exclude-category-retained",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,description,tax,exclude,6,F,note\n",
+      "expected": {
+        "rules": [
+          {
+            "rule_id": "R1",
+            "field": "description",
+            "pattern": "tax",
+            "flags": 34,
+            "decision": "exclude",
+            "scope3_category": 6,
+            "factor_id": "F",
+            "note": "note"
+          }
+        ],
+        "length": 1,
+        "matches": [
+          null,
+          {
+            "rule": "R1",
+            "classification": {
+              "decision": "exclude",
+              "scope3_category": 6,
+              "factor_id": "F",
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R1: note"
+            }
+          },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "ordered-overlap",
+      "csv": "rule_id,field,pattern,decision,scope3_category,factor_id,note\nR1,any,cloud,classify,1,F,first\nR2,supplier,cloud,exclude,,,second\n",
+      "expected": {
+        "rules": [
+          {
+            "rule_id": "R1",
+            "field": "any",
+            "pattern": "cloud",
+            "flags": 34,
+            "decision": "classify",
+            "scope3_category": 1,
+            "factor_id": "F",
+            "note": "first"
+          },
+          {
+            "rule_id": "R2",
+            "field": "supplier",
+            "pattern": "cloud",
+            "flags": 34,
+            "decision": "exclude",
+            "scope3_category": null,
+            "factor_id": null,
+            "note": "second"
+          }
+        ],
+        "length": 2,
+        "matches": [
+          null,
+          null,
+          null,
+          {
+            "rule": "R1",
+            "classification": {
+              "decision": "classify",
+              "scope3_category": 1,
+              "factor_id": "F",
+              "confidence": 1.0,
+              "source": "rule",
+              "rationale": "rule R1: first"
+            }
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  ],
+  "default": {
+    "rules": [
+      {
+        "rule_id": "X-PAYROLL",
+        "field": "account_name",
+        "pattern": "\\b(salar(y|ies)|wages?|payroll|pension|social security|national insurance|bonus(es)?)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Employee compensation is not a purchased good or service"
+      },
+      {
+        "rule_id": "X-TAX",
+        "field": "account_name",
+        "pattern": "\\b(vat|sales tax|income tax|corporation tax|withholding|duties payable|tax (payable|expense))\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Taxes are transfers not purchases"
+      },
+      {
+        "rule_id": "X-DEPRECIATION",
+        "field": "account_name",
+        "pattern": "\\b(depreciation|amorti[sz]ation|impairment)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Accounting allocation; emissions are counted when capital goods are bought (Cat. 2)"
+      },
+      {
+        "rule_id": "X-FINANCE",
+        "field": "account_name",
+        "pattern": "\\b(interest|loan|bank charges?|fx (gain|loss)|exchange (gain|loss)|dividends?)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Financial flows; financed emissions belong in Cat. 15 for financial institutions"
+      },
+      {
+        "rule_id": "X-INTERCO",
+        "field": "any",
+        "pattern": "\\b(intercompany|inter-company|intra-group)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Intra-group transfers are within the reporting boundary"
+      },
+      {
+        "rule_id": "X-DONATION",
+        "field": "account_name",
+        "pattern": "\\b(donations?|charit(y|able))\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Not a purchase of goods or services"
+      },
+      {
+        "rule_id": "X-INSURANCE-CLAIM",
+        "field": "description",
+        "pattern": "\\b(insurance claim|refund|reimbursement received|credit note)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Reversal or receipt rather than a purchase"
+      }
+    ],
+    "length": 7,
+    "matches": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+        "rule": "X-TAX",
+        "classification": {
+          "decision": "exclude",
+          "scope3_category": null,
+          "factor_id": null,
+          "confidence": 1.0,
+          "source": "rule",
+          "rationale": "rule X-TAX: Taxes are transfers not purchases"
+        }
+      },
+      null,
+      null
+    ]
+  },
+  "combined": {
+    "rules": [
+      {
+        "rule_id": "X-PAYROLL",
+        "field": "account_name",
+        "pattern": "\\b(salar(y|ies)|wages?|payroll|pension|social security|national insurance|bonus(es)?)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Employee compensation is not a purchased good or service"
+      },
+      {
+        "rule_id": "X-TAX",
+        "field": "account_name",
+        "pattern": "\\b(vat|sales tax|income tax|corporation tax|withholding|duties payable|tax (payable|expense))\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Taxes are transfers not purchases"
+      },
+      {
+        "rule_id": "X-DEPRECIATION",
+        "field": "account_name",
+        "pattern": "\\b(depreciation|amorti[sz]ation|impairment)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Accounting allocation; emissions are counted when capital goods are bought (Cat. 2)"
+      },
+      {
+        "rule_id": "X-FINANCE",
+        "field": "account_name",
+        "pattern": "\\b(interest|loan|bank charges?|fx (gain|loss)|exchange (gain|loss)|dividends?)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Financial flows; financed emissions belong in Cat. 15 for financial institutions"
+      },
+      {
+        "rule_id": "X-INTERCO",
+        "field": "any",
+        "pattern": "\\b(intercompany|inter-company|intra-group)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Intra-group transfers are within the reporting boundary"
+      },
+      {
+        "rule_id": "X-DONATION",
+        "field": "account_name",
+        "pattern": "\\b(donations?|charit(y|able))\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Not a purchase of goods or services"
+      },
+      {
+        "rule_id": "X-INSURANCE-CLAIM",
+        "field": "description",
+        "pattern": "\\b(insurance claim|refund|reimbursement received|credit note)\\b",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Reversal or receipt rather than a purchase"
+      },
+      {
+        "rule_id": "ENERGY-S1S2",
+        "field": "account_name",
+        "pattern": "^utilities|vehicle fuel",
+        "flags": 34,
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "note": "Scope 1/2 energy: report from kWh / litres activity data instead"
+      },
+      {
+        "rule_id": "TRAVEL-AIR",
+        "field": "account_name",
+        "pattern": "travel - airfare",
+        "flags": 34,
+        "decision": "classify",
+        "scope3_category": 6,
+        "factor_id": "USEEIO-1.3-481111",
+        "note": "Airfare GL account (EPA: scheduled passenger air transportation)"
+      },
+      {
+        "rule_id": "TRAVEL-HOTEL",
+        "field": "account_name",
+        "pattern": "travel - accommodation",
+        "flags": 34,
+        "decision": "classify",
+        "scope3_category": 6,
+        "factor_id": "USEEIO-1.3-721110",
+        "note": "Accommodation GL account (EPA: hotels and motels)"
+      }
+    ],
+    "length": 10,
+    "matches": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+        "rule": "X-TAX",
+        "classification": {
+          "decision": "exclude",
+          "scope3_category": null,
+          "factor_id": null,
+          "confidence": 1.0,
+          "source": "rule",
+          "rationale": "rule X-TAX: Taxes are transfers not purchases"
+        }
+      },
+      null,
+      null
+    ]
+  },
+  "ledger_classified": [
+    {
+      "line": {
+        "line_id": "AP-1001",
+        "description": "Strategy workshop Q1",
+        "supplier": "Northbeam Consulting Ltd",
+        "amount": 18500.0,
+        "currency": "USD",
+        "account": "6100",
+        "account_name": "Consulting fees",
+        "date": "2025-01-15",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1002",
+        "description": "Flight JFK-LHR sales team",
+        "supplier": "BlueSky Airways",
+        "amount": 4280.0,
+        "currency": "USD",
+        "account": "6400",
+        "account_name": "Travel - airfare",
+        "date": "2025-01-20",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "classify",
+        "scope3_category": 6,
+        "factor_id": "USEEIO-1.3-481111",
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule TRAVEL-AIR: Airfare GL account (EPA: scheduled passenger air transportation)"
+      },
+      "status": "auto_accepted"
+    },
+    {
+      "line": {
+        "line_id": "AP-1003",
+        "description": "January salaries",
+        "supplier": "Payroll Services Inc",
+        "amount": 212000.0,
+        "currency": "USD",
+        "account": "5000",
+        "account_name": "Salaries and wages",
+        "date": "2025-01-31",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-PAYROLL: Employee compensation is not a purchased good or service"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1004",
+        "description": "Annual SaaS subscription CRM",
+        "supplier": "CloudStack Inc",
+        "amount": 36000.0,
+        "currency": "USD",
+        "account": "6300",
+        "account_name": "Software subscriptions",
+        "date": "2025-02-03",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1005",
+        "description": "Hotel 3 nights Chicago conference",
+        "supplier": "Metro Hotels Group",
+        "amount": 960.0,
+        "currency": "USD",
+        "account": "6400",
+        "account_name": "Travel - accommodation",
+        "date": "2025-02-10",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "classify",
+        "scope3_category": 6,
+        "factor_id": "USEEIO-1.3-721110",
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule TRAVEL-HOTEL: Accommodation GL account (EPA: hotels and motels)"
+      },
+      "status": "auto_accepted"
+    },
+    {
+      "line": {
+        "line_id": "AP-1006",
+        "description": "Monthly waste collection",
+        "supplier": "City Waste Services",
+        "amount": 740.0,
+        "currency": "USD",
+        "account": "6550",
+        "account_name": "Waste disposal",
+        "date": "2025-02-14",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1007",
+        "description": "Q4 sales tax remittance",
+        "supplier": "State Revenue Department",
+        "amount": 15400.0,
+        "currency": "USD",
+        "account": "2200",
+        "account_name": "Sales tax payable",
+        "date": "2025-02-28",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-TAX: Taxes are transfers not purchases"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1008",
+        "description": "Inbound pallets from supplier",
+        "supplier": "FastFreight Logistics",
+        "amount": 5120.0,
+        "currency": "USD",
+        "account": "6600",
+        "account_name": "Freight inbound",
+        "date": "2025-03-04",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1009",
+        "description": "30 laptops for new hires",
+        "supplier": "Dellmark Computers",
+        "amount": 42000.0,
+        "currency": "USD",
+        "account": "1500",
+        "account_name": "IT equipment (capitalised)",
+        "date": "2025-03-12",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1010",
+        "description": "Electricity HQ March",
+        "supplier": "Grid Power Utility",
+        "amount": 8900.0,
+        "currency": "USD",
+        "account": "6500",
+        "account_name": "Utilities - electricity",
+        "date": "2025-03-15",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule ENERGY-S1S2: Scope 1/2 energy: report from kWh / litres activity data instead"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1011",
+        "description": "Q1 depreciation charge",
+        "supplier": "Fixed Asset Register",
+        "amount": 11800.0,
+        "currency": "USD",
+        "account": "7000",
+        "account_name": "Depreciation expense",
+        "date": "2025-03-31",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-DEPRECIATION: Accounting allocation; emissions are counted when capital goods are bought (Cat. 2)"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1012",
+        "description": "Printer paper and toner",
+        "supplier": "Office Depot Supplies",
+        "amount": 1340.0,
+        "currency": "USD",
+        "account": "6200",
+        "account_name": "Office supplies",
+        "date": "2025-04-02",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1013",
+        "description": "Contract review",
+        "supplier": "Harper & Lane LLP",
+        "amount": 9600.0,
+        "currency": "USD",
+        "account": "6110",
+        "account_name": "Legal fees",
+        "date": "2025-04-08",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1014",
+        "description": "Taxi rides client visits",
+        "supplier": "RideShare Corp",
+        "amount": 412.0,
+        "currency": "USD",
+        "account": "6400",
+        "account_name": "Travel - ground transport",
+        "date": "2025-04-15",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1015",
+        "description": "Loan interest April",
+        "supplier": "First National Bank",
+        "amount": 3100.0,
+        "currency": "USD",
+        "account": "7200",
+        "account_name": "Interest expense",
+        "date": "2025-04-20",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-FINANCE: Financial flows; financed emissions belong in Cat. 15 for financial institutions"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1016",
+        "description": "Intercompany management recharge",
+        "supplier": "Acme Subsidiary GmbH",
+        "amount": 25000.0,
+        "currency": "USD",
+        "account": "6900",
+        "account_name": "Intercompany charges",
+        "date": "2025-04-28",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-INTERCO: Intra-group transfers are within the reporting boundary"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1017",
+        "description": "Office cleaning May",
+        "supplier": "GreenClean Facilities",
+        "amount": 2100.0,
+        "currency": "USD",
+        "account": "6250",
+        "account_name": "Facilities services",
+        "date": "2025-05-05",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1018",
+        "description": "Digital ad campaign",
+        "supplier": "AdReach Media",
+        "amount": 14000.0,
+        "currency": "USD",
+        "account": "6700",
+        "account_name": "Marketing",
+        "date": "2025-05-09",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1019",
+        "description": "Train tickets Boston-NYC",
+        "supplier": "Rail Connect",
+        "amount": 688.0,
+        "currency": "USD",
+        "account": "6400",
+        "account_name": "Travel - ground transport",
+        "date": "2025-05-14",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1020",
+        "description": "Cardboard boxes and packaging",
+        "supplier": "Packright Materials",
+        "amount": 3880.0,
+        "currency": "USD",
+        "account": "6050",
+        "account_name": "Packaging materials",
+        "date": "2025-05-22",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1021",
+        "description": "May salaries",
+        "supplier": "Payroll Services Inc",
+        "amount": 214500.0,
+        "currency": "USD",
+        "account": "5000",
+        "account_name": "Salaries and wages",
+        "date": "2025-05-30",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-PAYROLL: Employee compensation is not a purchased good or service"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1022",
+        "description": "Process improvement project",
+        "supplier": "Northbeam Consulting Ltd",
+        "amount": 22000.0,
+        "currency": "USD",
+        "account": "6100",
+        "account_name": "Consulting fees",
+        "date": "2025-06-03",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1023",
+        "description": "Flights team offsite",
+        "supplier": "BlueSky Airways",
+        "amount": 7350.0,
+        "currency": "USD",
+        "account": "6400",
+        "account_name": "Travel - airfare",
+        "date": "2025-06-10",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "classify",
+        "scope3_category": 6,
+        "factor_id": "USEEIO-1.3-481111",
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule TRAVEL-AIR: Airfare GL account (EPA: scheduled passenger air transportation)"
+      },
+      "status": "auto_accepted"
+    },
+    {
+      "line": {
+        "line_id": "AP-1024",
+        "description": "Diesel for company vans June",
+        "supplier": "Fleet Fuel Card Co",
+        "amount": 3950.0,
+        "currency": "USD",
+        "account": "6450",
+        "account_name": "Vehicle fuel",
+        "date": "2025-06-18",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule ENERGY-S1S2: Scope 1/2 energy: report from kWh / litres activity data instead"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1025",
+        "description": "Catering for all-hands meeting",
+        "supplier": "Caterwise Events",
+        "amount": 2600.0,
+        "currency": "USD",
+        "account": "6800",
+        "account_name": "Staff welfare",
+        "date": "2025-06-25",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1026",
+        "description": "Office rent July",
+        "supplier": "Prime Property Mgmt",
+        "amount": 18000.0,
+        "currency": "USD",
+        "account": "6000",
+        "account_name": "Rent",
+        "date": "2025-07-01",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1027",
+        "description": "Additional CRM seats",
+        "supplier": "CloudStack Inc",
+        "amount": 4800.0,
+        "currency": "USD",
+        "account": "6300",
+        "account_name": "Software subscriptions",
+        "date": "2025-07-09",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1028",
+        "description": "Annual charity donation",
+        "supplier": "Children's Hospital Fund",
+        "amount": 5000.0,
+        "currency": "USD",
+        "account": "7500",
+        "account_name": "Donations",
+        "date": "2025-07-15",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-DONATION: Not a purchase of goods or services"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1029",
+        "description": "Courier documents to client",
+        "supplier": "FastFreight Logistics",
+        "amount": 145.0,
+        "currency": "USD",
+        "account": "6600",
+        "account_name": "Freight inbound",
+        "date": "2025-07-22",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1030",
+        "description": "Interim audit fee",
+        "supplier": "Audit Partners LLP",
+        "amount": 16500.0,
+        "currency": "USD",
+        "account": "6120",
+        "account_name": "Audit fees",
+        "date": "2025-08-01",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1031",
+        "description": "Hotel 2 nights Denver",
+        "supplier": "Metro Hotels Group",
+        "amount": 610.0,
+        "currency": "USD",
+        "account": "6400",
+        "account_name": "Travel - accommodation",
+        "date": "2025-08-12",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "classify",
+        "scope3_category": 6,
+        "factor_id": "USEEIO-1.3-721110",
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule TRAVEL-HOTEL: Accommodation GL account (EPA: hotels and motels)"
+      },
+      "status": "auto_accepted"
+    },
+    {
+      "line": {
+        "line_id": "AP-1032",
+        "description": "Desk chairs x12",
+        "supplier": "Office Depot Supplies",
+        "amount": 4300.0,
+        "currency": "USD",
+        "account": "6200",
+        "account_name": "Office supplies",
+        "date": "2025-08-19",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1033",
+        "description": "Refund of overpaid premium",
+        "supplier": "Insurance Mutual",
+        "amount": -850.0,
+        "currency": "USD",
+        "account": "6950",
+        "account_name": "Insurance",
+        "date": "2025-08-26",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule X-INSURANCE-CLAIM: Reversal or receipt rather than a purchase"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1034",
+        "description": "Monitors and docking stations",
+        "supplier": "Dellmark Computers",
+        "amount": 9800.0,
+        "currency": "USD",
+        "account": "1500",
+        "account_name": "IT equipment (capitalised)",
+        "date": "2025-09-02",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1035",
+        "description": "Confidential shredding service",
+        "supplier": "City Waste Services",
+        "amount": 320.0,
+        "currency": "USD",
+        "account": "6550",
+        "account_name": "Waste disposal",
+        "date": "2025-09-11",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1036",
+        "description": "Natural gas heating September",
+        "supplier": "Gas Network Co",
+        "amount": 1450.0,
+        "currency": "USD",
+        "account": "6510",
+        "account_name": "Utilities - gas",
+        "date": "2025-09-18",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "exclude",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 1.0,
+        "source": "rule",
+        "rationale": "rule ENERGY-S1S2: Scope 1/2 energy: report from kWh / litres activity data instead"
+      },
+      "status": "excluded"
+    },
+    {
+      "line": {
+        "line_id": "AP-1037",
+        "description": "Services rendered per agreement",
+        "supplier": "Misc Vendor 4471",
+        "amount": 2750.0,
+        "currency": "USD",
+        "account": "6990",
+        "account_name": "Sundry expenses",
+        "date": "2025-09-30",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1038",
+        "description": "Team offsite activities",
+        "supplier": "TeamBuild Adventures",
+        "amount": 3900.0,
+        "currency": "USD",
+        "account": "6800",
+        "account_name": "Staff welfare",
+        "date": "2025-10-06",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1039",
+        "description": "Cloud hosting October",
+        "supplier": "CloudStack Inc",
+        "amount": 6100.0,
+        "currency": "USD",
+        "account": "6300",
+        "account_name": "Software subscriptions",
+        "date": "2025-10-14",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    },
+    {
+      "line": {
+        "line_id": "AP-1040",
+        "description": "Employment law advice",
+        "supplier": "Harper & Lane LLP",
+        "amount": 4200.0,
+        "currency": "USD",
+        "account": "6110",
+        "account_name": "Legal fees",
+        "date": "2025-10-21",
+        "cost_center": ""
+      },
+      "classification": {
+        "decision": "unsure",
+        "scope3_category": null,
+        "factor_id": null,
+        "confidence": 0.0,
+        "source": "none",
+        "rationale": "no rule, memory or model decision"
+      },
+      "status": "needs_review"
+    }
+  ],
+  "ledger_summary": {
+    "lines": 40,
+    "by_status": {
+      "needs_review": 25,
+      "auto_accepted": 4,
+      "excluded": 11
+    },
+    "by_source": {
+      "none": 25,
+      "rule": 15
+    },
+    "spend_share_needing_review": 0.3085
+  },
+  "legacy_pickles": {
+    "LedgerLine": "gASVIAEAAAAAAACMGW9wZW5zY29wZS5jbGFzc2lmeS5tb2RlbHOUjApMZWRnZXJMaW5llJOUKYGUfZQojAhfX2RpY3RfX5R9lCiMB2xpbmVfaWSUjAEwlIwLZGVzY3JpcHRpb26UjACUjAhzdXBwbGllcpSMBEFDTUWUjAZhbW91bnSUR0BZB+aa1Cw9jAhjdXJyZW5jeZSMA1VTRJSMB2FjY291bnSUaAqMDGFjY291bnRfbmFtZZRoCowEZGF0ZZROjAtjb3N0X2NlbnRlcpRoCnWMEl9fcHlkYW50aWNfZXh0cmFfX5ROjBdfX3B5ZGFudGljX2ZpZWxkc19zZXRfX5SPlChoC2gOaA1oB5CMFF9fcHlkYW50aWNfcHJpdmF0ZV9flE51Yi4=",
+    "Classification": "gASVbgEAAAAAAACMGW9wZW5zY29wZS5jbGFzc2lmeS5tb2RlbHOUjA5DbGFzc2lmaWNhdGlvbpSTlCmBlH2UKIwIX19kaWN0X1+UfZQojAhkZWNpc2lvbpRoAIwIRGVjaXNpb26Uk5SMCGNsYXNzaWZ5lIWUUpSMD3Njb3BlM19jYXRlZ29yeZSMGm9wZW5zY29wZS5zaGFyZWQucmVwb3J0aW5nlIwOU2NvcGUzQ2F0ZWdvcnmUk5RLAYWUUpSMCWZhY3Rvcl9pZJSMAUaUjApjb25maWRlbmNllEc/7MzMzMzMzYwGc291cmNllGgAjAZTb3VyY2WUk5SMBHJ1bGWUhZRSlIwJcmF0aW9uYWxllIwIb3JpZ2luYWyUdYwSX19weWRhbnRpY19leHRyYV9flE6MF19fcHlkYW50aWNfZmllbGRzX3NldF9flI+UKGgTaBZoHGgNaBVoB5CMFF9fcHlkYW50aWNfcHJpdmF0ZV9flE51Yi4=",
+    "ClassifiedLine": "gASVoAIAAAAAAACMGW9wZW5zY29wZS5jbGFzc2lmeS5tb2RlbHOUjA5DbGFzc2lmaWVkTGluZZSTlCmBlH2UKIwIX19kaWN0X1+UfZQojARsaW5llGgAjApMZWRnZXJMaW5llJOUKYGUfZQoaAV9lCiMB2xpbmVfaWSUjAEwlIwLZGVzY3JpcHRpb26UjACUjAhzdXBwbGllcpSMBEFDTUWUjAZhbW91bnSUR0BZB+aa1Cw9jAhjdXJyZW5jeZSMA1VTRJSMB2FjY291bnSUaBCMDGFjY291bnRfbmFtZZRoEIwEZGF0ZZROjAtjb3N0X2NlbnRlcpRoEHWMEl9fcHlkYW50aWNfZXh0cmFfX5ROjBdfX3B5ZGFudGljX2ZpZWxkc19zZXRfX5SPlChoEWgUaBNoDZCMFF9fcHlkYW50aWNfcHJpdmF0ZV9flE51YowOY2xhc3NpZmljYXRpb26UaACMDkNsYXNzaWZpY2F0aW9ulJOUKYGUfZQoaAV9lCiMCGRlY2lzaW9ulGgAjAhEZWNpc2lvbpSTlIwIY2xhc3NpZnmUhZRSlIwPc2NvcGUzX2NhdGVnb3J5lIwab3BlbnNjb3BlLnNoYXJlZC5yZXBvcnRpbmeUjA5TY29wZTNDYXRlZ29yeZSTlEsBhZRSlIwJZmFjdG9yX2lklIwBRpSMCmNvbmZpZGVuY2WURz/szMzMzMzNjAZzb3VyY2WUaACMBlNvdXJjZZSTlIwEcnVsZZSFlFKUjAlyYXRpb25hbGWUjAhvcmlnaW5hbJR1aBpOaBuPlChoMGgzaDloKmgyaCSQaB1OdWKMBnN0YXR1c5RoAIwGU3RhdHVzlJOUjAxuZWVkc19yZXZpZXeUhZRSlHVoGk5oG4+UKGgeaAdoPJBoHU51Yi4=",
+    "Decision": "gASVOQAAAAAAAACMGW9wZW5zY29wZS5jbGFzc2lmeS5tb2RlbHOUjAhEZWNpc2lvbpSTlIwIY2xhc3NpZnmUhZRSlC4=",
+    "Source": "gASVMwAAAAAAAACMGW9wZW5zY29wZS5jbGFzc2lmeS5tb2RlbHOUjAZTb3VyY2WUk5SMBHJ1bGWUhZRSlC4=",
+    "Status": "gASVOwAAAAAAAACMGW9wZW5zY29wZS5jbGFzc2lmeS5tb2RlbHOUjAZTdGF0dXOUk5SMDG5lZWRzX3Jldmlld5SFlFKULg==",
+    "Rule": "gASV6gAAAAAAAACMGG9wZW5zY29wZS5jbGFzc2lmeS5ydWxlc5SMBFJ1bGWUk5QpgZR9lCiMB3J1bGVfaWSUjAZkaXJlY3SUjAVmaWVsZJSMC2Rlc2NyaXB0aW9ulIwHcGF0dGVybpSMAnJllIwIX2NvbXBpbGWUk5SMA3RheJRLIoaUUpSMCGRlY2lzaW9ulIwZb3BlbnNjb3BlLmNsYXNzaWZ5Lm1vZGVsc5SMCERlY2lzaW9ulJOUjAdleGNsdWRllIWUUpSMD3Njb3BlM19jYXRlZ29yeZROjAlmYWN0b3JfaWSUTowEbm90ZZSMAJR1Yi4=",
+    "RuleSet": "gASVFQgAAAAAAACMGG9wZW5zY29wZS5jbGFzc2lmeS5ydWxlc5SMB1J1bGVTZXSUk5QpgZR9lIwFcnVsZXOUXZQoaACMBFJ1bGWUk5QpgZR9lCiMB3J1bGVfaWSUjAlYLVBBWVJPTEyUjAVmaWVsZJSMDGFjY291bnRfbmFtZZSMB3BhdHRlcm6UjAJyZZSMCF9jb21waWxllJOUjFdcYihzYWxhcih5fGllcyl8d2FnZXM/fHBheXJvbGx8cGVuc2lvbnxzb2NpYWwgc2VjdXJpdHl8bmF0aW9uYWwgaW5zdXJhbmNlfGJvbnVzKGVzKT8pXGKUSyKGlFKUjAhkZWNpc2lvbpSMGW9wZW5zY29wZS5jbGFzc2lmeS5tb2RlbHOUjAhEZWNpc2lvbpSTlIwHZXhjbHVkZZSFlFKUjA9zY29wZTNfY2F0ZWdvcnmUTowJZmFjdG9yX2lklE6MBG5vdGWUjDhFbXBsb3llZSBjb21wZW5zYXRpb24gaXMgbm90IGEgcHVyY2hhc2VkIGdvb2Qgb3Igc2VydmljZZR1YmgIKYGUfZQoaAuMBVgtVEFYlGgNjAxhY2NvdW50X25hbWWUaA9oEoxfXGIodmF0fHNhbGVzIHRheHxpbmNvbWUgdGF4fGNvcnBvcmF0aW9uIHRheHx3aXRoaG9sZGluZ3xkdXRpZXMgcGF5YWJsZXx0YXggKHBheWFibGV8ZXhwZW5zZSkpXGKUSyKGlFKUaBZoHGgdTmgeTmgfjCFUYXhlcyBhcmUgdHJhbnNmZXJzIG5vdCBwdXJjaGFzZXOUdWJoCCmBlH2UKGgLjA5YLURFUFJFQ0lBVElPTpRoDYwMYWNjb3VudF9uYW1llGgPaBKMLVxiKGRlcHJlY2lhdGlvbnxhbW9ydGlbc3pdYXRpb258aW1wYWlybWVudClcYpRLIoaUUpRoFmgcaB1OaB5OaB+MU0FjY291bnRpbmcgYWxsb2NhdGlvbjsgZW1pc3Npb25zIGFyZSBjb3VudGVkIHdoZW4gY2FwaXRhbCBnb29kcyBhcmUgYm91Z2h0IChDYXQuIDIplHViaAgpgZR9lChoC4wJWC1GSU5BTkNFlGgNjAxhY2NvdW50X25hbWWUaA9oEoxQXGIoaW50ZXJlc3R8bG9hbnxiYW5rIGNoYXJnZXM/fGZ4IChnYWlufGxvc3MpfGV4Y2hhbmdlIChnYWlufGxvc3MpfGRpdmlkZW5kcz8pXGKUSyKGlFKUaBZoHGgdTmgeTmgfjFBGaW5hbmNpYWwgZmxvd3M7IGZpbmFuY2VkIGVtaXNzaW9ucyBiZWxvbmcgaW4gQ2F0LiAxNSBmb3IgZmluYW5jaWFsIGluc3RpdHV0aW9uc5R1YmgIKYGUfZQoaAuMCVgtSU5URVJDT5RoDYwDYW55lGgPaBKMLFxiKGludGVyY29tcGFueXxpbnRlci1jb21wYW55fGludHJhLWdyb3VwKVxilEsihpRSlGgWaBxoHU5oHk5oH4w3SW50cmEtZ3JvdXAgdHJhbnNmZXJzIGFyZSB3aXRoaW4gdGhlIHJlcG9ydGluZyBib3VuZGFyeZR1YmgIKYGUfZQoaAuMClgtRE9OQVRJT06UaA2MDGFjY291bnRfbmFtZZRoD2gSjB9cYihkb25hdGlvbnM/fGNoYXJpdCh5fGFibGUpKVxilEsihpRSlGgWaBxoHU5oHk5oH4wjTm90IGEgcHVyY2hhc2Ugb2YgZ29vZHMgb3Igc2VydmljZXOUdWJoCCmBlH2UKGgLjBFYLUlOU1VSQU5DRS1DTEFJTZRoDYwLZGVzY3JpcHRpb26UaA9oEow/XGIoaW5zdXJhbmNlIGNsYWltfHJlZnVuZHxyZWltYnVyc2VtZW50IHJlY2VpdmVkfGNyZWRpdCBub3RlKVxilEsihpRSlGgWaBxoHU5oHk5oH4wqUmV2ZXJzYWwgb3IgcmVjZWlwdCByYXRoZXIgdGhhbiBhIHB1cmNoYXNllHViaAgpgZR9lChoC4wLRU5FUkdZLVMxUzKUaA2MDGFjY291bnRfbmFtZZRoD2gSjBdedXRpbGl0aWVzfHZlaGljbGUgZnVlbJRLIoaUUpRoFmgcaB1OaB5OaB+MQFNjb3BlIDEvMiBlbmVyZ3k6IHJlcG9ydCBmcm9tIGtXaCAvIGxpdHJlcyBhY3Rpdml0eSBkYXRhIGluc3RlYWSUdWJoCCmBlH2UKGgLjApUUkFWRUwtQUlSlGgNjAxhY2NvdW50X25hbWWUaA9oEowQdHJhdmVsIC0gYWlyZmFyZZRLIoaUUpRoFmgZjAhjbGFzc2lmeZSFlFKUaB2MGm9wZW5zY29wZS5zaGFyZWQucmVwb3J0aW5nlIwOU2NvcGUzQ2F0ZWdvcnmUk5RLBoWUUpRoHowRVVNFRUlPLTEuMy00ODExMTGUaB+MQEFpcmZhcmUgR0wgYWNjb3VudCAoRVBBOiBzY2hlZHVsZWQgcGFzc2VuZ2VyIGFpciB0cmFuc3BvcnRhdGlvbimUdWJoCCmBlH2UKGgLjAxUUkFWRUwtSE9URUyUaA2MDGFjY291bnRfbmFtZZRoD2gSjBZ0cmF2ZWwgLSBhY2NvbW1vZGF0aW9ulEsihpRSlGgWaGJoHWhnaB6MEVVTRUVJTy0xLjMtNzIxMTEwlGgfjDFBY2NvbW1vZGF0aW9uIEdMIGFjY291bnQgKEVQQTogaG90ZWxzIGFuZCBtb3RlbHMplHViZXNiLg=="
+  }
+}

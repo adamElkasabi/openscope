@@ -1,0 +1,21 @@
+{
+  "name": "Illustrative financed emissions portfolio",
+  "reporting_year": 2025,
+  "currency": "EUR",
+  "exposures": [
+    {
+      "id": "business-1",
+      "name": "Example unlisted borrower",
+      "asset_class": "business_loans_unlisted_equity",
+      "outstanding_amount": 1000000,
+      "denominator_type": "total_equity_plus_debt",
+      "denominator_amount": 10000000,
+      "scope1_tco2e": 1000,
+      "scope2_tco2e": 200,
+      "scope3_tco2e": 3000,
+      "data_quality_score": 3,
+      "emissions_year": 2025,
+      "source": "Illustrative only \u2014 replace with verified borrower data"
+    }
+  ]
+}

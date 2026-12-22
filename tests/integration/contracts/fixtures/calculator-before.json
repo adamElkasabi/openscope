@@ -1,0 +1,1983 @@
+{
+  "baseline": "2b0b274",
+  "cases": [
+    {
+      "name": "per-gas-AR5",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {
+        "gwp_set": "AR5",
+        "reporting_year": 2025
+      },
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR5",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.45,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor F \u2014 fuel [test-source, 2024; reference]",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR5) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 28 (AR5) = 2.8 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 265 (AR5) = 2.65 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.45 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "per-gas-AR6",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {
+        "gwp_set": "AR6",
+        "reporting_year": 2025
+      },
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor F \u2014 fuel [test-source, 2024; reference]",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "aggregate-scope-basis-warning",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {},
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 2,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01,
+          "co2e_kg": 0.5,
+          "gwp_basis": "AR5",
+          "status": "illustrative"
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {
+        "reporting_year": 2032
+      },
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "F",
+            "factor_source": "test-source",
+            "factor_status": "illustrative",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2e": 50.0
+            },
+            "co2e_kg": 50.0,
+            "data_quality_score": 5,
+            "trace": [
+              "Factor F \u2014 fuel [test-source, 2024; illustrative]",
+              "WARNING: factor is tagged Scope 2, activity is Scope 1",
+              "WARNING: illustrative factor \u2014 not suitable for disclosure",
+              "CO2e: 100 \u00d7 0.5 kg CO2e/kWh = 50 kg CO2e (pre-aggregated factor; GWP basis AR5)",
+              "WARNING: factor GWP basis AR5 differs from inventory GWP set AR6; disclose or replace with per-gas factor",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 50 kg CO2e; data quality 5/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "batch-mixed-errors",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        },
+        {
+          "activity_id": "missing",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "unknown"
+        },
+        {
+          "activity_id": "no-factor",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": null
+        },
+        {
+          "activity_id": "unit",
+          "quantity": 100,
+          "unit": "L",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor F \u2014 fuel [test-source, 2024; reference]",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [
+          {
+            "activity_id": "missing",
+            "message": "Unknown factor_id 'unknown'"
+          },
+          {
+            "activity_id": "no-factor",
+            "message": "Activity no-factor has no factor_id"
+          },
+          {
+            "activity_id": "unit",
+            "message": "Activity unit unit 'L' is incompatible with factor F unit 'kWh'"
+          }
+        ],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": false,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "missing": {
+            "activity_id": "missing",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "unknown",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "no-factor": {
+            "activity_id": "no-factor",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": null,
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "unit": {
+            "activity_id": "unit",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "L",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "duplicate-activity",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        },
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "raised": "OpenScopeError",
+        "message": "Duplicate activity ids: ['a']"
+      }
+    },
+    {
+      "name": "overflow",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {},
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01,
+          "co2e_kg": 1e+308
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 1e+308,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "results": [],
+        "errors": [
+          {
+            "activity_id": "a",
+            "message": "Activity a: numeric overflow"
+          }
+        ],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": false,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 1e+308,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "unsupported-gas",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "UNKNOWN": 1
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "results": [],
+        "errors": [
+          {
+            "activity_id": "a",
+            "message": "No GWP for gas 'UNKNOWN' in AR6"
+          }
+        ],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": false,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "derived-fuel",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01,
+          "cat3_factor_ids": [
+            "UP"
+          ]
+        },
+        {
+          "factor_id": "UP",
+          "name": "WTT fuel",
+          "activity_unit": "kWh",
+          "co2e_kg": 0.05,
+          "source": "upstream",
+          "scope": 3,
+          "scope3_category": 3
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        }
+      ],
+      "options": {
+        "derive_cat3": true
+      },
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor F \u2014 fuel [test-source, 2024; reference]",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          },
+          {
+            "activity_id": "a:WTT",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "UP",
+            "factor_source": "upstream",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2e": 5.0
+            },
+            "co2e_kg": 5.0,
+            "data_quality_score": 3,
+            "trace": [
+              "Derived from Scope 1 activity a: Scope 3 Category 3, well-to-tank (upstream extraction, processing and transport of the energy)",
+              "Factor UP \u2014 WTT fuel [upstream; reference]",
+              "CO2e: 100 \u00d7 0.05 kg CO2e/kWh = 5 kg CO2e (pre-aggregated factor; GWP basis unspecified)",
+              "Total: 5 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": null,
+            "energy_source": null,
+            "biogenic_co2_kg": null,
+            "supply_mix": null,
+            "derived_from": "a"
+          }
+        ],
+        "errors": [],
+        "derived": [
+          {
+            "activity_id": "a:WTT",
+            "description": "a: well-to-tank (upstream extraction, processing and transport of the energy)",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "factor_id": "UP",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        ],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "a:WTT": {
+            "activity_id": "a:WTT",
+            "description": "a: well-to-tank (upstream extraction, processing and transport of the energy)",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "factor_id": "UP",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "manual-upstream-prevents-duplicate",
+      "factors": [
+        {
+          "factor_id": "F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01,
+          "cat3_factor_ids": [
+            "UP"
+          ]
+        },
+        {
+          "factor_id": "UP",
+          "name": "WTT fuel",
+          "activity_unit": "kWh",
+          "co2e_kg": 0.05,
+          "source": "upstream",
+          "scope": 3,
+          "scope3_category": 3
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "F"
+        },
+        {
+          "activity_id": "manual",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 3,
+          "factor_id": "UP",
+          "scope3_category": 3
+        }
+      ],
+      "options": {
+        "derive_cat3": true
+      },
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor F \u2014 fuel [test-source, 2024; reference]",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          },
+          {
+            "activity_id": "manual",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "UP",
+            "factor_source": "upstream",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2e": 5.0
+            },
+            "co2e_kg": 5.0,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor UP \u2014 WTT fuel [upstream; reference]",
+              "CO2e: 100 \u00d7 0.05 kg CO2e/kWh = 5 kg CO2e (pre-aggregated factor; GWP basis unspecified)",
+              "Total: 5 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": null,
+            "energy_source": null,
+            "biogenic_co2_kg": null,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [],
+        "derived": [],
+        "cat3_skipped": [
+          "a: UP"
+        ],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "manual": {
+            "activity_id": "manual",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "factor_id": "UP",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "scope-two-upstream-once",
+      "factors": [
+        {
+          "factor_id": "LB",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 2,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "electricity",
+          "biogenic_co2_kg": 0.01,
+          "scope2_method": "location_based",
+          "cat3_factor_ids": [
+            "UP"
+          ],
+          "fossil_share": 0.5,
+          "nuclear_share": 0.2,
+          "renewable_share": 0.3
+        },
+        {
+          "factor_id": "MB",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {},
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 2,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "electricity",
+          "biogenic_co2_kg": 0.01,
+          "scope2_method": "market_based",
+          "cat3_factor_ids": [
+            "UP"
+          ],
+          "fossil_share": 0.5,
+          "nuclear_share": 0.2,
+          "renewable_share": 0.3,
+          "co2e_kg": 0
+        },
+        {
+          "factor_id": "UP",
+          "name": "WTT fuel",
+          "activity_unit": "kWh",
+          "co2e_kg": 0.05,
+          "source": "upstream",
+          "scope": 3,
+          "scope3_category": 3
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 2,
+          "factor_id": "LB",
+          "site": "HQ"
+        },
+        {
+          "activity_id": "mb",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 2,
+          "factor_id": "MB",
+          "site": "HQ"
+        }
+      ],
+      "options": {
+        "derive_cat3": true
+      },
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 2,
+            "scope3_category": null,
+            "scope2_method": "location_based",
+            "method": "average_data",
+            "site": "HQ",
+            "factor_id": "LB",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor LB \u2014 fuel [test-source, 2024; reference]",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (electricity)",
+              "Generation mix behind the factor: fossil 50.0%, nuclear 20.0%, renewable 30.0%",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "electricity",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": [
+              0.5,
+              0.2,
+              0.3
+            ],
+            "derived_from": null
+          },
+          {
+            "activity_id": "mb",
+            "scope": 2,
+            "scope3_category": null,
+            "scope2_method": "market_based",
+            "method": "average_data",
+            "site": "HQ",
+            "factor_id": "MB",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2e": 0.0
+            },
+            "co2e_kg": 0.0,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor MB \u2014 fuel [test-source, 2024; reference]",
+              "CO2e: 100 \u00d7 0 kg CO2e/kWh = 0 kg CO2e (pre-aggregated factor; GWP basis unspecified)",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (electricity)",
+              "Generation mix behind the factor: fossil 50.0%, nuclear 20.0%, renewable 30.0%",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 0 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "electricity",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": [
+              0.5,
+              0.2,
+              0.3
+            ],
+            "derived_from": null
+          },
+          {
+            "activity_id": "a:WTT",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": "HQ",
+            "factor_id": "UP",
+            "factor_source": "upstream",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2e": 5.0
+            },
+            "co2e_kg": 5.0,
+            "data_quality_score": 3,
+            "trace": [
+              "Derived from Scope 2 activity a: Scope 3 Category 3, well-to-tank (upstream extraction, processing and transport of the energy)",
+              "Factor UP \u2014 WTT fuel [upstream; reference]",
+              "CO2e: 100 \u00d7 0.05 kg CO2e/kWh = 5 kg CO2e (pre-aggregated factor; GWP basis unspecified)",
+              "Total: 5 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": null,
+            "energy_source": null,
+            "biogenic_co2_kg": null,
+            "supply_mix": null,
+            "derived_from": "a"
+          }
+        ],
+        "errors": [],
+        "derived": [
+          {
+            "activity_id": "a:WTT",
+            "description": "a: well-to-tank (upstream extraction, processing and transport of the energy)",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "factor_id": "UP",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": "HQ",
+            "supplier": null
+          }
+        ],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 2,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "LB",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": "HQ",
+            "supplier": null
+          },
+          "mb": {
+            "activity_id": "mb",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 2,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "MB",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": "HQ",
+            "supplier": null
+          },
+          "a:WTT": {
+            "activity_id": "a:WTT",
+            "description": "a: well-to-tank (upstream extraction, processing and transport of the energy)",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 3,
+            "scope3_category": 3,
+            "scope2_method": null,
+            "factor_id": "UP",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": "HQ",
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "scope-two-mismatch",
+      "factors": [
+        {
+          "factor_id": "LB",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 2,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "electricity",
+          "biogenic_co2_kg": 0.01,
+          "scope2_method": "location_based",
+          "cat3_factor_ids": [
+            "UP"
+          ],
+          "fossil_share": 0.5,
+          "nuclear_share": 0.2,
+          "renewable_share": 0.3
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 2,
+          "factor_id": "LB",
+          "scope2_method": "market_based"
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "results": [],
+        "errors": [
+          {
+            "activity_id": "a",
+            "message": "Activity a is market_based but factor LB is location_based"
+          }
+        ],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": false,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 2,
+            "scope3_category": null,
+            "scope2_method": "market_based",
+            "factor_id": "LB",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "edition-fallbacks",
+      "factors": [
+        {
+          "factor_id": "X-2024-F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2024,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01
+        },
+        {
+          "factor_id": "X-2026-F",
+          "name": "fuel",
+          "activity_unit": "kWh",
+          "gases": {
+            "CO2": 0.2,
+            "CH4": 0.001,
+            "N2O": 0.0001
+          },
+          "source": "test-source",
+          "source_url": "https://example.org/factor",
+          "year": 2026,
+          "scope": 1,
+          "energy_kwh_per_unit": 1,
+          "energy_source": "fossil_fuel",
+          "biogenic_co2_kg": 0.01
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "2019",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "X-F",
+          "period_end": "2019-12-31"
+        },
+        {
+          "activity_id": "2024",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "X-F",
+          "period_end": "2024-12-31"
+        },
+        {
+          "activity_id": "2025",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "X-F",
+          "period_end": "2025-12-31"
+        },
+        {
+          "activity_id": "2026",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "X-F",
+          "period_end": "2026-12-31"
+        },
+        {
+          "activity_id": "2028",
+          "quantity": 100,
+          "unit": "kWh",
+          "scope": 1,
+          "factor_id": "X-F",
+          "period_end": "2028-12-31"
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "2019",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "X-2024-F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor X-2024-F \u2014 fuel [test-source, 2024; reference]",
+              "WARNING: no 2019 or earlier edition of X-F; using 2024, the earliest available",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          },
+          {
+            "activity_id": "2024",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "X-2024-F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor X-2024-F \u2014 fuel [test-source, 2024; reference]",
+              "Edition: 2024, matching the activity year",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          },
+          {
+            "activity_id": "2025",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "X-2024-F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor X-2024-F \u2014 fuel [test-source, 2024; reference]",
+              "WARNING: no 2025 edition of X-F; using 2024, the latest earlier one",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          },
+          {
+            "activity_id": "2026",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "X-2026-F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor X-2026-F \u2014 fuel [test-source, 2026; reference]",
+              "Edition: 2026, matching the activity year",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          },
+          {
+            "activity_id": "2028",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "method": "average_data",
+            "site": null,
+            "factor_id": "X-2026-F",
+            "factor_source": "test-source",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "converted_quantity": 100.0,
+            "factor_unit": "kWh",
+            "gas_kg": {
+              "CO2": 20.0,
+              "CH4": 0.1,
+              "N2O": 0.01
+            },
+            "co2e_kg": 25.71,
+            "data_quality_score": 3,
+            "trace": [
+              "Factor X-2026-F \u2014 fuel [test-source, 2026; reference]",
+              "WARNING: no 2028 edition of X-F; using 2026, the latest earlier one",
+              "CO2: 100 \u00d7 0.2 kg/kWh = 20 kg \u00d7 GWP 1 (AR6) = 20 kg CO2e",
+              "CH4: 100 \u00d7 0.001 kg/kWh = 0.1 kg \u00d7 GWP 29.8 (AR6) = 2.98 kg CO2e",
+              "N2O: 100 \u00d7 0.0001 kg/kWh = 0.01 kg \u00d7 GWP 273 (AR6) = 2.73 kg CO2e",
+              "Energy: 100 \u00d7 1 kWh/kWh = 100 kWh (fossil fuel)",
+              "Biogenic CO2 (outside the scopes, not in the total): 100 \u00d7 0.01 kg/kWh = 1 kg",
+              "Total: 25.71 kg CO2e; data quality 3/5 (average_data)"
+            ],
+            "energy_kwh": 100.0,
+            "energy_source": "fossil_fuel",
+            "biogenic_co2_kg": 1.0,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "2019": {
+            "activity_id": "2019",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "X-F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": "2019-12-31",
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "2024": {
+            "activity_id": "2024",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "X-F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "2025": {
+            "activity_id": "2025",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "X-F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": "2025-12-31",
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "2026": {
+            "activity_id": "2026",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "X-F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": "2026-12-31",
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          },
+          "2028": {
+            "activity_id": "2028",
+            "description": "",
+            "quantity": 100.0,
+            "unit": "kWh",
+            "scope": 1,
+            "scope3_category": null,
+            "scope2_method": null,
+            "factor_id": "X-F",
+            "method": "average_data",
+            "period_start": null,
+            "period_end": "2028-12-31",
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "spend-fx-price",
+      "factors": [
+        {
+          "factor_id": "SP",
+          "name": "spend",
+          "activity_unit": "USD",
+          "co2e_kg": 0.5,
+          "source": "test",
+          "year": 2022,
+          "scope": 3,
+          "scope3_category": 1
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 1000,
+          "unit": "EUR",
+          "scope": 3,
+          "factor_id": "SP",
+          "scope3_category": 1,
+          "method": "spend_based",
+          "price_year": 2025
+        }
+      ],
+      "options": {},
+      "money": true,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 3,
+            "scope3_category": 1,
+            "scope2_method": null,
+            "method": "spend_based",
+            "site": null,
+            "factor_id": "SP",
+            "factor_source": "test",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 1000.0,
+            "unit": "EUR",
+            "converted_quantity": 1000.0,
+            "factor_unit": "USD",
+            "gas_kg": {
+              "CO2e": 500.0
+            },
+            "co2e_kg": 500.0,
+            "data_quality_score": 4,
+            "trace": [
+              "Factor SP \u2014 spend [test, 2022; reference]",
+              "FX: 1,000.00 EUR \u00d7 1.1 (2025 avg, fx.csv) = 1,100.00 USD",
+              "Price year: 1,100.00 USD (2025) \u00d7 0.909091 (prices.csv) = 1,000.00 USD (2022 prices)",
+              "CO2e: 1,000 \u00d7 0.5 kg CO2e/USD = 500 kg CO2e (pre-aggregated factor; GWP basis unspecified)",
+              "Total: 500 kg CO2e; data quality 4/5 (spend_based)"
+            ],
+            "energy_kwh": null,
+            "energy_source": null,
+            "biogenic_co2_kg": null,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 1000.0,
+            "unit": "EUR",
+            "scope": 3,
+            "scope3_category": 1,
+            "scope2_method": null,
+            "factor_id": "SP",
+            "method": "spend_based",
+            "period_start": null,
+            "period_end": null,
+            "price_year": 2025,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "spend-no-fx",
+      "factors": [
+        {
+          "factor_id": "SP",
+          "name": "spend",
+          "activity_unit": "USD",
+          "co2e_kg": 0.5,
+          "source": "test",
+          "year": 2022,
+          "scope": 3,
+          "scope3_category": 1
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 1000,
+          "unit": "EUR",
+          "scope": 3,
+          "factor_id": "SP",
+          "scope3_category": 1,
+          "method": "spend_based",
+          "price_year": 2025
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "results": [],
+        "errors": [
+          {
+            "activity_id": "a",
+            "message": "Activity a is in EUR but factor SP is per USD; provide exchange rates"
+          }
+        ],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": false,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 1000.0,
+            "unit": "EUR",
+            "scope": 3,
+            "scope3_category": 1,
+            "scope2_method": null,
+            "factor_id": "SP",
+            "method": "spend_based",
+            "period_start": null,
+            "period_end": null,
+            "price_year": 2025,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "spend-price-warning",
+      "factors": [
+        {
+          "factor_id": "SP",
+          "name": "spend",
+          "activity_unit": "USD",
+          "co2e_kg": 0.5,
+          "source": "test",
+          "year": 2022,
+          "scope": 3,
+          "scope3_category": 1
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 1000,
+          "unit": "USD",
+          "scope": 3,
+          "factor_id": "SP",
+          "scope3_category": 1,
+          "method": "spend_based",
+          "price_year": 2025
+        }
+      ],
+      "options": {},
+      "money": false,
+      "expected": {
+        "results": [
+          {
+            "activity_id": "a",
+            "scope": 3,
+            "scope3_category": 1,
+            "scope2_method": null,
+            "method": "spend_based",
+            "site": null,
+            "factor_id": "SP",
+            "factor_source": "test",
+            "factor_status": "reference",
+            "gwp_set": "AR6",
+            "quantity": 1000.0,
+            "unit": "USD",
+            "converted_quantity": 1000.0,
+            "factor_unit": "USD",
+            "gas_kg": {
+              "CO2e": 500.0
+            },
+            "co2e_kg": 500.0,
+            "data_quality_score": 4,
+            "trace": [
+              "Factor SP \u2014 spend [test, 2022; reference]",
+              "WARNING: spend year 2025 differs from factor price year 2022; no price index supplied, so inflation is not removed",
+              "CO2e: 1,000 \u00d7 0.5 kg CO2e/USD = 500 kg CO2e (pre-aggregated factor; GWP basis unspecified)",
+              "Total: 500 kg CO2e; data quality 4/5 (spend_based)"
+            ],
+            "energy_kwh": null,
+            "energy_source": null,
+            "biogenic_co2_kg": null,
+            "supply_mix": null,
+            "derived_from": null
+          }
+        ],
+        "errors": [],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": true,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 1000.0,
+            "unit": "USD",
+            "scope": 3,
+            "scope3_category": 1,
+            "scope2_method": null,
+            "factor_id": "SP",
+            "method": "spend_based",
+            "period_start": null,
+            "period_end": null,
+            "price_year": 2025,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    },
+    {
+      "name": "spend-missing-year",
+      "factors": [
+        {
+          "factor_id": "SP",
+          "name": "spend",
+          "activity_unit": "USD",
+          "co2e_kg": 0.5,
+          "source": "test",
+          "year": 2022,
+          "scope": 3,
+          "scope3_category": 1
+        }
+      ],
+      "activities": [
+        {
+          "activity_id": "a",
+          "quantity": 1000,
+          "unit": "EUR",
+          "scope": 3,
+          "factor_id": "SP",
+          "scope3_category": 1,
+          "method": "spend_based"
+        }
+      ],
+      "options": {},
+      "money": true,
+      "expected": {
+        "results": [],
+        "errors": [
+          {
+            "activity_id": "a",
+            "message": "Activity a: spend year and factor price year are both needed to normalise spend (set price_year or period dates)"
+          }
+        ],
+        "derived": [],
+        "cat3_skipped": [],
+        "ok": false,
+        "activities": {
+          "a": {
+            "activity_id": "a",
+            "description": "",
+            "quantity": 1000.0,
+            "unit": "EUR",
+            "scope": 3,
+            "scope3_category": 1,
+            "scope2_method": null,
+            "factor_id": "SP",
+            "method": "spend_based",
+            "period_start": null,
+            "period_end": null,
+            "price_year": null,
+            "site": null,
+            "supplier": null
+          }
+        }
+      }
+    }
+  ],
+  "legacy_pickles": {
+    "BatchResult": "gASVWgUAAAAAAACMEG9wZW5zY29wZS5lbmdpbmWUjAtCYXRjaFJlc3VsdJSTlCmBlH2UKIwHcmVzdWx0c5RdlIwib3BlbnNjb3BlLmFjY291bnRpbmcuZG9tYWluLm1vZGVsc5SMDkVtaXNzaW9uUmVzdWx0lJOUKYGUfZQojAhfX2RpY3RfX5R9lCiMC2FjdGl2aXR5X2lklIwBYZSMBXNjb3BllIwab3BlbnNjb3BlLnNoYXJlZC5yZXBvcnRpbmeUjAVTY29wZZSTlEsBhZRSlIwPc2NvcGUzX2NhdGVnb3J5lE6MDXNjb3BlMl9tZXRob2SUTowGbWV0aG9klGgRjBFDYWxjdWxhdGlvbk1ldGhvZJSTlIwMYXZlcmFnZV9kYXRhlIWUUpSMBHNpdGWUTowJZmFjdG9yX2lklIwBRpSMDWZhY3Rvcl9zb3VyY2WUjAt0ZXN0LXNvdXJjZZSMDWZhY3Rvcl9zdGF0dXOUjB9vcGVuc2NvcGUuZmFjdG9ycy5kb21haW4ubW9kZWxzlIwMRmFjdG9yU3RhdHVzlJOUjAlyZWZlcmVuY2WUhZRSlIwHZ3dwX3NldJSMA0FSNpSMCHF1YW50aXR5lEdAWQAAAAAAAIwEdW5pdJSMA2tXaJSMEmNvbnZlcnRlZF9xdWFudGl0eZRHQFkAAAAAAACMC2ZhY3Rvcl91bml0lGgujAZnYXNfa2eUfZQojANDTzKUR0A0AAAAAAAAjANDSDSURz+5mZmZmZmajANOMk+URz+EeuFHrhR7dYwHY28yZV9rZ5RHQDm1wo9cKPaMEmRhdGFfcXVhbGl0eV9zY29yZZRLA4wFdHJhY2WUXZQojDBGYWN0b3IgRiDigJQgZnVlbCBbdGVzdC1zb3VyY2UsIDIwMjQ7IHJlZmVyZW5jZV2UjDpDTzI6IDEwMCDDlyAwLjIga2cva1doID0gMjAga2cgw5cgR1dQIDEgKEFSNikgPSAyMCBrZyBDTzJllIxCQ0g0OiAxMDAgw5cgMC4wMDEga2cva1doID0gMC4xIGtnIMOXIEdXUCAyOS44IChBUjYpID0gMi45OCBrZyBDTzJllIxDTjJPOiAxMDAgw5cgMC4wMDAxIGtnL2tXaCA9IDAuMDEga2cgw5cgR1dQIDI3MyAoQVI2KSA9IDIuNzMga2cgQ08yZZSMMEVuZXJneTogMTAwIMOXIDEga1doL2tXaCA9IDEwMCBrV2ggKGZvc3NpbCBmdWVsKZSMTkJpb2dlbmljIENPMiAob3V0c2lkZSB0aGUgc2NvcGVzLCBub3QgaW4gdGhlIHRvdGFsKTogMTAwIMOXIDAuMDEga2cva1doID0gMSBrZ5SMNVRvdGFsOiAyNS43MSBrZyBDTzJlOyBkYXRhIHF1YWxpdHkgMy81IChhdmVyYWdlX2RhdGEplGWMCmVuZXJneV9rd2iUR0BZAAAAAAAAjA1lbmVyZ3lfc291cmNllGgRjAxFbmVyZ3lTb3VyY2WUk5SMC2Zvc3NpbF9mdWVslIWUUpSMD2Jpb2dlbmljX2NvMl9rZ5RHP/AAAAAAAACMCnN1cHBseV9taXiUTowMZGVyaXZlZF9mcm9tlE51jBJfX3B5ZGFudGljX2V4dHJhX1+UTowXX19weWRhbnRpY19maWVsZHNfc2V0X1+Uj5QoaDFoF2gQaEFoH2gYaDdoI2gtaB5oSGg4aEJoKmghaA5oFmgwaC9oLGg2aEmQjBRfX3B5ZGFudGljX3ByaXZhdGVfX5ROdWJhjAZlcnJvcnOUXZSMB2Rlcml2ZWSUXZSMDGNhdDNfc2tpcHBlZJRdlHViLg==",
+    "CalculationError": "gASVXgAAAAAAAACMEG9wZW5zY29wZS5lbmdpbmWUjBBDYWxjdWxhdGlvbkVycm9ylJOUKYGUfZQojAthY3Rpdml0eV9pZJSMAWGUjAdtZXNzYWdllIwOb3JpZ2luYWwgZXJyb3KUdWIu",
+    "Calculator": "gASVzQMAAAAAAACMEG9wZW5zY29wZS5lbmdpbmWUjApDYWxjdWxhdG9ylJOUKYGUfZQojAhyZWdpc3RyeZSMGm9wZW5zY29wZS5mYWN0b3JzLnJlZ2lzdHJ5lIwORmFjdG9yUmVnaXN0cnmUk5QpgZR9lCiMCF9mYWN0b3JzlH2UjAFGlIwfb3BlbnNjb3BlLmZhY3RvcnMuZG9tYWluLm1vZGVsc5SMDkVtaXNzaW9uRmFjdG9ylJOUKYGUfZQojAhfX2RpY3RfX5R9lCiMCWZhY3Rvcl9pZJRoDYwEbmFtZZSMBGZ1ZWyUjA1hY3Rpdml0eV91bml0lIwDa1dolIwFZ2FzZXOUfZQojANDTzKURz/JmZmZmZmajANDSDSURz9QYk3S8an8jANOMk+URz8aNuLrHEMtdYwHY28yZV9rZ5ROjAlnd3BfYmFzaXOUTowFc2NvcGWUjBpvcGVuc2NvcGUuc2hhcmVkLnJlcG9ydGluZ5SMBVNjb3BllJOUSwGFlFKUjA9zY29wZTNfY2F0ZWdvcnmUTowNc2NvcGUyX21ldGhvZJROjAZyZWdpb26UjAZHTE9CQUyUjAR5ZWFylE3oB4wGc291cmNllIwLdGVzdC1zb3VyY2WUjApzb3VyY2VfdXJslIwaaHR0cHM6Ly9leGFtcGxlLm9yZy9mYWN0b3KUjAZzdGF0dXOUaA6MDEZhY3RvclN0YXR1c5STlIwJcmVmZXJlbmNllIWUUpSMBW5vdGVzlE6ME2VuZXJneV9rd2hfcGVyX3VuaXSURz/wAAAAAAAAjA1lbmVyZ3lfc291cmNllGgijAxFbmVyZ3lTb3VyY2WUk5SMC2Zvc3NpbF9mdWVslIWUUpSMD2Jpb2dlbmljX2NvMl9rZ5RHP4R64UeuFHuMDGZvc3NpbF9zaGFyZZROjA1udWNsZWFyX3NoYXJllE6MD3JlbmV3YWJsZV9zaGFyZZROjA9jYXQzX2ZhY3Rvcl9pZHOUKXWMEl9fcHlkYW50aWNfZXh0cmFfX5ROjBdfX3B5ZGFudGljX2ZpZWxkc19zZXRfX5SPlChoK2g+aBVoGGg4aC5oIWg3aBZoGmgskIwUX19weWRhbnRpY19wcml2YXRlX1+UTnVic4wJX2VkaXRpb25zlH2UdWKMB2d3cF9zZXSUjBRvcGVuc2NvcGUuc2hhcmVkLmd3cJSMBkdXUFNldJSTlIwDQVI2lIWUUpSMDnJlcG9ydGluZ195ZWFylE3pB4wQc3BlbmRfbm9ybWFsaXNlcpROjAtkZXJpdmVfY2F0M5SJdWIu"
+  }
+}

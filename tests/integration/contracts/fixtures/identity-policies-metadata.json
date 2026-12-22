@@ -1,0 +1,347 @@
+{
+  "baseline": "c882e79f903047bf2aa28e964ce1fb0da83ae543",
+  "schemas": {
+    "EmailIn": {
+      "properties": {
+        "email": {
+          "maxLength": 254,
+          "minLength": 3,
+          "title": "Email",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email"
+      ],
+      "title": "EmailIn",
+      "type": "object"
+    },
+    "Credentials": {
+      "properties": {
+        "email": {
+          "maxLength": 254,
+          "minLength": 3,
+          "title": "Email",
+          "type": "string"
+        },
+        "password": {
+          "maxLength": 256,
+          "minLength": 12,
+          "title": "Password",
+          "type": "string"
+        },
+        "totp_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totp Code"
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ],
+      "title": "Credentials",
+      "type": "object"
+    },
+    "Register": {
+      "properties": {
+        "email": {
+          "maxLength": 254,
+          "minLength": 3,
+          "title": "Email",
+          "type": "string"
+        },
+        "password": {
+          "maxLength": 256,
+          "minLength": 12,
+          "title": "Password",
+          "type": "string"
+        },
+        "totp_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totp Code"
+        },
+        "workspace": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Workspace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "password",
+        "workspace"
+      ],
+      "title": "Register",
+      "type": "object"
+    },
+    "MemberIn": {
+      "properties": {
+        "email": {
+          "maxLength": 254,
+          "minLength": 3,
+          "title": "Email",
+          "type": "string"
+        },
+        "password": {
+          "maxLength": 256,
+          "minLength": 12,
+          "title": "Password",
+          "type": "string"
+        },
+        "totp_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totp Code"
+        },
+        "role": {
+          "default": "member",
+          "enum": [
+            "admin",
+            "member",
+            "viewer"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ],
+      "title": "MemberIn",
+      "type": "object"
+    },
+    "InviteIn": {
+      "properties": {
+        "email": {
+          "maxLength": 254,
+          "minLength": 3,
+          "title": "Email",
+          "type": "string"
+        },
+        "role": {
+          "default": "member",
+          "enum": [
+            "admin",
+            "member",
+            "viewer"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "email"
+      ],
+      "title": "InviteIn",
+      "type": "object"
+    },
+    "PasswordIn": {
+      "properties": {
+        "current_password": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Current Password",
+          "type": "string"
+        },
+        "totp_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totp Code"
+        }
+      },
+      "required": [
+        "current_password"
+      ],
+      "title": "PasswordIn",
+      "type": "object"
+    },
+    "ChangePassword": {
+      "properties": {
+        "current_password": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Current Password",
+          "type": "string"
+        },
+        "totp_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totp Code"
+        },
+        "new_password": {
+          "maxLength": 256,
+          "minLength": 12,
+          "title": "New Password",
+          "type": "string"
+        }
+      },
+      "required": [
+        "current_password",
+        "new_password"
+      ],
+      "title": "ChangePassword",
+      "type": "object"
+    },
+    "CodeIn": {
+      "properties": {
+        "code": {
+          "maxLength": 32,
+          "minLength": 6,
+          "title": "Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "CodeIn",
+      "type": "object"
+    },
+    "TokenIn": {
+      "properties": {
+        "token": {
+          "maxLength": 128,
+          "minLength": 20,
+          "title": "Token",
+          "type": "string"
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "title": "TokenIn",
+      "type": "object"
+    },
+    "ResetIn": {
+      "properties": {
+        "token": {
+          "maxLength": 128,
+          "minLength": 20,
+          "title": "Token",
+          "type": "string"
+        },
+        "new_password": {
+          "maxLength": 256,
+          "minLength": 12,
+          "title": "New Password",
+          "type": "string"
+        },
+        "totp_code": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Totp Code"
+        }
+      },
+      "required": [
+        "token",
+        "new_password"
+      ],
+      "title": "ResetIn",
+      "type": "object"
+    }
+  },
+  "signatures": {
+    "security": {
+      "digest": "(value: 'str') -> 'str'",
+      "cipher": "(settings: 'Settings') -> 'Fernet'",
+      "encrypt": "(settings: 'Settings', value: 'str') -> 'str'",
+      "decrypt": "(settings: 'Settings', value: 'str') -> 'str'",
+      "throttle": "(database: 'db.Database', key: 'str', *, limit: 'int', window: 'int' = 600) -> 'bool'",
+      "audit": "(session: 'Session', user: 'db.User', event: 'str', **details: 'Any') -> 'None'",
+      "second_factor": "(user: 'db.User', code: 'str | None', settings: 'Settings') -> 'bool'",
+      "mail_ready": "(settings: 'Settings') -> 'None'",
+      "queue_action": "(session: 'Session', user: 'db.User', purpose: 'str', settings: 'Settings') -> 'None'",
+      "action": "(session: 'Session', token: 'str', purpose: 'str') -> 'tuple[db.ActionToken, db.User]'",
+      "revoke_sessions": "(session: 'Session', user_id: 'str') -> 'None'",
+      "supplier_mail_event": "(conn: 'Connection', row: 'Any', kind: 'str') -> 'None'",
+      "deliver_mail": "(database: 'db.Database', settings: 'Settings', *, maximum: 'int' = 50) -> 'dict[str, int]'"
+    },
+    "auth": {
+      "password_hash": "(password: 'str', salt: 'str | None' = None) -> 'str'",
+      "password_matches": "(password: 'str', encoded: 'str') -> 'bool'",
+      "identity": "(user: 'db.User', session: 'Session') -> 'dict[str, Any]'",
+      "router": "(database: 'db.Database', settings: 'Settings') -> 'APIRouter'"
+    },
+    "manage": {
+      "provision": "(database: 'db.Database', *, email: 'str', workspace: 'str', password: 'str') -> 'str'",
+      "main": "() -> 'None'"
+    }
+  },
+  "digest_pickle": "gASVLgAAAAAAAACMH29wZW5zY29wZS5hcGkuaWRlbnRpdHlfc2VjdXJpdHmUjAZkaWdlc3SUk5Qu",
+  "cookie": "openscope_session",
+  "public": [
+    "/api/auth/activate",
+    "/api/auth/login",
+    "/api/auth/logout",
+    "/api/auth/me",
+    "/api/auth/recovery/complete",
+    "/api/auth/recovery/request",
+    "/api/auth/register",
+    "/api/auth/verification/complete",
+    "/api/auth/verification/request",
+    "/api/health",
+    "/api/meta",
+    "/api/openapi.json"
+  ],
+  "self_service": [
+    "/api/auth/mfa/confirm",
+    "/api/auth/mfa/disable",
+    "/api/auth/mfa/setup",
+    "/api/auth/password",
+    "/api/auth/sessions",
+    "/api/auth/sessions/revoke"
+  ],
+  "dummy_hash": "pbkdf2-sha256$600000$00000000000000000000000000000000$d1166fccd8b759c1eae42d6528631b3172a4e73f464bc9e31eb66a4c9168ffff"
+}

@@ -1,0 +1,42 @@
+# Accepted 12b routing and composition references, before 12c
+
+Captured while all `src/` production sources were pristine accepted 12b commit
+`635d38dd069e4a679af4cbe55edd1770dc0e05ce`. Each capture asserts that exact HEAD
+and an empty entire source status, including untracked files. Synthetic inputs only.
+
+Final independent captures on Python 3.11.18, 3.12.16 and 3.13.18 produced identical
+decompressed SHA-256:
+
+`6e912e49b3882a351b2b5e5cf40481f9751c2fe3bbd6efa535061c5ed207d2d8`
+
+The immutable `routing-composition-before.json.gz` contains **51 references**:
+
+- Entire OpenAPI document (61 paths), not a subset of schemas or only a hash.
+- Ordered **68 registered HTTP operations** (67 distinct handler functions, because
+  XBRL export has two decorators): paths, endpoint names, methods, status, tags,
+  descriptions, operation IDs, serialization flags and recursive dependency names,
+  cache/scopes/order. Callable module/qualnames are deliberately not frozen because
+  changing their ownership is this migration's purpose.
+- **49 real application HTTP/static/error scenarios**: metadata/factors, inventory,
+  classification, disclosure/grid validation/exports, pathways, PCAF, XBRL, supplier
+  requests/capabilities, identity, wrong methods, missing resources and redirects.
+- All four original global exception mappings, and SPA root/nested/static/API-prefix/
+  traversal handling using synthetic files outside/inside its static root.
+
+Only truly nondeterministic values are normalized: the logout cookie's expiration
+**date value only**, filesystem mtime/etag headers, and the generated CSV tempfile
+basename already normalized by older references. Cookie attributes and all other
+ordered headers, status, body fields and binary body length/SHA-256 remain checked.
+
+The preliminary pre-edit probe was corrected to traverse FastAPI's lazy included
+routers instead of accidentally recording an empty top-level route list, and to
+normalize the logout expiration date. These fixes happened before the final
+three-interpreter captures and before **any** production edit. No migrated-code
+output supplies an expected value. The final 51 tests passed against production-
+pristine 12b on every interpreter before extraction; independent pristine archives
+are also tested. Never regenerate these expectations from migrated production.
+
+Raw scripts, logs, JUnit and result dumps remain ignored local/external evidence.
+The fixture is an intentional source correctness reference, not an execution dump
+containing customer data. It supplements existing real workflow/PostgreSQL/browser
+checks; it does not prove every possible input or future dependency version.

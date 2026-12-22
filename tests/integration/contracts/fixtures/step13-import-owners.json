@@ -1,0 +1,922 @@
+{
+  "openscope.disclosure": {
+    "SECTION_TITLES": [
+      "openscope.infrastructure.serialization.disclosure",
+      "SECTION_TITLES"
+    ],
+    "_num": [
+      "openscope.infrastructure.serialization.disclosure",
+      "_num"
+    ],
+    "_pct": [
+      "openscope.infrastructure.serialization.disclosure",
+      "_pct"
+    ],
+    "to_csv": [
+      "openscope.infrastructure.serialization.disclosure",
+      "to_csv"
+    ],
+    "to_json": [
+      "openscope.infrastructure.serialization.disclosure",
+      "to_json"
+    ],
+    "to_markdown": [
+      "openscope.infrastructure.serialization.disclosure",
+      "to_markdown"
+    ],
+    "build": [
+      "openscope.reporting.application.build_disclosure",
+      "build"
+    ],
+    "_basis": [
+      "openscope.reporting.domain.basis",
+      "basis_of_preparation"
+    ],
+    "_metrics": [
+      "openscope.reporting.domain.metrics",
+      "inventory_metrics"
+    ],
+    "_value": [
+      "openscope.reporting.domain.metrics",
+      "metric_value"
+    ],
+    "Disclosure": [
+      "openscope.reporting.domain.models",
+      "Disclosure"
+    ],
+    "Framework": [
+      "openscope.reporting.domain.models",
+      "Framework"
+    ],
+    "Period": [
+      "openscope.reporting.domain.models",
+      "Period"
+    ],
+    "Row": [
+      "openscope.reporting.domain.models",
+      "Row"
+    ],
+    "_cat3_checks": [
+      "openscope.reporting.domain.readiness",
+      "_cat3_checks"
+    ],
+    "_edition_changes": [
+      "openscope.reporting.domain.readiness",
+      "_edition_changes"
+    ],
+    "_editions": [
+      "openscope.reporting.domain.readiness",
+      "_editions"
+    ],
+    "_energy_checks": [
+      "openscope.reporting.domain.readiness",
+      "energy_checks"
+    ],
+    "_checks": [
+      "openscope.reporting.domain.readiness",
+      "readiness_checks"
+    ],
+    "Check": [
+      "openscope.shared.validation",
+      "Check"
+    ],
+    "Level": [
+      "openscope.shared.validation",
+      "Level"
+    ]
+  },
+  "openscope.xbrl": {
+    "validate_instance": [
+      "openscope.infrastructure.serialization.xbrl_validation",
+      "validate_instance"
+    ],
+    "NS": [
+      "openscope.infrastructure.serialization.xbrl_xml",
+      "NS"
+    ],
+    "_child": [
+      "openscope.infrastructure.serialization.xbrl_xml",
+      "_child"
+    ],
+    "export_bundle": [
+      "openscope.reporting.composition",
+      "export_bundle"
+    ],
+    "to_xbrl": [
+      "openscope.reporting.composition",
+      "to_xbrl"
+    ],
+    "validation_report": [
+      "openscope.reporting.composition",
+      "validation_report"
+    ],
+    "MAPPINGS": [
+      "openscope.reporting.domain.xbrl_catalog",
+      "MAPPINGS"
+    ],
+    "CONCEPTS": [
+      "openscope.reporting.domain.xbrl_coverage",
+      "CONCEPTS"
+    ],
+    "tagging_report": [
+      "openscope.reporting.domain.xbrl_coverage",
+      "tagging_report"
+    ],
+    "_number": [
+      "openscope.reporting.domain.xbrl_facts",
+      "_number"
+    ],
+    "_preflight": [
+      "openscope.reporting.domain.xbrl_facts",
+      "_preflight"
+    ]
+  },
+  "openscope.api.identity_security": {
+    "db": [
+      "openscope.api",
+      "db"
+    ],
+    "identity_errors": [
+      "openscope.interfaces.api.error_mapping",
+      "identity_errors"
+    ],
+    "IdentityConfigurationError": [
+      "openscope.identity.domain.policies",
+      "IdentityConfigurationError"
+    ],
+    "action_expiry": [
+      "openscope.identity.domain.policies",
+      "action_expiry"
+    ],
+    "action_mail": [
+      "openscope.identity.domain.policies",
+      "action_mail"
+    ],
+    "require_mail_configuration": [
+      "openscope.identity.domain.policies",
+      "require_mail_configuration"
+    ],
+    "digest": [
+      "openscope.infrastructure.security.identity_effects",
+      "digest"
+    ],
+    "smtp": [
+      "openscope.infrastructure.mail",
+      "smtp"
+    ],
+    "persistence": [
+      "openscope.infrastructure.persistence.sqlalchemy",
+      "identity_security"
+    ],
+    "outbox": [
+      "openscope.infrastructure.persistence.sqlalchemy",
+      "outbox"
+    ],
+    "identity_secrets": [
+      "openscope.infrastructure.security",
+      "identity_secrets"
+    ],
+    "totp": [
+      "openscope.infrastructure.security",
+      "totp"
+    ],
+    "Settings": [
+      "openscope.infrastructure.system.settings",
+      "Settings"
+    ],
+    "cipher": [
+      "openscope.infrastructure.security.identity_effects",
+      "cipher"
+    ],
+    "encrypt": [
+      "openscope.infrastructure.security.identity_effects",
+      "encrypt"
+    ],
+    "decrypt": [
+      "openscope.infrastructure.security.identity_effects",
+      "decrypt"
+    ],
+    "throttle": [
+      "openscope.infrastructure.persistence.sqlalchemy.identity_actions",
+      "throttle"
+    ],
+    "audit": [
+      "openscope.infrastructure.persistence.sqlalchemy.identity_security",
+      "audit"
+    ],
+    "second_factor": [
+      "openscope.infrastructure.security.identity_effects",
+      "second_factor"
+    ],
+    "mail_ready": [
+      "openscope.infrastructure.security.identity_effects",
+      "mail_ready"
+    ],
+    "queue_action": [
+      "openscope.infrastructure.persistence.sqlalchemy.identity_actions",
+      "queue_action"
+    ],
+    "action": [
+      "openscope.infrastructure.persistence.sqlalchemy.identity_actions",
+      "action"
+    ],
+    "revoke_sessions": [
+      "openscope.infrastructure.persistence.sqlalchemy.identity_security",
+      "revoke_sessions"
+    ],
+    "supplier_mail_event": [
+      "openscope.infrastructure.persistence.sqlalchemy.outbox",
+      "supplier_mail_event"
+    ],
+    "deliver_mail": [
+      "openscope.infrastructure.workers.mail",
+      "deliver_mail"
+    ]
+  },
+  "openscope.api.auth": {
+    "db": [
+      "openscope.api",
+      "db"
+    ],
+    "security": [
+      "openscope.api",
+      "identity_security"
+    ],
+    "ResponseCookies": [
+      "openscope.interfaces.api.cookies",
+      "ResponseCookies"
+    ],
+    "context": [
+      "openscope.composition.identity",
+      "context"
+    ],
+    "identity": [
+      "openscope.infrastructure.persistence.sqlalchemy.identity",
+      "identity"
+    ],
+    "authentication_repository": [
+      "openscope.infrastructure.persistence.sqlalchemy",
+      "authentication"
+    ],
+    "passwords": [
+      "openscope.infrastructure.security",
+      "passwords"
+    ],
+    "Settings": [
+      "openscope.infrastructure.system.settings",
+      "Settings"
+    ],
+    "COOKIE": [
+      "openscope.interfaces.api.middleware.authentication",
+      "COOKIE"
+    ],
+    "PUBLIC": [
+      "openscope.interfaces.api.middleware.authentication",
+      "PUBLIC"
+    ],
+    "SELF_SERVICE": [
+      "openscope.interfaces.api.middleware.authentication",
+      "SELF_SERVICE"
+    ],
+    "AuthenticationBindings": [
+      "openscope.interfaces.api.middleware.authentication",
+      "AuthenticationBindings"
+    ],
+    "NativeAuthMiddleware": [
+      "openscope.interfaces.api.middleware.authentication",
+      "AuthMiddleware"
+    ],
+    "ChangePassword": [
+      "openscope.interfaces.api.schemas.identity",
+      "ChangePassword"
+    ],
+    "CodeIn": [
+      "openscope.interfaces.api.schemas.identity",
+      "CodeIn"
+    ],
+    "Credentials": [
+      "openscope.interfaces.api.schemas.identity",
+      "Credentials"
+    ],
+    "EmailIn": [
+      "openscope.interfaces.api.schemas.identity",
+      "EmailIn"
+    ],
+    "InviteIn": [
+      "openscope.interfaces.api.schemas.identity",
+      "InviteIn"
+    ],
+    "MemberIn": [
+      "openscope.interfaces.api.schemas.identity",
+      "MemberIn"
+    ],
+    "PasswordIn": [
+      "openscope.interfaces.api.schemas.identity",
+      "PasswordIn"
+    ],
+    "Register": [
+      "openscope.interfaces.api.schemas.identity",
+      "Register"
+    ],
+    "ResetIn": [
+      "openscope.interfaces.api.schemas.identity",
+      "ResetIn"
+    ],
+    "TokenIn": [
+      "openscope.interfaces.api.schemas.identity",
+      "TokenIn"
+    ],
+    "digest": [
+      "openscope.identity.domain.policies",
+      "digest"
+    ],
+    "password_hash": [
+      "openscope.infrastructure.security.passwords",
+      "password_hash"
+    ],
+    "password_matches": [
+      "openscope.infrastructure.security.passwords",
+      "password_matches"
+    ],
+    "_DUMMY_HASH": [
+      "openscope.infrastructure.security.passwords",
+      "DUMMY_HASH"
+    ],
+    "middleware_bindings": [
+      "openscope.composition.authentication",
+      "middleware_bindings"
+    ],
+    "AuthMiddleware": [
+      "openscope.interfaces.api.middleware.authentication",
+      "AuthMiddleware"
+    ],
+    "router": [
+      "openscope.interfaces.api.routes.identity",
+      "router"
+    ]
+  },
+  "openscope.api.manage": {
+    "auth": [
+      "openscope.api",
+      "auth"
+    ],
+    "db": [
+      "openscope.api",
+      "db"
+    ],
+    "password_hash": [
+      "openscope.infrastructure.security.passwords",
+      "password_hash"
+    ],
+    "context": [
+      "openscope.composition.identity",
+      "context"
+    ],
+    "deliver_mail": [
+      "openscope.infrastructure.workers.mail",
+      "deliver_mail"
+    ],
+    "install": [
+      "openscope.infrastructure.persistence.sqlalchemy.rls",
+      "install"
+    ],
+    "provisioning": [
+      "openscope.identity.application",
+      "provisioning"
+    ],
+    "Settings": [
+      "openscope.infrastructure.system.settings",
+      "Settings"
+    ],
+    "Credentials": [
+      "openscope.interfaces.api.schemas.identity",
+      "Credentials"
+    ],
+    "provision": [
+      "openscope.interfaces.cli.manage",
+      "provision"
+    ],
+    "main": [
+      "openscope.interfaces.cli.manage",
+      "main"
+    ]
+  },
+  "openscope.api.supplier_inventory": {
+    "BatchResult": [
+      "openscope.accounting.domain.calculator",
+      "BatchResult"
+    ],
+    "Inventory": [
+      "openscope.accounting.domain.inventory",
+      "Inventory"
+    ],
+    "EmissionResult": [
+      "openscope.accounting.domain.models",
+      "EmissionResult"
+    ],
+    "db": [
+      "openscope.api",
+      "db"
+    ],
+    "Service": [
+      "openscope.interfaces.api.workspace.composition",
+      "create_workspace"
+    ],
+    "allocation_errors": [
+      "openscope.interfaces.api.error_mapping",
+      "allocation_errors"
+    ],
+    "repository": [
+      "openscope.infrastructure.persistence.sqlalchemy",
+      "suppliers"
+    ],
+    "Allocation": [
+      "openscope.interfaces.api.schemas.supplier_allocation",
+      "Allocation"
+    ],
+    "Apply": [
+      "openscope.interfaces.api.schemas.supplier_allocation",
+      "Apply"
+    ],
+    "Reverse": [
+      "openscope.interfaces.api.schemas.supplier_allocation",
+      "Reverse"
+    ],
+    "Text": [
+      "openscope.interfaces.api.schemas.supplier_allocation",
+      "Text"
+    ],
+    "plan_allocation": [
+      "openscope.suppliers.domain.allocation",
+      "plan_allocation"
+    ],
+    "require_current_head": [
+      "openscope.suppliers.domain.allocation",
+      "require_current_head"
+    ],
+    "require_eligible_request": [
+      "openscope.suppliers.domain.allocation",
+      "require_eligible_request"
+    ],
+    "require_eligible_submission": [
+      "openscope.suppliers.domain.allocation",
+      "require_eligible_submission"
+    ],
+    "_stable_hash": [
+      "openscope.suppliers.domain.allocation",
+      "stable_hash"
+    ],
+    "stable_hash": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "stable_hash"
+    ],
+    "snapshots": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "snapshots"
+    ],
+    "lineage": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "lineage"
+    ],
+    "prepare": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "prepare"
+    ],
+    "save_snapshot": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "save_snapshot"
+    ]
+  },
+  "openscope.api.supplier_engagement": {
+    "db": [
+      "openscope.api",
+      "db"
+    ],
+    "cipher": [
+      "openscope.infrastructure.files.evidence_effects",
+      "cipher"
+    ],
+    "digest": [
+      "openscope.infrastructure.security.identity_effects",
+      "digest"
+    ],
+    "throttle": [
+      "openscope.infrastructure.persistence.sqlalchemy.identity_actions",
+      "throttle"
+    ],
+    "encrypt": [
+      "openscope.infrastructure.security.identity_effects",
+      "encrypt"
+    ],
+    "mail_ready": [
+      "openscope.infrastructure.security.identity_effects",
+      "mail_ready"
+    ],
+    "Service": [
+      "openscope.interfaces.api.workspace.composition",
+      "create_workspace"
+    ],
+    "EvidenceBindings": [
+      "openscope.infrastructure.files.evidence_effects",
+      "EvidenceBindings"
+    ],
+    "evidence_context": [
+      "openscope.composition.suppliers",
+      "evidence_context"
+    ],
+    "supplier_context": [
+      "openscope.composition.suppliers",
+      "context"
+    ],
+    "supplier_errors": [
+      "openscope.interfaces.api.error_mapping",
+      "supplier_errors"
+    ],
+    "FILE_COUNT_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "FILE_COUNT_LIMIT"
+    ],
+    "FILE_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "FILE_LIMIT"
+    ],
+    "REQUEST_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "REQUEST_LIMIT"
+    ],
+    "TENANT_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "TENANT_LIMIT"
+    ],
+    "decrypt_file": [
+      "openscope.infrastructure.files.evidence_effects",
+      "decrypt_file"
+    ],
+    "evidence_out": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "evidence_out"
+    ],
+    "validate_file": [
+      "openscope.infrastructure.files.evidence_effects",
+      "validate_file"
+    ],
+    "lineage": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "lineage"
+    ],
+    "prepare": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "prepare"
+    ],
+    "save_snapshot": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "save_snapshot"
+    ],
+    "snapshots": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "snapshots"
+    ],
+    "repository": [
+      "openscope.infrastructure.persistence.sqlalchemy",
+      "suppliers"
+    ],
+    "Settings": [
+      "openscope.infrastructure.system.settings",
+      "Settings"
+    ],
+    "SupplierBindings": [
+      "openscope.interfaces.api.routes.suppliers",
+      "SupplierBindings"
+    ],
+    "Delivery": [
+      "openscope.interfaces.api.schemas.supplier_engagement",
+      "Delivery"
+    ],
+    "Model": [
+      "openscope.interfaces.api.schemas.supplier_engagement",
+      "Model"
+    ],
+    "Number": [
+      "openscope.interfaces.api.schemas.supplier_engagement",
+      "Number"
+    ],
+    "SupplierInvite": [
+      "openscope.interfaces.api.schemas.supplier_engagement",
+      "SupplierInvite"
+    ],
+    "SupplierReview": [
+      "openscope.interfaces.api.schemas.supplier_engagement",
+      "SupplierReview"
+    ],
+    "SupplierSubmission": [
+      "openscope.interfaces.api.schemas.supplier_engagement",
+      "SupplierSubmission"
+    ],
+    "Text": [
+      "openscope.interfaces.api.schemas.supplier_engagement",
+      "Text"
+    ],
+    "evidence_cases": [
+      "openscope.suppliers.application",
+      "evidence"
+    ],
+    "event": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "event"
+    ],
+    "actor": [
+      "openscope.interfaces.api.supplier_effects",
+      "actor"
+    ],
+    "delivery_status": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "delivery_status"
+    ],
+    "supplier_out": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "supplier_out"
+    ],
+    "owned": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "owned"
+    ],
+    "attached": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "attached"
+    ],
+    "editable": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "editable"
+    ],
+    "download": [
+      "openscope.interfaces.api.supplier_effects",
+      "download"
+    ],
+    "route_bindings": [
+      "openscope.interfaces.api.supplier_effects",
+      "route_bindings"
+    ],
+    "router": [
+      "openscope.interfaces.api.routes.suppliers",
+      "router"
+    ]
+  },
+  "openscope.api.supplier_evidence": {
+    "db": [
+      "openscope.api",
+      "db"
+    ],
+    "cipher": [
+      "openscope.infrastructure.files.evidence_effects",
+      "cipher"
+    ],
+    "supplier_errors": [
+      "openscope.interfaces.api.error_mapping",
+      "supplier_errors"
+    ],
+    "file_adapter": [
+      "openscope.infrastructure.files",
+      "supplier_evidence"
+    ],
+    "scanner_adapter": [
+      "openscope.infrastructure.files",
+      "supplier_scanner"
+    ],
+    "scanning": [
+      "openscope.infrastructure.persistence.sqlalchemy",
+      "scanning"
+    ],
+    "Settings": [
+      "openscope.infrastructure.system.settings",
+      "Settings"
+    ],
+    "NativeEvidenceBodyLimit": [
+      "openscope.interfaces.api.middleware.evidence",
+      "EvidenceBodyLimit"
+    ],
+    "FILE_COUNT_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "FILE_COUNT_LIMIT"
+    ],
+    "FILE_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "FILE_LIMIT"
+    ],
+    "REQUEST_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "REQUEST_LIMIT"
+    ],
+    "TENANT_LIMIT": [
+      "openscope.infrastructure.files.evidence_effects",
+      "TENANT_LIMIT"
+    ],
+    "EvidenceBodyLimit": [
+      "openscope.interfaces.api.middleware.evidence",
+      "EvidenceBodyLimit"
+    ],
+    "validate_file": [
+      "openscope.infrastructure.files.evidence_effects",
+      "validate_file"
+    ],
+    "evidence_out": [
+      "openscope.infrastructure.persistence.sqlalchemy.supplier_workflows",
+      "evidence_out"
+    ],
+    "decrypt_file": [
+      "openscope.infrastructure.files.evidence_effects",
+      "decrypt_file"
+    ],
+    "scan_evidence": [
+      "openscope.infrastructure.workers.scanning",
+      "scan_evidence"
+    ]
+  },
+  "openscope.api.db": {
+    "Database": [
+      "openscope.infrastructure.persistence.sqlalchemy.database",
+      "Database"
+    ],
+    "_sqlite_fk_on": [
+      "openscope.infrastructure.persistence.sqlalchemy.database",
+      "_sqlite_fk_on"
+    ],
+    "ActionToken": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "ActionToken"
+    ],
+    "AuditEntry": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "AuditEntry"
+    ],
+    "Base": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "Base"
+    ],
+    "ClassificationRun": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "ClassificationRun"
+    ],
+    "Inventory": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "Inventory"
+    ],
+    "LoginSession": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "LoginSession"
+    ],
+    "MailOutbox": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "MailOutbox"
+    ],
+    "MFAEnrollment": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "MFAEnrollment"
+    ],
+    "PcafValuationLock": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "PcafValuationLock"
+    ],
+    "PortfolioRow": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "PortfolioRow"
+    ],
+    "RateBucket": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "RateBucket"
+    ],
+    "ResultLine": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "ResultLine"
+    ],
+    "RunLine": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "RunLine"
+    ],
+    "SecurityEvent": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SecurityEvent"
+    ],
+    "SupplierCapability": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierCapability"
+    ],
+    "SupplierEvent": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierEvent"
+    ],
+    "SupplierEvidence": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierEvidence"
+    ],
+    "SupplierInventoryLink": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierInventoryLink"
+    ],
+    "SupplierInventoryState": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierInventoryState"
+    ],
+    "SupplierMemoryRow": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierMemoryRow"
+    ],
+    "SupplierQuota": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierQuota"
+    ],
+    "SupplierRequest": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "SupplierRequest"
+    ],
+    "TenantOwned": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "TenantOwned"
+    ],
+    "User": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "User"
+    ],
+    "Workspace": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "Workspace"
+    ],
+    "_now": [
+      "openscope.infrastructure.persistence.sqlalchemy.models",
+      "_now"
+    ],
+    "TenantSession": [
+      "openscope.infrastructure.persistence.sqlalchemy.sessions",
+      "TenantSession"
+    ],
+    "_postgres_scope": [
+      "openscope.infrastructure.persistence.sqlalchemy.sessions",
+      "_postgres_scope"
+    ],
+    "_tenant_filter": [
+      "openscope.infrastructure.persistence.sqlalchemy.sessions",
+      "_tenant_filter"
+    ],
+    "_tenant_write": [
+      "openscope.infrastructure.persistence.sqlalchemy.sessions",
+      "_tenant_write"
+    ],
+    "bind_tenant": [
+      "openscope.infrastructure.persistence.sqlalchemy.sessions",
+      "bind_tenant"
+    ]
+  },
+  "openscope.api.rls": {
+    "TENANT_TABLES": [
+      "openscope.infrastructure.persistence.sqlalchemy.rls",
+      "TENANT_TABLES"
+    ],
+    "install": [
+      "openscope.infrastructure.persistence.sqlalchemy.rls",
+      "install"
+    ],
+    "verify_runtime": [
+      "openscope.infrastructure.persistence.sqlalchemy.rls",
+      "verify_runtime"
+    ]
+  },
+  "openscope.api.settings": {
+    "_REPO_EXAMPLES": [
+      "openscope.infrastructure.system.settings",
+      "_REPO_EXAMPLES"
+    ],
+    "DEFAULT_DATASETS": [
+      "openscope.infrastructure.system.settings",
+      "DEFAULT_DATASETS"
+    ],
+    "Settings": [
+      "openscope.infrastructure.system.settings",
+      "Settings"
+    ],
+    "_paths": [
+      "openscope.infrastructure.system.settings",
+      "_paths"
+    ]
+  },
+  "openscope.api.protection": {
+    "APP_CSP": [
+      "openscope.interfaces.api.middleware.protection",
+      "APP_CSP"
+    ],
+    "DOCS_CSP": [
+      "openscope.interfaces.api.middleware.protection",
+      "DOCS_CSP"
+    ],
+    "WRITE_METHODS": [
+      "openscope.interfaces.api.middleware.protection",
+      "WRITE_METHODS"
+    ],
+    "SecurityHeadersMiddleware": [
+      "openscope.interfaces.api.middleware.protection",
+      "SecurityHeadersMiddleware"
+    ],
+    "WriteRateLimitMiddleware": [
+      "openscope.interfaces.api.middleware.protection",
+      "WriteRateLimitMiddleware"
+    ]
+  }
+}

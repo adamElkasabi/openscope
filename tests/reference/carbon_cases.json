@@ -1,0 +1,13 @@
+{
+  "basis": "Independently hand-calculated synthetic cases, no engine output used as oracle. GWP: IPCC AR5 Table 8.A.1 and AR6 Table 7.15; kg-to-tonne = 1000.",
+  "gas_factor": {"CO2": 3, "CH4_FOSSIL": 0.01, "N2O": 0.001},
+  "quantity_tonnes": 2,
+  "expected_ar5_kg": 7090,
+  "expected_ar6_kg": 7142,
+  "explanation": "2000 kg * (3 + .01 * 28 + .001 * 265) = 7090; AR6 uses 29.8 and 273 giving 7142.",
+  "scope2": {"kwh": 1000, "location_factor": 0.2, "market_factor": 0.01, "expected_location_kg": 200, "expected_market_kg": 10},
+  "scope3": {"spend": 10, "factor": 2, "expected_kg": 20},
+  "expected_total_market_tonnes": 7.172,
+  "expected_total_location_tonnes": 7.362,
+  "pcaf": {"outstanding": 250, "denominator": 1000, "scope1": 80, "scope2": 20, "scope3": 400, "expected_s1": 20, "expected_s2": 5, "expected_s3": 100, "expected_total": 125}
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "file": "src/openscope/factors/data/desnz_2024.csv",
+    "sha256": "0bf1fd73009cc9a9525f8dbeb57076197d728ea3fcedd392a51358525670865e",
+    "rows": 2672,
+    "missing_source": 0,
+    "missing_source_url": 0,
+    "reference": 2672,
+    "illustrative": 0,
+    "interpretation": "Integrity/provenance inventory, NOT independent verification of source publications or licensing."
+  },
+  {
+    "file": "src/openscope/factors/data/desnz_2025.csv",
+    "sha256": "831f86e7feebb868cb63e8486a6df71b987cd57f7e83ae7264e2776205c2e2b7",
+    "rows": 2672,
+    "missing_source": 0,
+    "missing_source_url": 0,
+    "reference": 2672,
+    "illustrative": 0,
+    "interpretation": "Integrity/provenance inventory, NOT independent verification of source publications or licensing."
+  },
+  {
+    "file": "src/openscope/factors/data/desnz_2026.csv",
+    "sha256": "bc4db3486c710ba5007190b29d7042f8e372d635d8d714d91d938c074529edbd",
+    "rows": 2678,
+    "missing_source": 0,
+    "missing_source_url": 0,
+    "reference": 2678,
+    "illustrative": 0,
+    "interpretation": "Integrity/provenance inventory, NOT independent verification of source publications or licensing."
+  },
+  {
+    "file": "src/openscope/factors/data/eea_electricity.csv",
+    "sha256": "3ed85ab98dd687c276b92a3351a86857e74cac496a69bf577552c0ac428d54d0",
+    "rows": 308,
+    "missing_source": 0,
+    "missing_source_url": 0,
+    "reference": 308,
+    "illustrative": 0,
+    "interpretation": "Integrity/provenance inventory, NOT independent verification of source publications or licensing."
+  },
+  {
+    "file": "src/openscope/factors/data/sample_factors.csv",
+    "sha256": "6d05c193d9f47975ee34119a278f8ec7978ad203687807f9b5fcc2a7006d2b9a",
+    "rows": 17,
+    "missing_source": 0,
+    "missing_source_url": 10,
+    "reference": 7,
+    "illustrative": 10,
+    "interpretation": "Integrity/provenance inventory, NOT independent verification of source publications or licensing."
+  },
+  {
+    "file": "src/openscope/factors/data/useeio_1_3.csv",
+    "sha256": "950210c0e1b6f999fcd54298b7b80997dc336312a618e691b7112ff9f25412cd",
+    "rows": 1016,
+    "missing_source": 0,
+    "missing_source_url": 0,
+    "reference": 1016,
+    "illustrative": 0,
+    "interpretation": "Integrity/provenance inventory, NOT independent verification of source publications or licensing."
+  }
+]

@@ -1,0 +1,195 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - name: Generated evidence is not source
+        run: |
+          files="$(git ls-files -- docs/refactoring/evidence \
+            'docs/refactoring/baseline-repair-*.json' docs/XBRL_VALIDATION.json \
+            'docs/audit/*.json' ':(exclude)docs/audit/factor_manifest.json')"
+          if [ -n "$files" ]; then
+            echo '::error::Generated verification reports are tracked. Offending paths follow; keep raw output in CI artifacts or ignored local storage.'
+            printf '%s\n' "$files"
+            exit 1
+          fi
+          echo 'Evidence policy passed: no generated verification reports are tracked.'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - name: Step 13 deleted compatibility modules stay absent
+        run: pytest tests/unit/architecture/test_step13_closure.py --junitxml=.cache/verification/step13-deletions.xml
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: Migrated domain and adapter Google docstrings and annotations
+        run: ruff check src/openscope/shared src/openscope/workspace src/openscope/infrastructure src/openscope/composition src/openscope/factors src/openscope/accounting src/openscope/classify src/openscope/planning src/openscope/pcaf src/openscope/reporting src/openscope/identity src/openscope/suppliers src/openscope/interfaces/library src/openscope/interfaces/cli src/openscope/interfaces/api/workspace src/openscope/interfaces/api/cookies.py src/openscope/interfaces/api/supplier_effects.py --select D,ANN --config 'lint.pydocstyle.convention="google"'
+      - name: HTTP DTO typing and schema-safe documentation
+        run: ruff check src/openscope/interfaces --select ANN,D100,D102,D103,D104 --config 'lint.pydocstyle.convention="google"'
+      - name: Native middleware Google docstrings and annotations
+        run: ruff check src/openscope/interfaces/api/middleware --select D,ANN --config 'lint.pydocstyle.convention="google"'
+      - name: Native routing and composition documentation
+        run: ruff check src/openscope/interfaces/api/routes src/openscope/interfaces/api/dependencies.py src/openscope/interfaces/api/error_mapping.py src/openscope/interfaces/api/static.py src/openscope/interfaces/api/workspace_contract.py src/openscope/interfaces/api/app.py src/openscope/bootstrap.py --select D,ANN --config 'lint.pydocstyle.convention="google"'
+      - name: Strict typing from a clean mypy analysis
+        shell: bash
+        run: |
+          mkdir -p .cache/verification
+          python --version | tee .cache/verification/python-version.txt
+          mypy --version | tee .cache/verification/mypy-version.txt
+          python -m pip freeze > .cache/verification/dependencies.txt
+          mypy --no-incremental src tests 2>&1 | tee .cache/verification/mypy.log
+      - run: pytest --cov=openscope --cov-report=term-missing --junitxml=.cache/verification/pytest.xml
+      - name: Publish Python verification results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node 24)
+        with:
+          name: python-verification-${{ matrix.python-version }}
+          path: .cache/verification/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 (Node 24)
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
+        with:
+          python-version: "3.13"
+      - run: pip install -e "..[api]"
+      - run: npm ci
+      - name: API types are up to date with the backend
+        run: npm run gen:api && git diff --exit-code -- openapi.json src/app/api/schema.d.ts
+      - run: npx prettier --check "src/**/*.{ts,css}"
+      - run: npx ng test --watch=false
+      - run: npx ng build
+
+  e2e:
+    name: e2e (Playwright)
+    runs-on: ubuntu-latest
+    needs: [web]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 (Node 24)
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
+        with:
+          python-version: "3.13"
+      - run: pip install -e "..[api]"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx ng build
+      - name: End-to-end tests (desktop flows, accessibility, phone layout)
+        run: npx playwright test
+      - name: Authenticated workspace and supplier portal flows
+        run: npx playwright test --config playwright.workspaces.config.ts
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node 24)
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [python, web]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - run: docker build -t openscope:ci .
+      - name: Smoke test the image (default settings)
+        run: |
+          docker run -d --name os -p 8000:8000 openscope:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/health && break; sleep 1; done
+          curl -sf localhost:8000/ | grep -q "<app-root"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/api/demo)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/api/inventories)" = "401"
+          docker logs os
+      - name: Smoke test the image as deployed on Render (custom $PORT, public demo)
+        run: |
+          docker run -d --name demo -p 9000:10000 -e PORT=10000 -e OPENSCOPE_PUBLIC_DEMO=1 \
+            -e OPENSCOPE_DB_URL=sqlite:////tmp/openscope.db openscope:ci
+          for i in $(seq 1 30); do curl -sf localhost:9000/api/health && break; sleep 1; done
+          curl -sf localhost:9000/api/meta | grep -q '"public_demo":true'
+          curl -sf localhost:9000/api/inventories | grep -q "DESNZ"
+          docker logs demo
+
+  postgres-isolation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: openscope_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d openscope_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      OPENSCOPE_TEST_POSTGRES_OWNER: postgresql+psycopg://postgres:postgres@localhost:5432/openscope_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
+        with:
+          python-version: '3.13'
+      - run: pip install -e '.[dev]'
+      - run: pytest tests/test_postgres_isolation.py
+      - run: python scripts/audit_factors.py --check
+
+  xbrl-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
+        with:
+          python-version: '3.13'
+      - run: pip install -e '.[xbrl-validation]'
+      - name: Acquire reviewed UTR snapshot
+        run: |
+          mkdir -p .cache/xbrl
+          python -c "import urllib.request; urllib.request.urlretrieve('https://www.xbrl.org/utr/utr.xml', '.cache/xbrl/utr.xml')"
+          echo '0236426fa29a1c1bca4b6088f65dc75d01df7c3fa716e5c5ae3f0702d0ba9002  .cache/xbrl/utr.xml' | sha256sum -c -
+      - name: Verify pinned taxonomy and independent positive/negative instances
+        run: >-
+          python scripts/verify_xbrl.py
+          --package .cache/xbrl/ESRS-Set1-XBRL-Taxonomy.zip
+          --download-package --prepare-online
+          --arelle-cache .cache/xbrl/arelle-cache
+          --utr .cache/xbrl/utr.xml
+          --output .cache/xbrl/ci-validation.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node 24)
+        if: always()
+        with:
+          name: xbrl-independent-validation
+          include-hidden-files: true
+          path: |
+            .cache/xbrl/ci-validation.json
+            .cache/xbrl-validation/*.xml
