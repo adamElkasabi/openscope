@@ -1,0 +1,16 @@
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+
+// Expand semantic coverage feature by feature; unmigrated pages are not called lint-clean.
+const migrated = [
+  'src/app/core/**/*.ts',
+  'src/app/shared/**/*.ts',
+  'src/app/features/inventories/**/*.ts',
+  'src/app/features/factors/**/*.ts',
+];
+export default tseslint.config(
+  { ignores: ['src/app/core/api/generated/**', 'dist/**', '.angular/**', 'node_modules/**'] },
+  { ...js.configs.recommended, files: migrated },
+  ...tseslint.configs.recommended.map((config) => ({ ...config, files: migrated })),
+  { files: migrated, rules: { '@typescript-eslint/consistent-type-imports': 'error' } },
+);

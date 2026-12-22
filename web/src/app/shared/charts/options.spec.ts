@@ -1,4 +1,4 @@
-import type { ChartTokens } from '../core/theme.service';
+import type { ChartTokens } from './tokens';
 import { macc, orderedColumns, rankedBars, scopeComposition, trajectory } from './options';
 
 const tokens: ChartTokens = {
@@ -12,7 +12,20 @@ const tokens: ChartTokens = {
   seq: '#257de0',
 };
 
-type AnyOpt = any;
+/** The properties actually inspected by these independent option contracts. */
+interface InspectedOption {
+  series: InspectedSeries[];
+  xAxis: { data: string[]; max: number };
+  yAxis: { data: string[]; name?: string };
+}
+interface InspectedSeries {
+  itemStyle: { color: string; borderColor: string; borderRadius: number[] };
+  stack: string;
+  label: { show: boolean };
+  name: string;
+  data: unknown[];
+  lineStyle: { type: number[]; color: string };
+}
 
 describe('chart options', () => {
   it('scope composition: one stacked series per scope, fixed colour order, surface gaps', () => {
@@ -23,10 +36,10 @@ describe('chart options', () => {
         { label: 'Scope 3', value: 85 },
       ],
       tokens,
-    ) as AnyOpt;
+    ) as unknown as InspectedOption;
     expect(opt.series).toHaveLength(3);
-    expect(opt.series.map((s: AnyOpt) => s.itemStyle.color)).toEqual(tokens.scope);
-    expect(opt.series.every((s: AnyOpt) => s.stack === 'total')).toBe(true);
+    expect(opt.series.map((s: InspectedSeries) => s.itemStyle.color)).toEqual(tokens.scope);
+    expect(opt.series.every((s: InspectedSeries) => s.stack === 'total')).toBe(true);
     expect(opt.series[0].itemStyle.borderColor).toBe(tokens.surface);
     // rounded only at the outer ends of the bar
     expect(opt.series[0].itemStyle.borderRadius).toEqual([4, 0, 0, 4]);
@@ -43,7 +56,7 @@ describe('chart options', () => {
         { label: 'C', value: 4 },
       ],
       tokens,
-    ) as AnyOpt;
+    ) as unknown as InspectedOption;
     expect(opt.yAxis.data).toEqual(['A', 'C', 'B']); // ECharts draws categories bottom-up
     expect(opt.series[0].itemStyle.color).toBe(tokens.seq);
     expect(opt.series[0].label.show).toBe(true);
@@ -53,7 +66,7 @@ describe('chart options', () => {
     const opt = orderedColumns(
       [1, 2, 3].map((n) => ({ label: String(n), value: n })),
       tokens,
-    ) as AnyOpt;
+    ) as unknown as InspectedOption;
     expect(opt.xAxis.data).toEqual(['1', '2', '3']);
   });
 });
@@ -70,8 +83,8 @@ describe('pathway charts', () => {
         target: [100, 95],
       },
       tokens,
-    ) as AnyOpt;
-    const byName = Object.fromEntries(opt.series.map((s: AnyOpt) => [s.name, s]));
+    ) as unknown as InspectedOption;
+    const byName = Object.fromEntries(opt.series.map((s: InspectedSeries) => [s.name, s]));
     expect(byName['P10–P90'].data).toEqual([0, 20]);
     expect(byName['band-base'].stack).toBe(byName['P10–P90'].stack);
     expect(byName['Target'].lineStyle.type).toEqual([6, 4]);
@@ -87,7 +100,7 @@ describe('pathway charts', () => {
       ],
       tokens,
       'GBP',
-    ) as AnyOpt;
+    ) as unknown as InspectedOption;
     expect(opt.series[0].data).toEqual([
       [0, 10, -50, 1, 'A', 10],
       [10, 40, 120, 2, 'B', 30],

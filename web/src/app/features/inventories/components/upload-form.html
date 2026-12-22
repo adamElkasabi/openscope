@@ -1,0 +1,65 @@
+<form class="card p-5 space-y-3" (submit)="$event.preventDefault(); submit()">
+  <h2 class="font-semibold">Activity data → inventory</h2>
+  <p class="text-sm text-muted">
+    Columns: <code class="text-xs">activity_id, quantity, unit, scope, factor_id</code>, plus
+    optional
+    <code class="text-xs">scope3_category, scope2_method, method, site, description…</code>
+    Factors resolve against the server's datasets.
+  </p>
+  <label class="block text-sm"
+    >Name
+    <input
+      class="input w-full mt-1"
+      required
+      [value]="invName()"
+      (input)="invName.set(value($event))"
+    />
+  </label>
+  <div class="flex gap-3">
+    <label class="block text-sm"
+      >GWP set
+      <select class="input mt-1 block" (change)="gwp.set(value($event))">
+        <option value="AR6">AR6</option>
+        <option value="AR5">AR5</option>
+      </select>
+    </label>
+    <label class="block text-sm"
+      >Reporting year
+      <input
+        class="input mt-1 w-28 block"
+        type="number"
+        min="1990"
+        max="2100"
+        [value]="year()"
+        (input)="year.set(number($event))"
+      />
+    </label>
+  </div>
+  <label class="flex items-start gap-2 text-sm">
+    <input
+      type="checkbox"
+      class="mt-1"
+      [checked]="deriveCat3()"
+      (change)="deriveCat3.set(checked($event))"
+    />
+    <span
+      >Derive Scope 3 Category 3 (well-to-tank, transmission and distribution losses) from Scope 1
+      and 2 lines
+      <span class="block text-xs text-muted"
+        >Upstream factors your file already uses are not added again.</span
+      ></span
+    >
+  </label>
+  <input
+    type="file"
+    accept=".csv,text/csv"
+    aria-label="Activities CSV"
+    required
+    (change)="actFile.set(file($event))"
+  />
+  <div>
+    <button class="btn btn-primary" type="submit" [disabled]="busy() || !actFile()">
+      Calculate inventory
+    </button>
+  </div>
+</form>

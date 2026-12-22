@@ -1,0 +1,132 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+
+const legacy = [
+  'api/api.service',
+  'api/schema',
+  'core/auth.service',
+  'core/theme.service',
+  'core/format',
+  'charts/options',
+  'shared/ui',
+  'pages/overview',
+  'pages/lines',
+  'pages/factors',
+];
+
+/** Check actual import/export/dynamic-import nodes, not documentation substrings. */
+export function checkSource(file, source) {
+  const problems = [];
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const production = !file.endsWith('.spec.ts');
+  const feature = file.match(/^features\/(inventories|factors)\//)?.[1];
+  const component = /^features\/(inventories|factors)\/components\//.test(file);
+  const state = /^features\/(inventories|factors)\/state\//.test(file);
+  const route = /^features\/(inventories|factors)\/pages\//.test(file);
+  function check(specifier, names = []) {
+    const target = specifier.startsWith('.')
+      ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier))
+      : specifier;
+    const reject = (reason) => problems.push(`${file}: ${specifier}: ${reason}`);
+    if (legacy.includes(target)) reject('removed owner path');
+    if (!production) return;
+    if (file.startsWith('core/') && /^(features|pages)\//.test(target))
+      reject('core must not depend on features/pages');
+    if (file.startsWith('shared/') && /^(core|features|pages)\//.test(target))
+      reject('shared must not depend on application/feature state');
+    if (
+      component &&
+      /\/(data-access|state|pages)\//.test(target) &&
+      target !==
+        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : 'factor'}.models`
+    )
+      reject('presentation cannot consume transport/state/routes');
+    if (component && target.startsWith('core/'))
+      reject('presentation receives core values as inputs');
+    if ((component || state || route) && target === '@angular/common/http')
+      reject('HTTP belongs in data-access');
+    if ((component || state) && target === '@angular/router' && names.includes('Router'))
+      reject('navigation belongs in the route container');
+    if (state && (/\/(components|pages)\//.test(target) || target.startsWith('shared/ui/')))
+      reject('state cannot consume UI/routes');
+    if (route && /\/data-access\/[^/]+\.api$/.test(target))
+      reject('route binds state, not HTTP transport');
+    if (
+      /^features\/(inventories|factors)\/data-access\//.test(file) &&
+      /\/(state|components|pages)\//.test(target)
+    )
+      reject('transport cannot depend on state/UI/routes');
+    if (
+      /^features\/factors\//.test(file) &&
+      /^features\//.test(target) &&
+      !target.startsWith('features/factors/')
+    )
+      reject('factors must not depend on another feature');
+    if (feature === 'factors' && target === 'core/api/api.service')
+      reject('factors must use its native transport, not the transitional aggregate');
+    if (file.startsWith('shared/charts/') && target.startsWith('@angular/'))
+      reject('chart option builders and tokens stay framework-free');
+  }
+  function visit(node) {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      const bindings = ts.isImportDeclaration(node) ? node.importClause?.namedBindings : undefined;
+      const names =
+        bindings && ts.isNamedImports(bindings)
+          ? bindings.elements.map((n) => (n.propertyName ?? n.name).text)
+          : [];
+      check(node.moduleSpecifier.text, names);
+    }
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments[0] &&
+      ts.isStringLiteral(node.arguments[0])
+    )
+      check(node.arguments[0].text);
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  return problems;
+}
+
+export function checkTree(root) {
+  const problems = [];
+  function walk(directory) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.ts') && !full.includes(`${path.sep}generated${path.sep}`))
+        problems.push(
+          ...checkSource(
+            path.relative(root, full).split(path.sep).join('/'),
+            fs.readFileSync(full, 'utf8'),
+          ),
+        );
+    }
+  }
+  walk(root);
+  for (const owner of legacy) {
+    if (
+      fs.existsSync(path.join(root, `${owner}.ts`)) ||
+      fs.existsSync(path.join(root, `${owner}.d.ts`))
+    )
+      problems.push(`${owner}: removed file still exists`);
+  }
+  return problems;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = fileURLToPath(new URL('../src/app/', import.meta.url));
+  const problems = checkTree(root);
+  if (problems.length) {
+    console.error(problems.join('\n'));
+    process.exitCode = 1;
+  } else
+    console.log('Frontend owner/import boundaries passed across the complete application tree.');
+}

@@ -1,8 +1,8 @@
+import { RuntimeApi } from './core/api/runtime.api';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { ApiService } from './api/api.service';
-import { ThemeChoice, ThemeService } from './core/theme.service';
+import { ThemeChoice, ThemeService } from './core/theme/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -84,7 +84,7 @@ export class App {
   protected readonly publicDemo = signal(false);
 
   constructor() {
-    inject(ApiService)
+    inject(RuntimeApi)
       .meta()
       .subscribe({ next: (m) => this.publicDemo.set(m.public_demo), error: () => undefined });
   }

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import type { Line } from '../api/api.service';
+import type { Line } from '../data-access/inventory.models';
 import { LinesPage } from './lines';
 
 const line = (over: Partial<Line>): Line => ({

@@ -822,3 +822,37 @@ reconstruction gates are retained. Step 14 frontend ownership and **Step 15 actu
 mixed-test/harness/resource/lifecycle closure remain mandatory**; neither is inferred
 from source deletion, test-file relocation or browser success. No publication,
 push, hosted CI or deployment claim is made by local gates.
+
+### Step 14a: shared frontend boundaries and inventories
+
+[FRONTEND_INVENTORIES.md](../refactoring/FRONTEND_INVENTORIES.md) records the bounded
+shared API/auth/theme/format/chart ownership and actual inventory transport/state/
+presentation/route extraction. The previous generated schema moves byte-for-byte
+with its generator/CI/exclusion consumers. Core/shared do not depend on features;
+presentation receives values and emits intent, not HTTP or feature-store access.
+Inventory state is per route; the upload shell retains shared activity/ledger busy/
+error behavior rather than changing classification during an inventory gate.
+
+Global strict app/test TypeScript and Angular template checks follow green pristine
+probes. Real semantic ESLint covers the migrated owners; AST import boundaries
+cover the whole app, with negative controls. Other feature pages and remaining
+non-inventory aggregate HTTP methods remain explicitly transitional and must be
+removed through **14b–14i**, one feature per gate. **Step 15 remains mandatory**,
+including actual mixed-test/harness/framework/resource/lifecycle closure. No
+backend/API/schema/accounting change or expanded coverage is bundled. The external
+delivery report records observed gates and exact source/artifact identity.
+
+
+### Frontend factors 14b
+
+Step 14b extracts the actual factor endpoint/generated model aliases, route-scoped
+search state, provider-free catalog presentation and thin lazy route under
+`features/factors`. The old page, core factor aliases and aggregate factor method
+are deleted, not shimmed. The existing classification review spend-factor consumer
+uses the native factor transport without changing its review behavior. Independent
+preflight contracts preserve request omissions, page size, completion-order/error
+semantics, null-versus-zero gas rendering and source provenance. Semantic lint and
+AST boundary controls expand to the real factors owners. See
+[FRONTEND_FACTORS.md](../refactoring/FRONTEND_FACTORS.md) and the external observed
+acceptance report. Steps **14c–14i and 15 remain mandatory**, separately gated; no
+accounting/schema/provider or lifecycle-policy change is bundled.

@@ -3,16 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
-export interface ChartTokens {
-  surface: string;
-  textPrimary: string;
-  textSecondary: string;
-  grid: string;
-  axis: string;
-  border: string;
-  scope: [string, string, string];
-  seq: string;
-}
+import type { ChartTokens } from '../../shared/charts/tokens';
 
 const STORAGE_KEY = 'openscope.theme';
 

@@ -1,14 +1,12 @@
+import { InventoryApi } from '../features/inventories/data-access/inventory.api';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import {
-  ApiService,
-  DisclosureOut,
-  DisclosureQuery,
-  InventorySummary,
-  errorMessage,
-} from '../api/api.service';
-import { EmptyState, Notice } from '../shared/ui';
+import { ApiService } from '../core/api/api.service';
+import { DisclosureOut, DisclosureQuery } from '../core/api/contracts';
+import { InventorySummary } from '../features/inventories/data-access/inventory.models';
+import { errorMessage } from '../core/api/errors';
+import { EmptyState, Notice } from '../shared/ui/ui';
 
 type Framework = 'esrs' | 'issb';
 type GridKey = 'grid_fossil' | 'grid_nuclear' | 'grid_renewable';
@@ -270,6 +268,7 @@ const n1 = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFra
   `,
 })
 export class DisclosurePage {
+  private readonly inventoryApi = inject(InventoryApi);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   readonly id = input<string>();
@@ -345,7 +344,7 @@ export class DisclosurePage {
   }
 
   private loadInventories(id: string | undefined): void {
-    this.api.inventories().subscribe({
+    this.inventoryApi.inventories().subscribe({
       next: (list) => {
         this.inventories.set(list);
         this.loaded.set(true);

@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { errorMessage } from '../api/api.service';
+import { errorMessage } from '../core/api/errors';
 
 @Component({
   selector: 'os-recover',

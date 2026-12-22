@@ -1,3 +1,5 @@
+import { RuntimeApi } from '../core/api/runtime.api';
+import { InventoryApi } from '../features/inventories/data-access/inventory.api';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
@@ -6,19 +8,17 @@ import { CustomChart, LineChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 
+import { ApiService } from '../core/api/api.service';
 import {
-  ApiService,
   InventoryDetail,
   InventorySummary,
-  Lever,
-  PathwayOut,
-  Scenario,
-  errorMessage,
-} from '../api/api.service';
-import { macc, trajectory } from '../charts/options';
-import { percent, tco2e } from '../core/format';
-import { ThemeService } from '../core/theme.service';
-import { ChartCard, EmptyState, Notice, StatTile } from '../shared/ui';
+} from '../features/inventories/data-access/inventory.models';
+import { Lever, PathwayOut, Scenario } from '../core/api/contracts';
+import { errorMessage } from '../core/api/errors';
+import { macc, trajectory } from '../shared/charts/options';
+import { percent, tco2e } from '../shared/format/format';
+import { ThemeService } from '../core/theme/theme.service';
+import { ChartCard, EmptyState, Notice, StatTile } from '../shared/ui/ui';
 import { TargetsFormat, TargetsPanel } from './targets-panel';
 
 echarts.use([
@@ -500,6 +500,8 @@ const list = (v: string): number[] | null => {
   `,
 })
 export class PathwaysPage {
+  private readonly runtimeApi = inject(RuntimeApi);
+  private readonly inventoryApi = inject(InventoryApi);
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   protected readonly tokens = inject(ThemeService).tokens;
@@ -569,18 +571,18 @@ export class PathwaysPage {
   }
 
   constructor() {
-    this.api.meta().subscribe((m) => this.demoAvailable.set(m.demo_available));
+    this.runtimeApi.meta().subscribe((m) => this.demoAvailable.set(m.demo_available));
     effect(() => this.load(this.id()));
   }
 
   private load(id: string | undefined): void {
-    this.api.inventories().subscribe({
+    this.inventoryApi.inventories().subscribe({
       next: (list) => {
         this.inventories.set(list);
         this.loaded.set(true);
         const target = id ? Number(id) : list[0]?.id;
         if (target) {
-          this.api.inventory(target).subscribe((inv) => {
+          this.inventoryApi.inventory(target).subscribe((inv) => {
             this.inventory.set(inv);
             this.result.set(null);
             this.scenario.set(

@@ -3,8 +3,9 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-import { errorMessage } from '../api/api.service';
-import { AuthService, WorkspaceUser } from '../core/auth.service';
+import { errorMessage } from '../core/api/errors';
+import { AuthService } from '../core/auth/auth.service';
+import { WorkspaceUser } from '../core/auth/auth.models';
 
 @Component({
   selector: 'os-account',

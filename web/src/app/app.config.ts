@@ -2,7 +2,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
-import { sessionInterceptor } from './core/auth.service';
+import { sessionInterceptor } from './core/auth/session.interceptor';
 
 import { routes } from './app.routes';
 

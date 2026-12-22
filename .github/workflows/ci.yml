@@ -78,8 +78,12 @@ jobs:
       - run: pip install -e "..[api]"
       - run: npm ci
       - name: API types are up to date with the backend
-        run: npm run gen:api && git diff --exit-code -- openapi.json src/app/api/schema.d.ts
-      - run: npx prettier --check "src/**/*.{ts,css}"
+        run: npm run gen:api && git diff --exit-code -- openapi.json src/app/core/api/generated/schema.d.ts
+      - run: npx prettier --check "src/**/*.{ts,html,css}" "scripts/*.mjs" eslint.config.mjs
+      - name: Migrated frontend semantic lint and whole-tree ownership
+        run: npm run lint
+      - name: Strict TypeScript, test types and Angular templates
+        run: npm run typecheck
       - run: npx ng test --watch=false
       - run: npx ng build
 

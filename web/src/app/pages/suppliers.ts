@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { DatePipe, DecimalPipe, JsonPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { errorMessage } from '../api/api.service';
+import { errorMessage } from '../core/api/errors';
 
 interface SupplierRequest {
   id: number;

@@ -1,7 +1,7 @@
 import type { EChartsCoreOption } from 'echarts/core';
 
-import type { ChartTokens } from '../core/theme.service';
-import { tco2e } from '../core/format';
+import type { ChartTokens } from './tokens';
+import { tco2e } from '../format/format';
 
 /**
  * ECharts option builders. Mark specs (from the data-viz guidance):

@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
-import type { Schemas } from '../api/api.service';
-import { percent, tco2e } from '../core/format';
+import type { Schemas } from '../core/api/contracts';
+import { percent, tco2e } from '../shared/format/format';
 
 type TargetsOut = Schemas['TargetsOut'];
 export type TargetsFormat = 'md' | 'csv' | 'json';

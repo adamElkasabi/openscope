@@ -1,4 +1,4 @@
-src/app/api/schema.d.ts
+src/app/core/api/generated/schema.d.ts
 openapi.json
 dist
 .angular

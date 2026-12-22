@@ -7,8 +7,11 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "gen:api": "cd .. && python scripts/export_openapi.py web/openapi.json && cd web && npx -y openapi-typescript@7.13.0 openapi.json -o src/app/api/schema.d.ts",
-    "e2e": "playwright test"
+    "gen:api": "cd .. && python scripts/export_openapi.py web/openapi.json && cd web && npx -y openapi-typescript@7.13.0 openapi.json -o src/app/core/api/generated/schema.d.ts",
+    "e2e": "playwright test",
+    "lint": "eslint src/app/core src/app/shared src/app/features --max-warnings=0 && npm run lint:boundaries",
+    "lint:boundaries": "node --test scripts/check-boundaries.spec.mjs && node scripts/check-boundaries.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && ngc --noEmit -p tsconfig.app.json"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -29,13 +32,16 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@axe-core/playwright": "4.10.2",
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "eslint": "10.17.0",
     "jsdom": "^31.0.0",
     "postcss": "^8.5.33",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
+    "typescript-eslint": "8.76.0",
     "vitest": "^5.0.0"
   }
 }

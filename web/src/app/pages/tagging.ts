@@ -1,7 +1,9 @@
+import { InventoryApi } from '../features/inventories/data-access/inventory.api';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService, InventorySummary, errorMessage } from '../api/api.service';
+import { InventorySummary } from '../features/inventories/data-access/inventory.models';
+import { errorMessage } from '../core/api/errors';
 
 interface Tagging {
   taxonomy: string;
@@ -244,7 +246,7 @@ interface Catalog {
   `,
 })
 export class TaggingPage {
-  private readonly api = inject(ApiService);
+  private readonly inventoryApi = inject(InventoryApi);
   private readonly http = inject(HttpClient);
   readonly inventories = signal<InventorySummary[]>([]);
   readonly catalog = signal<Catalog | null>(null);
@@ -264,7 +266,7 @@ export class TaggingPage {
   private validatedInput = '';
   private coverageSequence = 0;
   constructor() {
-    this.api.inventories().subscribe({
+    this.inventoryApi.inventories().subscribe({
       next: (i) => this.inventories.set(i),
       error: (e) => this.error.set(errorMessage(e)),
     });

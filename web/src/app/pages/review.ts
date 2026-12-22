@@ -1,19 +1,15 @@
+import { FactorsApi } from '../features/factors/data-access/factor.api';
+import type { Factor } from '../features/factors/data-access/factor.models';
+import { RuntimeApi } from '../core/api/runtime.api';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { Subscription } from 'rxjs';
 
-import {
-  ApiService,
-  Audit,
-  Factor,
-  Meta,
-  ReviewIn,
-  Run,
-  RunLine,
-  errorMessage,
-} from '../api/api.service';
-import { STATUS_LABELS, money, percent } from '../core/format';
-import { EmptyState, Notice } from '../shared/ui';
+import { ApiService } from '../core/api/api.service';
+import { Audit, Meta, ReviewIn, Run, RunLine } from '../core/api/contracts';
+import { errorMessage } from '../core/api/errors';
+import { STATUS_LABELS, money, percent } from '../shared/format/format';
+import { EmptyState, Notice } from '../shared/ui/ui';
 
 const REVIEWER_KEY = 'openscope.reviewer';
 const STATUSES = ['needs_review', 'auto_accepted', 'reviewed', 'excluded'] as const;
@@ -267,7 +263,9 @@ function storedReviewer(): string {
   `,
 })
 export class ReviewPage {
+  private readonly runtimeApi = inject(RuntimeApi);
   private readonly api = inject(ApiService);
+  private readonly factorsApi = inject(FactorsApi);
   private readonly router = inject(Router);
   readonly runId = input<string>();
 
@@ -298,8 +296,8 @@ export class ReviewPage {
   protected readonly cash = money;
 
   constructor() {
-    this.api.meta().subscribe((m) => this.meta.set(m));
-    this.api
+    this.runtimeApi.meta().subscribe((m) => this.meta.set(m));
+    this.factorsApi
       .factors({ spend_only: true, limit: 2000 })
       .subscribe((p) => this.spendFactors.set(p.items));
     effect(() => this.loadRuns(this.runId()));
@@ -412,7 +410,7 @@ export class ReviewPage {
   }
 
   protected loadDemo(): void {
-    this.api.demo().subscribe({
+    this.runtimeApi.demo().subscribe({
       next: (d) => this.router.navigate(['/review', d.run_id]),
       error: (e) => this.error.set(errorMessage(e)),
     });

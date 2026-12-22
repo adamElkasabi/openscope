@@ -1,22 +1,24 @@
 import { Routes } from '@angular/router';
-import { workspaceGuard } from './core/auth.service';
+import { workspaceGuard } from './core/auth/workspace.guard';
 
 const pages: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'overview' },
   {
     path: 'overview',
     title: 'Overview · openscope',
-    loadComponent: () => import('./pages/overview').then((m) => m.OverviewPage),
+    loadComponent: () =>
+      import('./features/inventories/pages/overview').then((m) => m.OverviewPage),
   },
   {
     path: 'overview/:id',
     title: 'Inventory · openscope',
-    loadComponent: () => import('./pages/overview').then((m) => m.OverviewPage),
+    loadComponent: () =>
+      import('./features/inventories/pages/overview').then((m) => m.OverviewPage),
   },
   {
     path: 'overview/:id/lines',
     title: 'Line explorer · openscope',
-    loadComponent: () => import('./pages/lines').then((m) => m.LinesPage),
+    loadComponent: () => import('./features/inventories/pages/lines').then((m) => m.LinesPage),
   },
   {
     path: 'review',
@@ -51,7 +53,7 @@ const pages: Routes = [
   {
     path: 'factors',
     title: 'Emission factors · openscope',
-    loadComponent: () => import('./pages/factors').then((m) => m.FactorsPage),
+    loadComponent: () => import('./features/factors/pages/factors').then((m) => m.FactorsPage),
   },
   {
     path: 'upload',
