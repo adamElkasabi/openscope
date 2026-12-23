@@ -561,3 +561,105 @@ for (const [file, source] of [
 ])
   test(`suppliers permit native owner: ${file}: ${source}`, () =>
     assert.deepEqual(checkSource(file, source), []));
+
+for (const [file, source] of [
+  ['app.routes.ts', "const p=()=>import('./pages/tagging');"],
+  ['features/tagging/pages/bad.ts', "export { TaggingPage } from '../../../pages/tagging';"],
+  ['features/tagging/components/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  [
+    'features/tagging/components/bad.ts',
+    "import { TaggingApi } from '../data-access/tagging.api';",
+  ],
+  [
+    'features/tagging/components/bad.ts',
+    "import { TaggingDownload } from '../data-access/tagging.download';",
+  ],
+  ['features/tagging/components/bad.ts', "import { TaggingState } from '../state/tagging.state';"],
+  ['features/tagging/components/bad.ts', "import { TaggingPage } from '../pages/tagging';"],
+  ['features/tagging/components/bad.ts', "import { inject as service } from '@angular/core';"],
+  [
+    'features/tagging/components/bad.ts',
+    "import { AuthService } from '../../../core/auth/auth.service';",
+  ],
+  ['features/tagging/components/bad.ts', "import { Router as Navigation } from '@angular/router';"],
+  ['features/tagging/state/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['features/tagging/state/bad.ts', "import { Router } from '@angular/router';"],
+  ['features/tagging/state/bad.ts', "import { TaggingView } from '../components/tagging-view';"],
+  ['features/tagging/state/bad.ts', "import { TaggingPage } from '../pages/tagging';"],
+  [
+    'features/tagging/state/bad.ts',
+    "import { InventoryApi } from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/tagging/components/bad.ts',
+    "import type { InventorySummary } from '../../inventories/data-access/inventory.models';",
+  ],
+  ['features/tagging/pages/bad.ts', "import { TaggingApi } from '../data-access/tagging.api';"],
+  ['features/tagging/pages/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['features/tagging/data-access/bad.ts', "export { TaggingState } from '../state/tagging.state';"],
+  [
+    'features/tagging/data-access/bad.ts',
+    "export { TaggingView } from '../components/tagging-view';",
+  ],
+  ['features/tagging/data-access/bad.ts', "const p=()=>import('../pages/tagging');"],
+  [
+    'core/api/bad.ts',
+    "import { TaggingApi } from '../../features/tagging/data-access/tagging.api';",
+  ],
+  [
+    'shared/ui/bad.ts',
+    "import { TaggingState } from '../../features/tagging/state/tagging.state';",
+  ],
+])
+  test(`tagging rejects wrong owner: ${file}: ${source}`, () =>
+    assert.ok(checkSource(file, source).length > 0));
+for (const source of [
+  "document.createElement('a');",
+  'URL.createObjectURL(blob);',
+  'location.href;',
+  "localStorage.getItem('tagging');",
+  "sessionStorage.getItem('tagging');",
+  'new FormData();',
+  "new Blob(['raw']);",
+])
+  for (const folder of ['components', 'state'])
+    test(`tagging rejects browser effects in ${folder}: ${source}`, () =>
+      assert.ok(checkSource(`features/tagging/${folder}/bad.ts`, source).length > 0));
+for (const [file, source] of [
+  [
+    'features/tagging/components/good.ts',
+    "import type { Tagging,Validation,InventorySummary } from '../data-access/tagging.models';",
+  ],
+  [
+    'features/tagging/components/good.ts',
+    "import { Component,input,output } from '@angular/core';",
+  ],
+  ['features/tagging/state/good.ts', "import { TaggingApi } from '../data-access/tagging.api';"],
+  [
+    'features/tagging/state/good.ts',
+    'if(error.error instanceof Blob){const text=await error.error.text();}',
+  ],
+  [
+    'features/tagging/state/tagging.state.ts',
+    "import { InventoryApi } from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/tagging/data-access/tagging.models.ts',
+    "export type { InventorySummary } from '../../inventories/data-access/inventory.models';",
+  ],
+  [
+    'features/tagging/pages/good.ts',
+    "import { TaggingState } from '../state/tagging.state';import { TaggingView } from '../components/tagging-view';",
+  ],
+  [
+    'features/tagging/data-access/tagging.api.ts',
+    "import { HttpClient } from '@angular/common/http';",
+  ],
+  [
+    'features/tagging/data-access/tagging.download.ts',
+    "const a=document.createElement('a');const url=URL.createObjectURL(blob);",
+  ],
+  ['app.routes.ts', "const p=()=>import('./features/tagging/pages/tagging');"],
+])
+  test(`tagging permits native owner: ${file}: ${source}`, () =>
+    assert.deepEqual(checkSource(file, source), []));

@@ -22,6 +22,7 @@ const legacy = [
   'pages/pcaf',
   'pages/suppliers',
   'pages/supplier-portal',
+  'pages/tagging',
   'core/api/api.service',
   'core/api/contracts',
 ];
@@ -32,18 +33,18 @@ export function checkSource(file, source) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const production = !file.endsWith('.spec.ts');
   const feature = file.match(
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers)\//,
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\//,
   )?.[1];
   const component =
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers)\/components\//.test(
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/components\//.test(
       file,
     );
   const state =
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers)\/state\//.test(
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/state\//.test(
       file,
     );
   const route =
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers)\/pages\//.test(
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/pages\//.test(
       file,
     );
   function check(specifier, names = []) {
@@ -68,7 +69,7 @@ export function checkSource(file, source) {
         ].includes(target)
       ) &&
       target !==
-        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : feature === 'disclosure' ? 'disclosure' : feature === 'pcaf' ? 'pcaf' : 'classification'}.models`
+        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : feature === 'disclosure' ? 'disclosure' : feature === 'pcaf' ? 'pcaf' : feature === 'tagging' ? 'tagging' : 'classification'}.models`
     )
       reject('presentation cannot consume transport/state/routes');
     if (component && target.startsWith('core/'))
@@ -82,7 +83,7 @@ export function checkSource(file, source) {
     if (route && /\/data-access\/[^/]+\.api$/.test(target))
       reject('route binds state, not HTTP transport');
     if (
-      /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers)\/data-access\//.test(
+      /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/data-access\//.test(
         file,
       ) &&
       /\/(state|components|pages)\//.test(target)
@@ -121,7 +122,9 @@ export function checkSource(file, source) {
         reject('classification cross-feature composition must use the explicit native owner');
     }
     if (
-      ['classification', 'planning', 'disclosure', 'pcaf', 'suppliers'].includes(feature) &&
+      ['classification', 'planning', 'disclosure', 'pcaf', 'suppliers', 'tagging'].includes(
+        feature,
+      ) &&
       component &&
       target === '@angular/core' &&
       names.includes('inject')
@@ -182,13 +185,27 @@ export function checkSource(file, source) {
       target.endsWith('supplier-portal.capability')
     )
       reject('root portal transport receives a token per call, not route capability state');
+    if (
+      feature === 'tagging' &&
+      target.startsWith('features/') &&
+      !target.startsWith('features/tagging/') &&
+      !(
+        (file === 'features/tagging/state/tagging.state.ts' &&
+          target === 'features/inventories/data-access/inventory.api') ||
+        (file === 'features/tagging/data-access/tagging.models.ts' &&
+          target === 'features/inventories/data-access/inventory.models')
+      )
+    )
+      reject('tagging cross-feature composition must use the explicit inventory owner');
     if (file.startsWith('shared/charts/') && target.startsWith('@angular/'))
       reject('chart option builders and tokens stay framework-free');
   }
   function visit(node) {
     if (
       production &&
-      ['classification', 'planning', 'disclosure', 'pcaf', 'suppliers'].includes(feature) &&
+      ['classification', 'planning', 'disclosure', 'pcaf', 'suppliers', 'tagging'].includes(
+        feature,
+      ) &&
       (component || state) &&
       ts.isIdentifier(node) &&
       node.text === 'localStorage'
@@ -222,6 +239,25 @@ export function checkSource(file, source) {
       node.parent.expression === node
     )
       problems.push(`${file}: browser history belongs in the route-scoped capability adapter`);
+    if (
+      production &&
+      feature === 'tagging' &&
+      (component || state) &&
+      ts.isIdentifier(node) &&
+      ['document', 'URL', 'location', 'sessionStorage', 'FormData'].includes(node.text)
+    )
+      problems.push(`${file}: tagging browser download effects belong in data-access`);
+    if (
+      production &&
+      feature === 'tagging' &&
+      (component || state) &&
+      ts.isNewExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'Blob'
+    )
+      problems.push(
+        `${file}: constructing download blobs belongs in data-access; native instanceof Blob error handling is retained`,
+      );
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier &&

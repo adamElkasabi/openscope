@@ -1,0 +1,205 @@
+<h1 class="text-xl font-semibold">ESRS XBRL tagging</h1>
+<p class="text-sm text-muted mb-5">
+  Version-controlled E1-5 / E1-6 inventory facts · partial voluntary export, not filing compliance
+</p>
+@if (error()) {
+  <p role="alert" class="card p-4 mb-4 text-red-600">{{ error() }}</p>
+}
+<form class="card p-5 space-y-4" (ngSubmit)="validationRequested.emit()">
+  <div class="grid gap-4 md:grid-cols-3">
+    <label
+      >Inventory<select
+        class="input w-full"
+        name="inventory"
+        required
+        [ngModel]="inventoryId()"
+        (ngModelChange)="inventoryIdChanged.emit($event)"
+      >
+        <option [ngValue]="null">Select inventory</option>
+        @for (i of inventories(); track i.id) {
+          <option [ngValue]="i.id">{{ i.name }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Taxonomy version<select
+        class="input w-full"
+        name="taxonomy"
+        [ngModel]="taxonomyId()"
+        (ngModelChange)="taxonomyIdChanged.emit($event)"
+      >
+        @for (t of catalog()?.supported ?? []; track t.id) {
+          <option [value]="t.id">{{ t.label }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Entity identifier<input
+        class="input w-full"
+        name="identifier"
+        required
+        maxlength="200"
+        [ngModel]="identifier()"
+        (ngModelChange)="identifierChanged.emit($event)"
+    /></label>
+    <label
+      >Identifier scheme<input
+        class="input w-full"
+        name="scheme"
+        type="url"
+        required
+        [ngModel]="scheme()"
+        (ngModelChange)="schemeChanged.emit($event)"
+    /></label>
+    <label
+      >Prior inventory (optional)<select
+        class="input w-full"
+        name="prior"
+        [ngModel]="priorId()"
+        (ngModelChange)="priorIdChanged.emit($event)"
+      >
+        <option [ngValue]="null">None</option>
+        @for (i of inventories(); track i.id) {
+          <option [ngValue]="i.id">{{ i.name }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Base inventory (optional)<select
+        class="input w-full"
+        name="base"
+        [ngModel]="baseId()"
+        (ngModelChange)="baseIdChanged.emit($event)"
+      >
+        <option [ngValue]="null">None</option>
+        @for (i of inventories(); track i.id) {
+          <option [ngValue]="i.id">{{ i.name }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Current net revenue (optional)<input
+        class="input w-full"
+        name="revenue"
+        type="number"
+        min="0.01"
+        step="any"
+        [ngModel]="netRevenue()"
+        (ngModelChange)="netRevenueChanged.emit($event)"
+    /></label>
+    <label
+      >Revenue currency<select
+        class="input w-full"
+        name="currency"
+        [ngModel]="currency()"
+        (ngModelChange)="currencyChanged.emit($event)"
+      >
+        <option value="">Not supplied</option>
+        @for (c of catalog()?.supported_intensity_currencies ?? []; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select></label
+    >
+    <label
+      >Scope 1 ETS share (%) (optional)<input
+        class="input w-full"
+        name="ets"
+        type="number"
+        min="0"
+        max="100"
+        step="any"
+        [ngModel]="etsPercent()"
+        (ngModelChange)="etsPercentChanged.emit($event)"
+    /></label>
+  </div>
+  <p class="text-sm text-muted">
+    Calendar-year duration contexts only. Select the legally applicable taxonomy yourself; reporting
+    year does not automatically select a version. Intensity is exported per currency unit (display
+    values per million are rescaled). Base-year facts have an explicit baseline dimension.
+  </p>
+  @for (t of catalog()?.unsupported ?? []; track t.id) {
+    <p class="text-xs text-muted">Unsupported: {{ t.id }} — {{ t.reason }}</p>
+  }
+  <div class="flex flex-wrap gap-3">
+    <button class="btn" [disabled]="!inventoryId() || busy()">Validate supported subset</button>
+    <button
+      type="button"
+      class="btn"
+      [disabled]="!canDownload()"
+      (click)="downloadRequested.emit(false)"
+    >
+      Download XBRL instance
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [disabled]="!canDownload()"
+      (click)="downloadRequested.emit(true)"
+    >
+      Download XBRL evidence bundle
+    </button>
+  </div>
+</form>
+@if (validation(); as v) {
+  <section role="region" aria-label="XBRL validation result" class="card p-5 mt-5 space-y-3">
+    <h2 class="font-semibold">
+      {{ v.valid ? 'Supported-subset checks passed' : 'Export blocked' }}
+    </h2>
+    @if (!isCurrent()) {
+      <p role="status">Inputs changed. Validate again before download.</p>
+    }
+    <p class="text-sm">
+      Scope: {{ v.scope }}. Independent Arelle/DTS/UTR checks are not run in this request. Full ESRS
+      formula completeness and filing compliance are not established.
+    </p>
+    @for (e of v.errors; track e) {
+      <p role="alert" class="text-red-600">{{ e }}</p>
+    }
+    @for (w of v.warnings; track w) {
+      <p class="text-sm text-amber-700">{{ w }}</p>
+    }
+    @if (v.xml_sha256) {
+      <p class="text-xs break-all">Instance SHA-256: {{ v.xml_sha256 }}</p>
+    }
+  </section>
+}
+@if (report(); as r) {
+  <section role="region" aria-label="XBRL tagging coverage" class="card p-5 mt-5 space-y-3">
+    <h2 class="font-semibold">Tagging coverage</h2>
+    <p class="text-xs break-all">{{ r.taxonomy }} · {{ r.mapping_version }}</p>
+    <p>
+      {{ r.coverage.populated_mapped_rows }} populated mapped rows /
+      {{ r.coverage.source_rows }} source rows; {{ r.coverage.mapped_rows }} rows have a reviewed
+      mapping.
+    </p>
+    <p class="text-sm text-muted">
+      {{ r.coverage.denominator }}. This is not an ESRS compliance percentage.
+    </p>
+    @for (m of r.mapped; track m.key) {
+      <details class="border-t border-line pt-2">
+        <summary class="text-sm break-all">
+          <b>{{ m.key }}</b> → {{ m.concept }}
+        </summary>
+        <p class="text-xs">
+          {{ m.source_unit }} → {{ m.export_unit }} · Scale {{ m.scale }} · Populated:
+          {{ m.populated_periods.join(', ') || 'none' }}
+        </p>
+        @for (axis of dimensionKeys(m.dimensions); track axis) {
+          <p class="text-xs break-all">{{ axis }}: {{ m.dimensions[axis] }}</p>
+        }
+      </details>
+    }
+    <details>
+      <summary>Not tagged ({{ r.unmapped_details.length }} rows)</summary>
+      @for (u of r.unmapped_details; track u.key) {
+        <p class="text-sm">
+          <b>{{ u.key }}</b>: {{ u.reason }}
+        </p>
+      }
+    </details>
+    <p class="text-sm">Mapped but missing source data: {{ r.missing_data.join(', ') || 'none' }}</p>
+    @for (l of r.limitations; track l) {
+      <p class="text-xs text-muted">{{ l }}</p>
+    }
+  </section>
+}

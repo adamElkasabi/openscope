@@ -931,3 +931,19 @@ whole-tree boundaries and full source-preservation checks supplement them. See
 observed acceptance report. **14h tagging, 14i workspace and 15 remain mandatory**,
 separately gated. No accounting/coverage/backend/schema/dependency/security policy
 or broader lifecycle cleanup is bundled.
+
+### Frontend tagging 14h
+
+Step 14h moves the original tagging/XBRL page into native catalog/coverage/
+validation/download transport and models, a browser download adapter, per-route
+form/fingerprint/sequence state, a service-independent view and a thin route.
+The exhausted root page is deleted. Existing inventory transport is reused; all
+route guards, backend XML/mapping/taxonomy/validation code and generated API bytes
+remain unchanged. Thirty-seven independent tests passed against the original page
+before extraction; nine owner tests and source/template preservation checks retain
+optional parameter encoding, ETS conversion, coverage sequencing, stale gates,
+download effects and original races/caveats. See
+[the ownership ledger](../refactoring/FRONTEND_TAGGING.md) and the release report
+for observed acceptance. **14i workspace and 15 remain mandatory separate gates**.
+No new accounting method, taxonomy coverage, filing compliance or security policy
+is claimed by this frontend-only extraction.

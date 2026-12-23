@@ -76,7 +76,7 @@ const pages: Routes = [
   {
     path: 'tagging',
     title: 'XBRL tagging · openscope',
-    loadComponent: () => import('./pages/tagging').then((m) => m.TaggingPage),
+    loadComponent: () => import('./features/tagging/pages/tagging').then((m) => m.TaggingPage),
   },
   {
     path: 'supplier-portal',
