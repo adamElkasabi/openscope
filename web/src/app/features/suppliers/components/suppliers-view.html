@@ -1,0 +1,263 @@
+<h1 class="text-xl font-semibold">Supplier engagement</h1>
+<p class="text-sm text-muted mb-5">
+  Private evidence · invitation delivery · immutable review history · explicit inventory allocation
+</p>
+@if (error()) {
+  <p role="alert" class="card p-4 mb-4 text-red-600 whitespace-pre-wrap">{{ error() }}</p>
+}
+@if (notice()) {
+  <p role="status" class="card p-4 mb-4">{{ notice() }}</p>
+}
+<form class="card p-5 space-y-4 mb-5" (ngSubmit)="invitationRequested.emit()">
+  <h2 class="font-semibold">Invite a supplier</h2>
+  <div class="grid gap-4 md:grid-cols-4">
+    <label
+      >Supplier name<input
+        class="input w-full"
+        name="supplier"
+        required
+        maxlength="200"
+        [ngModel]="model().supplier"
+        (ngModelChange)="editModel('supplier', $event)"
+    /></label>
+    <label
+      >Contact email<input
+        class="input w-full"
+        name="email"
+        type="email"
+        required
+        [ngModel]="model().email"
+        (ngModelChange)="editModel('email', $event)"
+    /></label>
+    <label
+      >Reporting year<input
+        class="input w-full"
+        name="year"
+        type="number"
+        required
+        [ngModel]="model().reporting_year"
+        (ngModelChange)="editModel('reporting_year', $event)"
+    /></label>
+    <label
+      >Link validity (days)<input
+        class="input w-full"
+        name="expiry"
+        type="number"
+        min="1"
+        max="90"
+        required
+        [ngModel]="model().expires_in_days"
+        (ngModelChange)="editModel('expires_in_days', $event)"
+    /></label>
+    <label
+      >Invitation delivery<select
+        class="input w-full"
+        name="delivery"
+        [ngModel]="model().delivery"
+        (ngModelChange)="editModel('delivery', $event)"
+      >
+        <option value="manual">Manual private link</option>
+        <option value="email">Queue invitation email</option>
+      </select></label
+    >
+  </div>
+  <button class="btn" [disabled]="busy()">Create invitation</button>
+  <p class="text-xs text-muted">
+    Manual mode sends no email. Email mode requires configured HTTPS, encryption and SMTP; a
+    scheduled outbox worker delivers it. Resending rotates the capability and invalidates old links.
+  </p>
+</form>
+@if (link()) {
+  <section class="card p-5 mb-5 space-y-2" aria-label="Supplier invitation">
+    <h2 class="font-semibold">Private invitation link — copy now</h2>
+    <p class="text-sm text-muted">
+      Shown once. Anyone holding this capability can submit for this request; never post it
+      publicly.
+    </p>
+    <input
+      class="input w-full"
+      aria-label="Private invitation link"
+      readonly
+      [value]="link()"
+      (click)="selectLink($event)"
+    />
+    <button class="btn" (click)="linkDismissed.emit()">Dismiss link</button>
+  </section>
+}
+<div class="grid gap-4 lg:grid-cols-2">
+  @for (r of requests(); track r.id) {
+    <article class="card p-5 space-y-3" [attr.aria-label]="'Supplier request ' + r.supplier">
+      <div class="flex justify-between gap-3">
+        <h2 class="font-semibold">{{ r.supplier }}</h2>
+        <span class="text-sm">{{ r.status.replace('_', ' ') }}</span>
+      </div>
+      <p class="text-sm text-muted">
+        {{ r.email }} · {{ r.reporting_year }} · Expires
+        {{ r.expires_at * 1000 | date: 'mediumDate' }} · Delivery: {{ r.delivery_status }}
+      </p>
+      @if (r.submission; as s) {
+        <p>
+          Scope 1: <b>{{ s.scope1_tco2e | number }}</b> · Scope 2 location:
+          <b>{{ s.scope2_location_tco2e | number }}</b> tCO₂e
+        </p>
+        <p>Scope 3: {{ s.scope3_tco2e === null ? 'Not supplied' : (s.scope3_tco2e | number) }}</p>
+        <p class="text-sm">{{ s.methodology }}</p>
+        <p class="text-xs text-muted">
+          Contact: {{ s.contact_name }} · Assurance is supplier-reported, not automatically
+          verified.
+        </p>
+      }
+      @if (r.review; as review) {
+        <p class="text-sm border-t border-line pt-2">{{ review.reviewer }}: {{ review.note }}</p>
+      }
+      @if (r.status === 'submitted') {
+        <label class="block text-sm"
+          >Review note<textarea
+            class="input w-full"
+            [name]="'note' + r.id"
+            [ngModel]="notes()[r.id]"
+            (ngModelChange)="noteChanged.emit({ id: r.id, value: $event })"
+            maxlength="2000"
+          ></textarea>
+        </label>
+        <div class="flex flex-wrap gap-2">
+          <button
+            class="btn"
+            [disabled]="busy() || !notes()[r.id]"
+            (click)="reviewRequested.emit({ request: r, decision: 'accepted' })"
+          >
+            Accept data
+          </button>
+          <button
+            class="btn"
+            [disabled]="busy() || !notes()[r.id]"
+            (click)="reviewRequested.emit({ request: r, decision: 'changes_requested' })"
+          >
+            Request changes
+          </button>
+        </div>
+      }
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" (click)="inspectionRequested.emit(r)">Evidence & history</button>
+        @if (r.status === 'accepted') {
+          <button class="btn" (click)="allocationRequested.emit(r)">
+            Prepare inventory allocation
+          </button>
+        }
+        @if (r.status !== 'revoked') {
+          <button class="btn" [disabled]="busy()" (click)="redeliveryRequested.emit(r.id)">
+            Rotate link & queue email
+          </button>
+          <button class="btn" [disabled]="busy()" (click)="revocationRequested.emit(r.id)">
+            Revoke link
+          </button>
+        }
+      </div>
+    </article>
+  } @empty {
+    <p class="text-muted">No supplier requests yet.</p>
+  }
+</div>
+@if (selected(); as r) {
+  <section class="card p-5 mt-5 space-y-4" aria-label="Supplier evidence and history">
+    <h2 class="font-semibold">{{ r.supplier }} · evidence and immutable history</h2>
+    @for (f of files(); track f.id) {
+      <p class="text-sm break-all">
+        {{ f.filename }} · {{ f.status }} · SHA-256 {{ f.sha256 }}
+        @if (f.status === 'clean') {
+          <button class="btn" (click)="downloadRequested.emit({ id: r.id, file: f })">
+            Download {{ f.filename }}
+          </button>
+        }
+      </p>
+    }
+    @for (e of history(); track e.id) {
+      <details class="border-t border-line pt-2">
+        <summary>
+          #{{ e.id }} · {{ e.kind }} · {{ e.actor }} · {{ e.occurred_at | date: 'medium' }}
+        </summary>
+        <pre class="text-xs whitespace-pre-wrap break-words mt-2">{{ e.data | json }}</pre>
+        @if (e.kind === 'inventory.incorporated') {
+          <button class="btn" (click)="reversalPrepared.emit(e)">
+            Prepare reversal of #{{ e.id }}
+          </button>
+        }
+      </details>
+    }
+  </section>
+}
+@if (allocationRequest(); as r) {
+  <section class="card p-5 mt-5 space-y-4" aria-label="Inventory incorporation">
+    <h2 class="font-semibold">Reviewed allocation · {{ r.supplier }}</h2>
+    <p class="text-sm">
+      Choose the inventory ID and record customer share, goods boundary, upstream treatment and
+      approval. Replace only explicitly selected estimates for this supplier/category. Company-level
+      allocation is not a product footprint. Matching calendar-year period, GWP basis and
+      scanned-clean evidence are required.
+    </p>
+    <details>
+      <summary>Available inventory IDs</summary>
+      <pre class="text-xs whitespace-pre-wrap break-words">{{ inventories() | json }}</pre>
+    </details>
+    <label class="block"
+      >Allocation input JSON<textarea
+        class="input w-full font-mono text-sm"
+        rows="17"
+        [ngModel]="allocationText()"
+        (ngModelChange)="allocationChanged.emit($event)"
+        name="allocation-json"
+      ></textarea>
+    </label>
+    <button class="btn" [disabled]="busy()" (click)="previewRequested.emit()">
+      Preview inventory change
+    </button>
+    @if (preview(); as p) {
+      <div role="region" class="space-y-2" aria-label="Incorporation preview">
+        <p>
+          Allocated: {{ p.allocated_tco2e | number }} tCO₂e · Replaced:
+          {{ p.removed_tco2e | number }} · Delta: {{ p.delta_tco2e | number }} tCO₂e
+        </p>
+        @for (w of p.warnings; track w) {
+          <p class="text-sm text-amber-700">{{ w }}</p>
+        }
+        <button
+          class="btn"
+          [disabled]="busy() || allocationText() !== previewInput()"
+          (click)="applyRequested.emit()"
+        >
+          Apply reviewed preview
+        </button>
+      </div>
+    }
+    <p class="text-xs text-muted">
+      Apply creates a new inventory snapshot. The original remains unchanged. Active allocations
+      cannot be imported twice. Later reversals create another snapshot and restore replaced
+      estimates while retaining the audit trail.
+    </p>
+  </section>
+}
+@if (reverseText()) {
+  <section class="card p-5 mt-5 space-y-4" aria-label="Inventory reversal">
+    <h2 class="font-semibold">Reverse an active incorporation</h2>
+    <p class="text-sm">
+      Use the latest inventory lineage head and an active incorporation event. Supply a reviewed
+      reason.
+    </p>
+    <label
+      >Reversal input JSON<textarea
+        class="input w-full font-mono text-sm"
+        rows="6"
+        name="reverse-json"
+        [ngModel]="reverseText()"
+        (ngModelChange)="reverseChanged.emit($event)"
+      ></textarea>
+    </label>
+    <button class="btn" [disabled]="busy()" (click)="reverseRequested.emit()">
+      Create reversal snapshot
+    </button>
+  </section>
+}
+<p class="text-xs text-muted mt-5">
+  Acceptance alone never changes inventory totals. Documents remain private and quarantined until
+  scanning. Review/history cannot be edited through the application.
+</p>

@@ -915,3 +915,19 @@ are preserved, not opportunistically fixed. See
 acceptance report. **14g suppliers, 14h tagging, 14i workspace and 15 remain
 mandatory**, independently gated. No accounting, coverage, schema, dependency,
 backend or security policy change is bundled.
+
+### Frontend suppliers 14g
+
+Step 14g moves the supplier workspace and private portal into native supplier
+models/HTTP, browser/capability adapters, route-scoped orchestration, service-free
+presentation and thin lazy route composition. Both old root pages are actually
+deleted. The workspace reuses native inventory transport; the portal capability
+stays per-route/in-memory and is passed explicitly to stateless portal HTTP calls.
+Existing review/version binding, evidence/quarantine, preview/apply/reversal,
+immutable-snapshot warnings, URL scrub and callback/lifecycle policies are retained.
+Fifty-seven independent contracts passed before extraction; native-owner tests,
+whole-tree boundaries and full source-preservation checks supplement them. See
+[FRONTEND_SUPPLIERS.md](../refactoring/FRONTEND_SUPPLIERS.md) and the external
+observed acceptance report. **14h tagging, 14i workspace and 15 remain mandatory**,
+separately gated. No accounting/coverage/backend/schema/dependency/security policy
+or broader lifecycle cleanup is bundled.

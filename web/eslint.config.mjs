@@ -11,6 +11,7 @@ const migrated = [
   'src/app/features/planning/**/*.ts',
   'src/app/features/disclosure/**/*.ts',
   'src/app/features/pcaf/**/*.ts',
+  'src/app/features/suppliers/**/*.ts',
 ];
 export default tseslint.config(
   { ignores: ['src/app/core/api/generated/**', 'dist/**', '.angular/**', 'node_modules/**'] },

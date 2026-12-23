@@ -70,7 +70,8 @@ const pages: Routes = [
   {
     path: 'suppliers',
     title: 'Suppliers · openscope',
-    loadComponent: () => import('./pages/suppliers').then((m) => m.SuppliersPage),
+    loadComponent: () =>
+      import('./features/suppliers/pages/suppliers').then((m) => m.SuppliersPage),
   },
   {
     path: 'tagging',
@@ -80,7 +81,8 @@ const pages: Routes = [
   {
     path: 'supplier-portal',
     title: 'Supplier portal · openscope',
-    loadComponent: () => import('./pages/supplier-portal').then((m) => m.SupplierPortalPage),
+    loadComponent: () =>
+      import('./features/suppliers/pages/supplier-portal').then((m) => m.SupplierPortalPage),
   },
   {
     path: 'account',

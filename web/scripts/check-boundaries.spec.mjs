@@ -422,3 +422,142 @@ test('PCAF permits concrete download adapter effects', () =>
     ),
     [],
   ));
+
+for (const [file, source] of [
+  ['app.routes.ts', "const p=()=>import('./pages/suppliers');"],
+  ['app.routes.ts', "export { SupplierPortalPage } from './pages/supplier-portal';"],
+  ['features/suppliers/components/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  [
+    'features/suppliers/components/bad.ts',
+    "import { SuppliersApi } from '../data-access/suppliers.api';",
+  ],
+  [
+    'features/suppliers/components/bad.ts',
+    "import { SupplierPortalApi } from '../data-access/supplier-portal.api';",
+  ],
+  [
+    'features/suppliers/components/bad.ts',
+    "import { SupplierPortalState } from '../state/supplier-portal.state';",
+  ],
+  ['features/suppliers/components/bad.ts', "import { SuppliersPage } from '../pages/suppliers';"],
+  ['features/suppliers/components/bad.ts', "import { inject as service } from '@angular/core';"],
+  [
+    'features/suppliers/components/bad.ts',
+    "import { SupplierBrowser } from '../data-access/supplier.browser';",
+  ],
+  [
+    'features/suppliers/components/bad.ts',
+    "import { SupplierPortalCapability } from '../data-access/supplier-portal.capability';",
+  ],
+  [
+    'features/suppliers/components/bad.ts',
+    "import { AuthService } from '../../../core/auth/auth.service';",
+  ],
+  [
+    'features/suppliers/components/bad.ts',
+    "import { Router as Navigation } from '@angular/router';",
+  ],
+  ['features/suppliers/state/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['features/suppliers/state/bad.ts', "import { Router } from '@angular/router';"],
+  [
+    'features/suppliers/state/bad.ts',
+    "import { SuppliersView } from '../components/suppliers-view';",
+  ],
+  ['features/suppliers/state/bad.ts', "import { SuppliersPage } from '../pages/suppliers';"],
+  [
+    'features/suppliers/state/bad.ts',
+    "import { InventoryApi } from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/suppliers/components/bad.ts',
+    "import type { InventorySummary } from '../../inventories/data-access/inventory.models';",
+  ],
+  [
+    'features/suppliers/pages/bad.ts',
+    "import { SuppliersApi } from '../data-access/suppliers.api';",
+  ],
+  ['features/suppliers/pages/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  [
+    'features/suppliers/data-access/bad.ts',
+    "export { SuppliersState } from '../state/suppliers.state';",
+  ],
+  [
+    'features/suppliers/data-access/bad.ts',
+    "export { SuppliersView } from '../components/suppliers-view';",
+  ],
+  ['features/suppliers/data-access/bad.ts', "const p=()=>import('../pages/suppliers');"],
+  [
+    'features/suppliers/data-access/supplier-portal.api.ts',
+    "import { SupplierPortalCapability } from './supplier-portal.capability';",
+  ],
+  [
+    'core/api/bad.ts',
+    "import { SuppliersApi } from '../../features/suppliers/data-access/suppliers.api';",
+  ],
+  [
+    'shared/ui/bad.ts',
+    "import { SupplierPortalState } from '../../features/suppliers/state/supplier-portal.state';",
+  ],
+])
+  test(`suppliers reject wrong owner: ${file}: ${source}`, () =>
+    assert.ok(checkSource(file, source).length > 0));
+for (const source of [
+  "document.createElement('a');",
+  'URL.createObjectURL(blob);',
+  "new Blob(['raw']);",
+  'location.hash;',
+  "localStorage.setItem('token','raw');",
+  "sessionStorage.setItem('token','raw');",
+  'new FormData();',
+  "new URLSearchParams('raw');",
+  "history.replaceState(null,'','/');",
+])
+  for (const folder of ['components', 'state'])
+    test(`suppliers reject browser/transport effects in ${folder}: ${source}`, () =>
+      assert.ok(checkSource(`features/suppliers/${folder}/bad.ts`, source).length > 0));
+for (const [file, source] of [
+  [
+    'features/suppliers/components/good.ts',
+    "import type { SupplierRequest } from '../data-access/suppliers.models';",
+  ],
+  [
+    'features/suppliers/components/good.ts',
+    "import type { Portal } from '../data-access/supplier-portal.models';",
+  ],
+  [
+    'features/suppliers/components/good.ts',
+    "import { Component,input,output } from '@angular/core';",
+  ],
+  [
+    'features/suppliers/components/good.ts',
+    "import { eventChecked } from '../../../shared/ui/form-events';",
+  ],
+  [
+    'features/suppliers/state/good.ts',
+    "import { SuppliersApi } from '../data-access/suppliers.api';",
+  ],
+  [
+    'features/suppliers/state/suppliers.state.ts',
+    "import { InventoryApi } from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/suppliers/data-access/suppliers.models.ts',
+    "import type { InventorySummary } from '../../inventories/data-access/inventory.models';",
+  ],
+  [
+    'features/suppliers/pages/good.ts',
+    "import { SupplierPortalState } from '../state/supplier-portal.state';import { SupplierPortalView } from '../components/supplier-portal-view';import { SupplierPortalCapability } from '../data-access/supplier-portal.capability';",
+  ],
+  ['features/suppliers/data-access/good.ts', "import { HttpClient } from '@angular/common/http';"],
+  [
+    'features/suppliers/data-access/supplier.browser.ts',
+    "document.createElement('a');URL.createObjectURL(blob);location.origin;",
+  ],
+  [
+    'features/suppliers/data-access/supplier-portal.capability.ts',
+    "new URLSearchParams(location.hash);history.replaceState(null,'','/');",
+  ],
+  ['app.routes.ts', "const p=()=>import('./features/suppliers/pages/supplier-portal');"],
+])
+  test(`suppliers permit native owner: ${file}: ${source}`, () =>
+    assert.deepEqual(checkSource(file, source), []));
