@@ -900,3 +900,18 @@ contracts passed before extraction. See
 [FRONTEND_DISCLOSURE.md](../refactoring/FRONTEND_DISCLOSURE.md) and the external
 observed acceptance report. Steps **14f–14i and 15 remain mandatory**, independently
 gated; no accounting/provider/schema/security or broader lifecycle policy is bundled.
+
+### Frontend PCAF 14f
+
+Step 14f extracts the actual PCAF wire models and HTTP requests, route-scoped
+editor/template/calculation/saved-snapshot state, provider-free presentation and
+thin lazy route into `features/pcaf`. The old root page is deleted, not forwarded.
+Twenty-six independent behavior contracts passed before extraction, including
+schema-version rejection, view-only legacy, immutable save versus calculate and
+exact submitted-input downloads. Native ownership tests and whole-tree boundary
+controls supplement the unchanged assertions. Request/lifecycle race semantics
+are preserved, not opportunistically fixed. See
+[FRONTEND_PCAF.md](../refactoring/FRONTEND_PCAF.md) and the external observed
+acceptance report. **14g suppliers, 14h tagging, 14i workspace and 15 remain
+mandatory**, independently gated. No accounting, coverage, schema, dependency,
+backend or security policy change is bundled.

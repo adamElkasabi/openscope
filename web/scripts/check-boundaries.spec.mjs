@@ -356,3 +356,69 @@ for (const [file, source] of [
 ])
   test(`allows disclosure native owner: ${file}: ${source}`, () =>
     assert.deepEqual(checkSource(file, source), []));
+
+for (const [file, source] of [
+  ['app.routes.ts', "const page=()=>import('./pages/pcaf');"],
+  ['features/pcaf/components/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['features/pcaf/components/bad.ts', "import { PcafApi } from '../data-access/pcaf.api';"],
+  ['features/pcaf/components/bad.ts', "import { PcafState } from '../state/pcaf.state';"],
+  ['features/pcaf/components/bad.ts', "import { PcafPage } from '../pages/pcaf';"],
+  ['features/pcaf/components/bad.ts', "import { inject as service } from '@angular/core';"],
+  [
+    'features/pcaf/components/bad.ts',
+    "import { AuthService } from '../../../core/auth/auth.service';",
+  ],
+  ['features/pcaf/components/bad.ts', "import { Router as Navigation } from '@angular/router';"],
+  ['features/pcaf/components/bad.ts', "const data=localStorage.getItem('portfolio');"],
+  ['features/pcaf/state/bad.ts', "const data=localStorage.getItem('portfolio');"],
+  ['features/pcaf/state/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['features/pcaf/state/bad.ts', "import { Router } from '@angular/router';"],
+  ['features/pcaf/state/bad.ts', "import { PcafView } from '../components/pcaf-view';"],
+  ['features/pcaf/state/bad.ts', "import { PcafPage } from '../pages/pcaf';"],
+  [
+    'features/pcaf/state/bad.ts',
+    "import { InventoryApi } from '../../inventories/data-access/inventory.api';",
+  ],
+  ['features/pcaf/pages/bad.ts', "import { PcafApi } from '../data-access/pcaf.api';"],
+  ['features/pcaf/pages/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['features/pcaf/data-access/bad.ts', "export { PcafState } from '../state/pcaf.state';"],
+  ['features/pcaf/data-access/bad.ts', "export { PcafView } from '../components/pcaf-view';"],
+  ['features/pcaf/data-access/bad.ts', "const page=()=>import('../pages/pcaf');"],
+  ['core/api/bad.ts', "import { PcafApi } from '../../features/pcaf/data-access/pcaf.api';"],
+  ['shared/ui/bad.ts', "import { PcafState } from '../../features/pcaf/state/pcaf.state';"],
+])
+  test(`PCAF rejects wrong owner: ${file}: ${source}`, () =>
+    assert.ok(checkSource(file, source).length > 0));
+for (const [file, source] of [
+  [
+    'features/pcaf/components/good.ts',
+    "import type { Result, Portfolio } from '../data-access/pcaf.models';",
+  ],
+  ['features/pcaf/components/good.ts', "import { Component,input,output } from '@angular/core';"],
+  ['features/pcaf/state/good.ts', "import { PcafApi } from '../data-access/pcaf.api';"],
+  [
+    'features/pcaf/pages/good.ts',
+    "import { PcafState } from '../state/pcaf.state';import { PcafView } from '../components/pcaf-view';",
+  ],
+  ['features/pcaf/data-access/good.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['app.routes.ts', "const page=()=>import('./features/pcaf/pages/pcaf');"],
+])
+  test(`PCAF permits native owner: ${file}: ${source}`, () =>
+    assert.deepEqual(checkSource(file, source), []));
+
+for (const [file, source] of [
+  ['features/pcaf/state/bad.ts', "document.createElement('a');"],
+  ['features/pcaf/state/bad.ts', 'URL.createObjectURL(blob);'],
+  ['features/pcaf/state/bad.ts', "const blob=new Blob(['raw']);"],
+  ['features/pcaf/components/bad.ts', "document.createElement('a');"],
+])
+  test(`PCAF rejects browser effects in orchestration/presentation: ${file}: ${source}`, () =>
+    assert.ok(checkSource(file, source).length > 0));
+test('PCAF permits concrete download adapter effects', () =>
+  assert.deepEqual(
+    checkSource(
+      'features/pcaf/data-access/pcaf.download.ts',
+      "const link=document.createElement('a');const url=URL.createObjectURL(new Blob(['raw']));",
+    ),
+    [],
+  ));

@@ -65,7 +65,7 @@ const pages: Routes = [
   {
     path: 'pcaf',
     title: 'Financed emissions · openscope',
-    loadComponent: () => import('./pages/pcaf').then((m) => m.PcafPage),
+    loadComponent: () => import('./features/pcaf/pages/pcaf').then((m) => m.PcafPage),
   },
   {
     path: 'suppliers',

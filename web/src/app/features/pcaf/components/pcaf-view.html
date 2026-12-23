@@ -1,0 +1,189 @@
+<h1 class="text-xl font-semibold">PCAF financed emissions</h1>
+<p class="text-sm text-muted mb-5">Part A 2025 · versioned methods and financial controls</p>
+<div class="card p-4 mb-5 text-sm space-y-2">
+  <p>
+    Asset-specific templates cover seven asset classes. All examples are <b>synthetic</b>, not
+    official factors or evidence. Replace every source and reconcile the full financial perimeter.
+  </p>
+  <p>
+    Outstanding balances and sourced FX rates use the reporting date. Origination values keep their
+    original date. Quality is derived from the selected method, not entered as a free score. This is
+    not certification or complete-standard compliance.
+  </p>
+  @if (coverage(); as c) {
+    <details>
+      <summary>Methodology coverage and limitations</summary>
+      <p class="mt-2">{{ c.standard_edition }}</p>
+      <p>Unsupported asset classes: {{ c.unsupported_asset_classes.join(', ') }}</p>
+      <p>Other unsupported methods: {{ c.unsupported.join('; ') }}</p>
+      <p>Record unsupported positions as exclusions with balances and reasons; do not omit them.</p>
+    </details>
+  }
+</div>
+@if (error()) {
+  <p role="alert" class="card p-4 mb-4 text-red-600 whitespace-pre-wrap">{{ error() }}</p>
+}
+<div class="card p-5 space-y-4">
+  <div class="flex flex-wrap gap-3 items-end">
+    <label class="grow"
+      >Asset class / methodology template
+      <select
+        class="input w-full"
+        aria-label="Asset class / methodology template"
+        [ngModel]="selectedTemplate()"
+        (ngModelChange)="templateChanged.emit($event)"
+        name="template"
+      >
+        @for (key of templateNames(); track key) {
+          <option [value]="key">{{ key }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="btn" (click)="templateRequested.emit()">
+      Use synthetic template
+    </button>
+  </div>
+  <p class="text-sm text-muted">
+    The structured editor exposes all asset-specific fields, sources, valuation components,
+    estimation inputs and exclusions. Monetary intensities state tCO₂e per currency unit; physical
+    factors state kgCO₂e per declared unit. No guessed conversions or market data.
+  </p>
+  <label class="block"
+    >Portfolio input JSON
+    <textarea
+      class="input w-full font-mono text-sm mt-2"
+      rows="24"
+      spellcheck="false"
+      name="portfolio-json"
+      [ngModel]="input()"
+      (ngModelChange)="inputChanged.emit($event)"
+      aria-describedby="pcaf-input-help"
+    ></textarea>
+  </label>
+  <p id="pcaf-input-help" class="text-sm text-muted">
+    Calculate validates without saving. Calculate & save stores an immutable input/result snapshot
+    in this workspace. Historic legacy snapshots remain viewable but cannot be silently upgraded.
+  </p>
+  <div class="flex flex-wrap gap-3">
+    <button
+      type="button"
+      class="btn"
+      [disabled]="busy()"
+      (click)="calculationRequested.emit(false)"
+    >
+      Calculate
+    </button>
+    <button type="button" class="btn" [disabled]="busy()" (click)="calculationRequested.emit(true)">
+      Calculate & save
+    </button>
+  </div>
+</div>
+@if (result(); as r) {
+  <section class="card p-5 mt-6 space-y-4" aria-label="Financed emissions result">
+    <h2 class="font-semibold">Portfolio results</h2>
+    @if (r.schema_version !== 2) {
+      <p role="status" class="text-amber-700">
+        Legacy snapshot: supplied-emissions arithmetic only. Dates, currency controls and method
+        evidence were not validated. Create a new version 2 portfolio; this snapshot is unchanged.
+      </p>
+    } @else {
+      <p role="status">
+        {{
+          r.calculation_complete
+            ? 'Supported calculations complete'
+            : 'Coverage / review issues remain'
+        }}
+        · Not a filing-compliance determination
+      </p>
+      <p class="text-sm text-muted">{{ r.standard_edition }}</p>
+    }
+    <div class="grid gap-4 md:grid-cols-3">
+      <p>
+        <span class="text-muted text-sm">Financed emissions (known scopes)</span>
+        <b class="block text-2xl">{{ r.total_financed_tco2e | number: '1.0-3' }} tCO₂e</b>
+      </p>
+      <p>
+        <span class="text-muted text-sm">Scope 1/2 exposure-weighted quality</span>
+        <b class="block text-2xl">{{
+          r.weighted_data_quality_score === null
+            ? 'N/A'
+            : (r.weighted_data_quality_score | number: '1.2-2')
+        }}</b>
+      </p>
+      <p>
+        <span class="text-muted text-sm">Full-portfolio exposure coverage</span>
+        <b class="block text-2xl">{{ percent(r.coverage) }}</b>
+      </p>
+      <p>Scope 3 exposure coverage: {{ percent(r.scope3_coverage) }}</p>
+      <p>
+        Separate Scope 3 quality:
+        {{
+          r.weighted_scope3_data_quality_score == null
+            ? 'N/A'
+            : (r.weighted_scope3_data_quality_score | number: '1.2-2')
+        }}
+      </p>
+    </div>
+    <p>
+      Scope 1: {{ r.financed_scope1_tco2e | number }} · Scope 2:
+      {{ r.financed_scope2_tco2e | number }} · Known Scope 3:
+      {{ r.financed_scope3_tco2e | number }} tCO₂e
+    </p>
+    @for (issue of r.issues ?? []; track $index) {
+      <p class="text-amber-700">{{ issue.exposure_id }} · {{ issue.code }}: {{ issue.detail }}</p>
+    }
+    @for (e of r.exclusions ?? []; track e.id) {
+      <p>Excluded: {{ e.id }} · {{ e.outstanding_amount | number }} · {{ e.reason }}</p>
+    }
+    @for (line of r.lines; track line.id) {
+      <details class="border-t border-line pt-3">
+        <summary>
+          {{ line.name }} · {{ line.method ?? 'legacy' }} · attribution
+          {{
+            line.attribution_factor === null
+              ? 'direct financed estimate'
+              : percent(line.attribution_factor)
+          }}
+        </summary>
+        <p>
+          Financed Scope 1 / 2 / 3: {{ line.financed_scope1_tco2e | number }} /
+          {{ line.financed_scope2_tco2e | number }} /
+          {{
+            line.financed_scope3_tco2e === null ? 'missing' : (line.financed_scope3_tco2e | number)
+          }}
+          tCO₂e
+        </p>
+        @for (w of line.warnings; track w) {
+          <p class="text-amber-700">{{ w }}</p>
+        }
+        @for (t of line.trace; track t) {
+          <p class="text-sm text-muted">{{ t }}</p>
+        }
+      </details>
+    }
+    @if (r.by_asset_class) {
+      <details>
+        <summary>Asset-class totals, quality and coverage</summary>
+        <pre class="whitespace-pre-wrap break-words text-xs mt-2">{{
+          r.by_asset_class | json
+        }}</pre>
+      </details>
+    }
+    <p class="text-xs text-muted">{{ r.basis }}</p>
+    <button class="btn" type="button" (click)="downloadRequested.emit()">
+      Download input and result JSON
+    </button>
+  </section>
+}
+<section class="mt-6">
+  <h2 class="font-semibold mb-3">Saved portfolios</h2>
+  <div class="flex flex-wrap gap-3">
+    @for (p of saved(); track p.id) {
+      <button class="btn" (click)="savedSelected.emit(p)">
+        {{ p.data.name }} · {{ year(p.data) }}
+      </button>
+    } @empty {
+      <p class="text-sm text-muted">No saved portfolios yet.</p>
+    }
+  </div>
+</section>

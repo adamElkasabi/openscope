@@ -19,6 +19,7 @@ const legacy = [
   'pages/pathways',
   'pages/targets-panel',
   'pages/disclosure',
+  'pages/pcaf',
   'core/api/api.service',
   'core/api/contracts',
 ];
@@ -29,16 +30,16 @@ export function checkSource(file, source) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const production = !file.endsWith('.spec.ts');
   const feature = file.match(
-    /^features\/(inventories|factors|classification|planning|disclosure)\//,
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf)\//,
   )?.[1];
   const component =
-    /^features\/(inventories|factors|classification|planning|disclosure)\/components\//.test(file);
-  const state = /^features\/(inventories|factors|classification|planning|disclosure)\/state\//.test(
-    file,
-  );
-  const route = /^features\/(inventories|factors|classification|planning|disclosure)\/pages\//.test(
-    file,
-  );
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf)\/components\//.test(
+      file,
+    );
+  const state =
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf)\/state\//.test(file);
+  const route =
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf)\/pages\//.test(file);
   function check(specifier, names = []) {
     const target = specifier.startsWith('.')
       ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier))
@@ -54,7 +55,7 @@ export function checkSource(file, source) {
       component &&
       /\/(data-access|state|pages)\//.test(target) &&
       target !==
-        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : feature === 'disclosure' ? 'disclosure' : 'classification'}.models`
+        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : feature === 'disclosure' ? 'disclosure' : feature === 'pcaf' ? 'pcaf' : 'classification'}.models`
     )
       reject('presentation cannot consume transport/state/routes');
     if (component && target.startsWith('core/'))
@@ -68,7 +69,7 @@ export function checkSource(file, source) {
     if (route && /\/data-access\/[^/]+\.api$/.test(target))
       reject('route binds state, not HTTP transport');
     if (
-      /^features\/(inventories|factors|classification|planning|disclosure)\/data-access\//.test(
+      /^features\/(inventories|factors|classification|planning|disclosure|pcaf)\/data-access\//.test(
         file,
       ) &&
       /\/(state|components|pages)\//.test(target)
@@ -107,7 +108,7 @@ export function checkSource(file, source) {
         reject('classification cross-feature composition must use the explicit native owner');
     }
     if (
-      ['classification', 'planning', 'disclosure'].includes(feature) &&
+      ['classification', 'planning', 'disclosure', 'pcaf'].includes(feature) &&
       component &&
       target === '@angular/core' &&
       names.includes('inject')
@@ -145,18 +146,33 @@ export function checkSource(file, source) {
       if (!(composition[file] ?? []).includes(target))
         reject('disclosure cross-feature composition must use the explicit native owner');
     }
+    if (
+      feature === 'pcaf' &&
+      target.startsWith('features/') &&
+      !target.startsWith('features/pcaf/')
+    )
+      reject('PCAF must not depend on another feature');
     if (file.startsWith('shared/charts/') && target.startsWith('@angular/'))
       reject('chart option builders and tokens stay framework-free');
   }
   function visit(node) {
     if (
       production &&
-      ['classification', 'planning', 'disclosure'].includes(feature) &&
+      ['classification', 'planning', 'disclosure', 'pcaf'].includes(feature) &&
       (component || state) &&
       ts.isIdentifier(node) &&
       node.text === 'localStorage'
     )
       problems.push(`${file}: browser storage belongs in data-access, not UI/state`);
+
+    if (
+      production &&
+      feature === 'pcaf' &&
+      (component || state) &&
+      ts.isIdentifier(node) &&
+      ['document', 'URL', 'Blob'].includes(node.text)
+    )
+      problems.push(`${file}: concrete browser download effects belong in data-access`);
 
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
