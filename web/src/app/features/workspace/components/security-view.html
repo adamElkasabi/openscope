@@ -1,0 +1,166 @@
+<h1 class="text-xl font-semibold mb-2">Account security</h1>
+<p class="text-sm text-muted mb-5">
+  Enroll an authenticator before accessing private data. Recovery never silently bypasses MFA.
+</p>
+@if (error()) {
+  <p role="alert" class="card p-4 mb-4 text-red-600">{{ error() }}</p>
+}
+@if (message()) {
+  <p role="status" class="card p-4 mb-4">{{ message() }}</p>
+}
+@if (user(); as user) {
+  <div class="card p-4 mb-5 text-sm">
+    {{ user.email }} · Email {{ user.email_verified ? 'verified' : 'not verified' }} · MFA
+    {{ user.mfa_enrolled ? 'enrolled' : 'not enrolled' }}
+    <p>Database isolation: {{ databaseIsolation() }}</p>
+    @if (databaseIsolation() === 'orm-only-sqlite') {
+      <p>
+        SQLite has no row-level security. Use the PostgreSQL deployment procedure before accepting
+        confidential customer data.
+      </p>
+    }
+  </div>
+  @if (!user.mfa_enrolled) {
+    <form class="card p-5 mb-5 space-y-3 max-w-xl" (ngSubmit)="setupRequested.emit()">
+      <h2 class="font-semibold">Enroll authenticator</h2>
+      <label class="block"
+        >Current password<input
+          class="input w-full"
+          name="setupPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+          [ngModel]="password()"
+          (ngModelChange)="passwordChanged.emit($event)"
+      /></label>
+      <button class="btn" [disabled]="busy()">Start MFA setup</button>
+    </form>
+    @if (secret()) {
+      <form class="card p-5 mb-5 space-y-3 max-w-xl" (ngSubmit)="confirmRequested.emit()">
+        <h2 class="font-semibold">Add this key to your authenticator</h2>
+        <p class="text-sm text-muted">
+          Choose time-based codes (TOTP). Setup expires after five minutes. Do not share this key.
+        </p>
+        <input
+          class="input w-full font-mono"
+          aria-label="Authenticator setup key"
+          readonly
+          [value]="secret()"
+        />
+        <label class="block"
+          >Six-digit authenticator code<input
+            class="input w-full"
+            name="confirmCode"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            required
+            [ngModel]="code()"
+            (ngModelChange)="codeChanged.emit($event)"
+        /></label>
+        <button class="btn" [disabled]="busy()">Confirm MFA enrollment</button>
+      </form>
+    }
+  } @else {
+    <div class="card p-5 mb-5">
+      <b>Authenticator protection is active.</b>
+      <a class="underline" routerLink="/overview">Continue to workspace</a>
+    </div>
+  }
+  @if (recoveryCodes().length) {
+    <section class="card p-5 mb-5" aria-label="Recovery codes">
+      <h2 class="font-semibold">Save these recovery codes now</h2>
+      <p class="text-sm text-muted">
+        Each code can be used once. They are not retrievable later. Store them in your password
+        manager.
+      </p>
+      <pre class="mt-3">{{
+        recoveryCodes().join(
+          '
+'
+        )
+      }}</pre>
+      <button class="btn mt-3" (click)="codesDismissed.emit()">
+        I have saved my recovery codes
+      </button>
+    </section>
+  }
+  <form class="card p-5 mb-5 space-y-3 max-w-xl" (ngSubmit)="passwordChangeRequested.emit()">
+    <h2 class="font-semibold">Change password</h2>
+    <label class="block"
+      >Existing password<input
+        class="input w-full"
+        name="oldPassword"
+        type="password"
+        autocomplete="current-password"
+        required
+        [ngModel]="oldPassword()"
+        (ngModelChange)="oldPasswordChanged.emit($event)"
+    /></label>
+    <label class="block"
+      >New password<input
+        class="input w-full"
+        name="newPassword"
+        type="password"
+        minlength="12"
+        maxlength="256"
+        autocomplete="new-password"
+        required
+        [ngModel]="newPassword()"
+        (ngModelChange)="newPasswordChanged.emit($event)"
+    /></label>
+    <label class="block"
+      >Authenticator / recovery code<input
+        class="input w-full"
+        name="factor"
+        autocomplete="one-time-code"
+        maxlength="32"
+        [ngModel]="factorCode()"
+        (ngModelChange)="factorCodeChanged.emit($event)"
+    /></label>
+    <button class="btn" [disabled]="busy()">Change password and revoke other sessions</button>
+  </form>
+  @if (user.mfa_enrolled) {
+    <form class="card p-5 mb-5 space-y-3 max-w-xl" (ngSubmit)="mfaDisableRequested.emit()">
+      <h2 class="font-semibold">Replace an authenticator</h2>
+      <p class="text-sm text-muted">
+        Disabling MFA revokes all sessions. If MFA is required, private data stays locked until you
+        enroll again.
+      </p>
+      <label class="block"
+        >Password to disable MFA<input
+          class="input w-full"
+          name="disablePassword"
+          type="password"
+          required
+          [ngModel]="disablePassword()"
+          (ngModelChange)="disablePasswordChanged.emit($event)"
+      /></label>
+      <label class="block"
+        >Code to disable MFA<input
+          class="input w-full"
+          name="disableCode"
+          required
+          maxlength="32"
+          [ngModel]="disableCode()"
+          (ngModelChange)="disableCodeChanged.emit($event)"
+      /></label>
+      <button class="btn" [disabled]="busy()">Disable MFA and revoke sessions</button>
+    </form>
+  }
+  <section class="card p-5 space-y-3">
+    <h2 class="font-semibold">Active sessions</h2>
+    @for (s of sessions(); track $index) {
+      <p class="text-sm">
+        {{ s.current ? 'This browser' : 'Other session' }} · expires
+        {{ s.expires_at * 1000 | date: 'medium' }} · MFA
+        {{ s.mfa_authenticated ? 'verified' : 'not verified' }}
+      </p>
+    }
+    <button class="btn" (click)="revokeRequested.emit()" [disabled]="busy()">
+      Sign out all sessions
+    </button>
+  </section>
+} @else {
+  <a routerLink="/account" class="btn">Sign in</a>
+}

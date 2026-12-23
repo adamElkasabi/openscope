@@ -947,3 +947,21 @@ download effects and original races/caveats. See
 for observed acceptance. **14i workspace and 15 remain mandatory separate gates**.
 No new accounting method, taxonomy coverage, filing compliance or security policy
 is claimed by this frontend-only extraction.
+
+### Frontend workspace 14i
+
+Step 14i extracts account/member, security/MFA/session and recovery frontend HTTP
+owners, original wire shapes, per-route state, service-independent views and thin
+routes. All three exhausted root pages are deleted. Shared AuthService remains the
+existing session authority; guards/interceptors/route policies and backend security
+are unchanged. Recovery fragment assignment/scrub moves intact into a route-local
+effect adapter without retaining a second token; the original fire-and-forget Router
+effect is supplied by route composition rather than state. Fifty-eight independent
+tests passed against original pages before extraction; 15 native-owner tests and
+full source/template preservation retain drafts, credential/key/code lifetimes,
+raw payloads, explicit recovery completion and original overlap/late callbacks.
+See [the workspace ownership ledger](../refactoring/FRONTEND_WORKSPACE.md) and the
+release report for actual baselines and observed gates. All planned 14a–14i feature
+owner rows are implemented, **not the whole refactor**: Step 15 actual mixed-test,
+shared harness, resource/lifecycle, CI and documentation closure remains mandatory
+and separately gated. No identity/security policy or accounting coverage is added.

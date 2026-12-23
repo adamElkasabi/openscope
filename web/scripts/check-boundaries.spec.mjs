@@ -663,3 +663,109 @@ for (const [file, source] of [
 ])
   test(`tagging permits native owner: ${file}: ${source}`, () =>
     assert.deepEqual(checkSource(file, source), []));
+
+for (const name of ['account', 'security', 'recover']) {
+  test(`workspace rejects exhausted ${name} route import`, () =>
+    assert.ok(checkSource('app.routes.ts', `const page=()=>import('./pages/${name}');`).length));
+  for (const folder of ['components', 'state', 'data-access'])
+    test(`workspace rejects ${name} root forwarding from ${folder}`, () =>
+      assert.ok(
+        checkSource(
+          `features/workspace/${folder}/bad.ts`,
+          `export { Page } from '../../../pages/${name}';`,
+        ).length,
+      ));
+  test(`workspace permits native ${name} lazy route`, () =>
+    assert.deepEqual(
+      checkSource('app.routes.ts', `const page=()=>import('./features/workspace/pages/${name}');`),
+      [],
+    ));
+}
+for (const [file, source] of [
+  ['components/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['components/bad.ts', "import { inject as service } from '@angular/core';"],
+  ['components/bad.ts', "import { AuthService } from '../../../core/auth/auth.service';"],
+  ['components/bad.ts', "import { AccountState } from '../state/account.state';"],
+  ['components/bad.ts', "import { AccountApi } from '../data-access/account.api';"],
+  ['components/bad.ts', "import { RecoveryCapability } from '../data-access/recovery.capability';"],
+  ['components/bad.ts', "import { Router as Navigation } from '@angular/router';"],
+  ['state/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['state/bad.ts', "import { Router } from '@angular/router';"],
+  ['state/bad.ts', "import { AccountView } from '../components/account-view';"],
+  ['state/bad.ts', "import { AccountPage } from '../pages/account';"],
+  ['state/bad.ts', "import { InventoryApi } from '../../inventories/data-access/inventory.api';"],
+  ['state/bad.ts', "import { AuthService } from '../../../core/auth/auth.service';"],
+  ['pages/bad.ts', "import { AccountApi } from '../data-access/account.api';"],
+  ['pages/bad.ts', "import { HttpClient } from '@angular/common/http';"],
+  ['data-access/account.api.ts', "import { AuthService } from '../../../core/auth/auth.service';"],
+  ['data-access/recovery.api.ts', "import { RecoveryCapability } from './recovery.capability';"],
+  ['data-access/bad.ts', "import { AccountState } from '../state/account.state';"],
+  ['data-access/bad.ts', "export { RecoverView } from '../components/recover-view';"],
+  ['data-access/bad.ts', "const page=()=>import('../pages/account');"],
+])
+  test(`workspace rejects wrong owner ${file}: ${source}`, () =>
+    assert.ok(checkSource(`features/workspace/${file}`, source).length));
+for (const source of [
+  'location.hash;',
+  "history.replaceState(null,'','/recover');",
+  'new URLSearchParams(location.hash);',
+  "localStorage.getItem('capability');",
+  "sessionStorage.getItem('capability');",
+  "document.createElement('a');",
+])
+  for (const folder of ['components', 'state'])
+    test(`workspace rejects ${folder} browser effect ${source}`, () =>
+      assert.ok(checkSource(`features/workspace/${folder}/bad.ts`, source).length));
+for (const [file, source] of [
+  [
+    'core/auth/bad.ts',
+    "import { AccountState } from '../../features/workspace/state/account.state';",
+  ],
+  [
+    'shared/ui/bad.ts',
+    "import { AccountApi } from '../../features/workspace/data-access/account.api';",
+  ],
+])
+  test(`workspace rejects inward shared/session dependency: ${file}`, () =>
+    assert.ok(checkSource(file, source).length));
+for (const [file, source] of [
+  [
+    'components/good.ts',
+    "import type { WorkspaceUser,SessionInfo,InvitationDraft } from '../data-access/workspace.models';",
+  ],
+  [
+    'components/good.ts',
+    "import { Component,input,output } from '@angular/core';import { RouterLink } from '@angular/router';",
+  ],
+  [
+    'state/account.state.ts',
+    "import { AuthService } from '../../../core/auth/auth.service';import { AccountApi } from '../data-access/account.api';",
+  ],
+  [
+    'state/security.state.ts',
+    "import { AuthService } from '../../../core/auth/auth.service';import { SecurityApi } from '../data-access/security.api';",
+  ],
+  [
+    'state/recover.state.ts',
+    "import { RecoveryCapability } from '../data-access/recovery.capability';import { RecoveryApi } from '../data-access/recovery.api';",
+  ],
+  [
+    'state/account.state.ts',
+    "import { WORKSPACE_NAVIGATION } from '../data-access/workspace.navigation';",
+  ],
+  [
+    'pages/workspace-navigation.ts',
+    "import { Router } from '@angular/router';import { WORKSPACE_NAVIGATION } from '../data-access/workspace.navigation';",
+  ],
+  [
+    'pages/recover.ts',
+    "import { RecoveryCapability } from '../data-access/recovery.capability';import { RecoverState } from '../state/recover.state';",
+  ],
+  [
+    'data-access/recovery.capability.ts',
+    "const params=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname);",
+  ],
+  ['data-access/account.api.ts', "import { HttpClient } from '@angular/common/http';"],
+])
+  test(`workspace permits explicit native owner ${file}: ${source}`, () =>
+    assert.deepEqual(checkSource(`features/workspace/${file}`, source), []));

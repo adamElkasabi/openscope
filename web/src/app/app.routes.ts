@@ -87,17 +87,17 @@ const pages: Routes = [
   {
     path: 'account',
     title: 'Workspace · openscope',
-    loadComponent: () => import('./pages/account').then((m) => m.AccountPage),
+    loadComponent: () => import('./features/workspace/pages/account').then((m) => m.AccountPage),
   },
   {
     path: 'security',
     title: 'Account security · openscope',
-    loadComponent: () => import('./pages/security').then((m) => m.SecurityPage),
+    loadComponent: () => import('./features/workspace/pages/security').then((m) => m.SecurityPage),
   },
   {
     path: 'recover',
     title: 'Account recovery · openscope',
-    loadComponent: () => import('./pages/recover').then((m) => m.RecoverPage),
+    loadComponent: () => import('./features/workspace/pages/recover').then((m) => m.RecoverPage),
   },
   { path: '**', redirectTo: 'overview' },
 ];

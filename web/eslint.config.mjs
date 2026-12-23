@@ -13,6 +13,7 @@ const migrated = [
   'src/app/features/pcaf/**/*.ts',
   'src/app/features/suppliers/**/*.ts',
   'src/app/features/tagging/**/*.ts',
+  'src/app/features/workspace/**/*.ts',
 ];
 export default tseslint.config(
   { ignores: ['src/app/core/api/generated/**', 'dist/**', '.angular/**', 'node_modules/**'] },

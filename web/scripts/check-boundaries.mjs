@@ -23,6 +23,9 @@ const legacy = [
   'pages/suppliers',
   'pages/supplier-portal',
   'pages/tagging',
+  'pages/account',
+  'pages/security',
+  'pages/recover',
   'core/api/api.service',
   'core/api/contracts',
 ];
@@ -33,18 +36,18 @@ export function checkSource(file, source) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const production = !file.endsWith('.spec.ts');
   const feature = file.match(
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\//,
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging|workspace)\//,
   )?.[1];
   const component =
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/components\//.test(
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging|workspace)\/components\//.test(
       file,
     );
   const state =
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/state\//.test(
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging|workspace)\/state\//.test(
       file,
     );
   const route =
-    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/pages\//.test(
+    /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging|workspace)\/pages\//.test(
       file,
     );
   function check(specifier, names = []) {
@@ -69,7 +72,7 @@ export function checkSource(file, source) {
         ].includes(target)
       ) &&
       target !==
-        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : feature === 'disclosure' ? 'disclosure' : feature === 'pcaf' ? 'pcaf' : feature === 'tagging' ? 'tagging' : 'classification'}.models`
+        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : feature === 'disclosure' ? 'disclosure' : feature === 'pcaf' ? 'pcaf' : feature === 'tagging' ? 'tagging' : feature === 'workspace' ? 'workspace' : 'classification'}.models`
     )
       reject('presentation cannot consume transport/state/routes');
     if (component && target.startsWith('core/'))
@@ -83,7 +86,7 @@ export function checkSource(file, source) {
     if (route && /\/data-access\/[^/]+\.api$/.test(target))
       reject('route binds state, not HTTP transport');
     if (
-      /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging)\/data-access\//.test(
+      /^features\/(inventories|factors|classification|planning|disclosure|pcaf|suppliers|tagging|workspace)\/data-access\//.test(
         file,
       ) &&
       /\/(state|components|pages)\//.test(target)
@@ -122,9 +125,15 @@ export function checkSource(file, source) {
         reject('classification cross-feature composition must use the explicit native owner');
     }
     if (
-      ['classification', 'planning', 'disclosure', 'pcaf', 'suppliers', 'tagging'].includes(
-        feature,
-      ) &&
+      [
+        'classification',
+        'planning',
+        'disclosure',
+        'pcaf',
+        'suppliers',
+        'tagging',
+        'workspace',
+      ].includes(feature) &&
       component &&
       target === '@angular/core' &&
       names.includes('inject')
@@ -197,15 +206,45 @@ export function checkSource(file, source) {
       )
     )
       reject('tagging cross-feature composition must use the explicit inventory owner');
+    if (
+      feature === 'workspace' &&
+      target.startsWith('features/') &&
+      !target.startsWith('features/workspace/')
+    )
+      reject('workspace cannot depend on unrelated feature owners');
+    if (
+      feature === 'workspace' &&
+      target === 'core/auth/auth.service' &&
+      ![
+        'features/workspace/state/account.state.ts',
+        'features/workspace/state/security.state.ts',
+      ].includes(file)
+    )
+      reject('shared session auth is composed explicitly by account/security state only');
+    if (
+      feature === 'workspace' &&
+      target.endsWith('/recovery.capability') &&
+      ![
+        'features/workspace/state/recover.state.ts',
+        'features/workspace/pages/recover.ts',
+      ].includes(file)
+    )
+      reject('recovery capture is route-local, never cached in root HTTP transport');
     if (file.startsWith('shared/charts/') && target.startsWith('@angular/'))
       reject('chart option builders and tokens stay framework-free');
   }
   function visit(node) {
     if (
       production &&
-      ['classification', 'planning', 'disclosure', 'pcaf', 'suppliers', 'tagging'].includes(
-        feature,
-      ) &&
+      [
+        'classification',
+        'planning',
+        'disclosure',
+        'pcaf',
+        'suppliers',
+        'tagging',
+        'workspace',
+      ].includes(feature) &&
       (component || state) &&
       ts.isIdentifier(node) &&
       node.text === 'localStorage'
@@ -258,6 +297,26 @@ export function checkSource(file, source) {
       problems.push(
         `${file}: constructing download blobs belongs in data-access; native instanceof Blob error handling is retained`,
       );
+    if (
+      production &&
+      feature === 'workspace' &&
+      (component || state) &&
+      ts.isIdentifier(node) &&
+      ['document', 'URL', 'location', 'sessionStorage', 'FormData', 'URLSearchParams'].includes(
+        node.text,
+      )
+    )
+      problems.push(`${file}: workspace browser effects belong in the route capability adapter`);
+    if (
+      production &&
+      feature === 'workspace' &&
+      (component || state) &&
+      ts.isIdentifier(node) &&
+      node.text === 'history' &&
+      ts.isPropertyAccessExpression(node.parent) &&
+      node.parent.expression === node
+    )
+      problems.push(`${file}: workspace history belongs in the route capability adapter`);
     if (
       (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
       node.moduleSpecifier &&
