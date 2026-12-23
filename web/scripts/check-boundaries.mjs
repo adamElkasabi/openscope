@@ -18,6 +18,9 @@ const legacy = [
   'pages/upload',
   'pages/pathways',
   'pages/targets-panel',
+  'pages/disclosure',
+  'core/api/api.service',
+  'core/api/contracts',
 ];
 
 /** Check actual import/export/dynamic-import nodes, not documentation substrings. */
@@ -25,12 +28,17 @@ export function checkSource(file, source) {
   const problems = [];
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const production = !file.endsWith('.spec.ts');
-  const feature = file.match(/^features\/(inventories|factors|classification|planning)\//)?.[1];
-  const component = /^features\/(inventories|factors|classification|planning)\/components\//.test(
+  const feature = file.match(
+    /^features\/(inventories|factors|classification|planning|disclosure)\//,
+  )?.[1];
+  const component =
+    /^features\/(inventories|factors|classification|planning|disclosure)\/components\//.test(file);
+  const state = /^features\/(inventories|factors|classification|planning|disclosure)\/state\//.test(
     file,
   );
-  const state = /^features\/(inventories|factors|classification|planning)\/state\//.test(file);
-  const route = /^features\/(inventories|factors|classification|planning)\/pages\//.test(file);
+  const route = /^features\/(inventories|factors|classification|planning|disclosure)\/pages\//.test(
+    file,
+  );
   function check(specifier, names = []) {
     const target = specifier.startsWith('.')
       ? path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier))
@@ -46,7 +54,7 @@ export function checkSource(file, source) {
       component &&
       /\/(data-access|state|pages)\//.test(target) &&
       target !==
-        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : 'classification'}.models`
+        `features/${feature}/data-access/${feature === 'inventories' ? 'inventory' : feature === 'factors' ? 'factor' : feature === 'planning' ? 'planning' : feature === 'disclosure' ? 'disclosure' : 'classification'}.models`
     )
       reject('presentation cannot consume transport/state/routes');
     if (component && target.startsWith('core/'))
@@ -60,7 +68,9 @@ export function checkSource(file, source) {
     if (route && /\/data-access\/[^/]+\.api$/.test(target))
       reject('route binds state, not HTTP transport');
     if (
-      /^features\/(inventories|factors|classification|planning)\/data-access\//.test(file) &&
+      /^features\/(inventories|factors|classification|planning|disclosure)\/data-access\//.test(
+        file,
+      ) &&
       /\/(state|components|pages)\//.test(target)
     )
       reject('transport cannot depend on state/UI/routes');
@@ -97,7 +107,7 @@ export function checkSource(file, source) {
         reject('classification cross-feature composition must use the explicit native owner');
     }
     if (
-      ['classification', 'planning'].includes(feature) &&
+      ['classification', 'planning', 'disclosure'].includes(feature) &&
       component &&
       target === '@angular/core' &&
       names.includes('inject')
@@ -119,13 +129,29 @@ export function checkSource(file, source) {
       if (!(composition[file] ?? []).includes(target))
         reject('planning cross-feature composition must use the explicit native owner');
     }
+    if (
+      feature === 'disclosure' &&
+      target.startsWith('features/') &&
+      !target.startsWith('features/disclosure/')
+    ) {
+      const composition = {
+        'features/disclosure/state/disclosure.state.ts': [
+          'features/inventories/data-access/inventory.api',
+        ],
+        'features/disclosure/data-access/disclosure.models.ts': [
+          'features/inventories/data-access/inventory.models',
+        ],
+      };
+      if (!(composition[file] ?? []).includes(target))
+        reject('disclosure cross-feature composition must use the explicit native owner');
+    }
     if (file.startsWith('shared/charts/') && target.startsWith('@angular/'))
       reject('chart option builders and tokens stay framework-free');
   }
   function visit(node) {
     if (
       production &&
-      ['classification', 'planning'].includes(feature) &&
+      ['classification', 'planning', 'disclosure'].includes(feature) &&
       (component || state) &&
       ts.isIdentifier(node) &&
       node.text === 'localStorage'

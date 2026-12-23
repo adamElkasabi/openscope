@@ -43,12 +43,14 @@ const pages: Routes = [
   {
     path: 'disclosure',
     title: 'Disclosure · openscope',
-    loadComponent: () => import('./pages/disclosure').then((m) => m.DisclosurePage),
+    loadComponent: () =>
+      import('./features/disclosure/pages/disclosure').then((m) => m.DisclosurePage),
   },
   {
     path: 'disclosure/:id',
     title: 'Disclosure · openscope',
-    loadComponent: () => import('./pages/disclosure').then((m) => m.DisclosurePage),
+    loadComponent: () =>
+      import('./features/disclosure/pages/disclosure').then((m) => m.DisclosurePage),
   },
   {
     path: 'factors',

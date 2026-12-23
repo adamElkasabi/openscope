@@ -885,3 +885,18 @@ Thirty independent contracts passed against unchanged Step 14c before extraction
 See [FRONTEND_PLANNING.md](../refactoring/FRONTEND_PLANNING.md) and the external
 observed acceptance report. Steps **14e–14i and 15 remain mandatory**, independently
 gated; this does not add accounting methods, provider coverage or backend changes.
+
+### Frontend disclosure 14e
+
+Step 14e gives disclosure native GET/export transport and models, per-route query/
+report/selection state, service-free report/inputs/readiness/basis presentation and
+thin route effects/navigation. The original report latest-input unsubscribe effect,
+query omission/zero rules, comparative formatting, current-query export URLs and
+selection reset/finally lock remain intact. The root disclosure page and exhausted
+aggregate API service/contracts file are removed, not forwarded; Meta/DemoOut have
+native runtime models with a runtime transport type-import-only change. Planning
+E1-4 and XBRL tagging remain with their separately gated owners. Thirty independent
+contracts passed before extraction. See
+[FRONTEND_DISCLOSURE.md](../refactoring/FRONTEND_DISCLOSURE.md) and the external
+observed acceptance report. Steps **14f–14i and 15 remain mandatory**, independently
+gated; no accounting/provider/schema/security or broader lifecycle policy is bundled.

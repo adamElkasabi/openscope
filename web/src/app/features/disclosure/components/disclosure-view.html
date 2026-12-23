@@ -1,0 +1,237 @@
+@if (loaded() && inventories().length === 0) {
+  <os-empty title="Nothing to disclose yet">
+    Disclosure tables are built from calculated inventories. Load the demo or upload activity data
+    first.
+    <ng-container actions>
+      <a class="btn btn-primary" routerLink="/overview">Go to overview</a>
+    </ng-container>
+  </os-empty>
+} @else {
+  <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+    <div>
+      <h1 class="text-xl font-semibold">Climate disclosure</h1>
+      <p class="text-sm text-muted">
+        ESRS E1-6 emissions and E1-5 energy, or IFRS S2 §29(a), with readiness checks. E1-4 targets
+        are on the Pathways page.
+      </p>
+    </div>
+    <div
+      class="flex rounded-lg border border-line overflow-hidden text-sm"
+      role="group"
+      aria-label="Framework"
+    >
+      @for (f of frameworks; track f.value) {
+        <button
+          type="button"
+          class="px-3 py-1.5"
+          [class.bg-accent]="framework() === f.value"
+          [class.text-accent-ink]="framework() === f.value"
+          [attr.aria-pressed]="framework() === f.value"
+          (click)="frameworkChanged.emit(f.value)"
+        >
+          {{ f.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <fieldset
+    class="card p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 text-sm"
+    [disabled]="selectingInventory()"
+    aria-label="Inputs"
+  >
+    <label class="lg:col-span-2"
+      >Reporting year inventory
+      <select class="input w-full mt-1" [value]="inventoryId()" (change)="selectInventory($event)">
+        @for (i of inventories(); track i.id) {
+          <option [value]="i.id">
+            {{ i.name }}
+          </option>
+        }
+      </select>
+    </label>
+    <label
+      >Prior year (N-1)
+      <select class="input w-full mt-1" (change)="priorChanged.emit(toId($event))">
+        <option value="">None</option>
+        @for (i of others(); track i.id) {
+          <option [value]="i.id" [selected]="priorId() === i.id">{{ i.name }}</option>
+        }
+      </select>
+    </label>
+    <label
+      >Base year
+      <select class="input w-full mt-1" (change)="baseChanged.emit(toId($event))">
+        <option value="">None</option>
+        @for (i of others(); track i.id) {
+          <option [value]="i.id" [selected]="baseId() === i.id">{{ i.name }}</option>
+        }
+      </select>
+    </label>
+    @if (framework() === 'esrs') {
+      <label
+        >Net revenue
+        <span class="flex gap-1 mt-1">
+          <input
+            class="input w-full"
+            type="number"
+            min="0"
+            placeholder="e.g. 12500000"
+            [value]="netRevenue() ?? ''"
+            (change)="revenueChanged.emit(toNum($event))"
+          />
+          <input
+            class="input w-16"
+            maxlength="3"
+            aria-label="Currency"
+            [value]="currency()"
+            (change)="currencyChanged.emit(eventValue($event).toUpperCase())"
+          />
+        </span>
+      </label>
+      <label
+        >Scope 1 under EU ETS (%)
+        <input
+          class="input w-full mt-1"
+          type="number"
+          min="0"
+          max="100"
+          placeholder="0"
+          [value]="etsShare() ?? ''"
+          (change)="etsChanged.emit(toNum($event))"
+        />
+      </label>
+      <fieldset class="sm:col-span-2 lg:col-span-6">
+        <legend class="text-sm">
+          Supplier or grid mix of electricity not covered by certificates (%, for E1-5; factors that
+          publish a residual mix take precedence)
+        </legend>
+        <div class="mt-1 grid grid-cols-3 gap-2 max-w-md">
+          @for (g of gridFields; track g.key) {
+            <label class="text-xs text-muted"
+              >{{ g.label }}
+              <input
+                class="input w-full mt-0.5"
+                type="number"
+                min="0"
+                max="100"
+                [placeholder]="g.placeholder"
+                [value]="grid()[g.key] ?? ''"
+                (change)="setGrid(g.key, toNum($event))"
+              />
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+  </fieldset>
+
+  @if (error()) {
+    <div class="mb-4">
+      <os-notice kind="critical" title="Could not build the disclosure.">{{ error() }}</os-notice>
+    </div>
+  }
+
+  @if (d(); as d) {
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] items-start">
+      <section class="card overflow-x-auto">
+        <header class="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-2">
+          <h2 class="font-semibold">{{ d.title }}</h2>
+          <div class="flex gap-1.5">
+            @for (f of formats; track f.value) {
+              <a class="btn text-xs" [href]="exportUrl(f.value)" [attr.download]="''">{{
+                f.label
+              }}</a>
+            }
+          </div>
+        </header>
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Reference</th>
+              <th class="text-right">{{ d.base_year ?? 'Base year' }}</th>
+              <th class="text-right">{{ d.prior_year ?? 'N-1' }}</th>
+              <th class="text-right">{{ d.reporting_year ?? 'N' }}</th>
+              <th class="text-right">% N / N-1</th>
+              <th class="text-right">% N / base</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of d.rows; track r.key; let i = $index) {
+              @if (i === 0 || d.rows[i - 1].section !== r.section) {
+                <tr>
+                  <th colspan="7" scope="colgroup" class="bg-surface-2 text-ink">
+                    {{ sectionTitle(r.section) }}
+                  </th>
+                </tr>
+              }
+              <tr [class.font-semibold]="isTotal(r.key)">
+                <td [style.padding-left.rem]="0.75 + r.indent * 1.25">
+                  {{ r.label }}
+                  <div class="text-xs text-muted font-normal">{{ r.unit }}</div>
+                </td>
+                <td class="text-xs text-muted whitespace-nowrap font-normal">
+                  {{ r.reference }}
+                </td>
+                <td class="text-right num">{{ num(r.base) }}</td>
+                <td class="text-right num">{{ num(r.prior) }}</td>
+                <td class="text-right num">{{ num(r.current) }}</td>
+                <td class="text-right num">{{ change(r.change_vs_prior) }}</td>
+                <td class="text-right num">{{ change(r.change_vs_base) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <div class="space-y-4">
+        <section class="card p-4" aria-label="Readiness">
+          <div class="flex items-center gap-2 mb-3">
+            <span
+              class="text-lg"
+              [class]="d.ready ? 'text-good' : 'text-crit'"
+              aria-hidden="true"
+              >{{ d.ready ? '✓' : '✕' }}</span
+            >
+            <h2 class="font-semibold" [class]="d.ready ? 'text-good' : 'text-crit'">
+              {{
+                d.ready ? 'No blockers' : blockers() + ' blocker' + (blockers() === 1 ? '' : 's')
+              }}
+            </h2>
+          </div>
+          <ul class="space-y-2.5 text-sm">
+            @for (c of d.checks; track c.code) {
+              <li class="flex gap-2">
+                <span class="font-semibold shrink-0" [class]="tone(c.level)" aria-hidden="true">{{
+                  icon(c.level)
+                }}</span>
+                <span>
+                  <span class="font-semibold" [class]="tone(c.level)"
+                    >{{ levelLabel(c.level) }}.</span
+                  >
+                  {{ c.message }}
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+        <section class="card p-4 text-sm" aria-label="Basis of preparation">
+          <h2 class="font-semibold mb-2">Basis of preparation</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-muted">
+            @for (p of d.basis; track $index) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+        </section>
+        <p class="text-xs text-muted">
+          References are to ESRS Set 1 (Delegated Regulation (EU) 2023/2772) and IFRS S2. The EU
+          Omnibus simplification may change ESRS requirements; check the version that applies to
+          your reporting period.
+        </p>
+      </div>
+    </div>
+  } @else if (!error()) {
+    <p class="text-muted">Loading…</p>
+  }
+}

@@ -279,3 +279,80 @@ for (const [file, source] of [
 ])
   test(`allows planning native owner: ${file}: ${source}`, () =>
     assert.deepEqual(checkSource(file, source), []));
+
+// Step 14e: actual aggregate deletion and native disclosure ownership.
+for (const [file, source] of [
+  ['app.routes.ts', "const page=()=>import('./pages/disclosure');"],
+  ['pages/bad.ts', "import {ApiService} from '../core/api/api.service';"],
+  ['core/api/bad.ts', "export type {DisclosureOut} from './contracts';"],
+  ['features/disclosure/components/bad.ts', "import {HttpClient} from '@angular/common/http';"],
+  ['features/disclosure/components/bad.ts', "import {inject as service} from '@angular/core';"],
+  [
+    'features/disclosure/components/bad.ts',
+    "import {Router as Navigation} from '@angular/router';",
+  ],
+  [
+    'features/disclosure/components/bad.ts',
+    "import {DisclosureApi} from '../data-access/disclosure.api';",
+  ],
+  ['features/disclosure/components/bad.ts', "const state=()=>import('../state/disclosure.state');"],
+  ['features/disclosure/components/bad.ts', "export {DisclosurePage} from '../pages/disclosure';"],
+  [
+    'features/disclosure/components/bad.ts',
+    "import {AuthService} from '../../../core/auth/auth.service';",
+  ],
+  ['features/disclosure/components/bad.ts', "localStorage.getItem('draft');"],
+  ['features/disclosure/state/bad.ts', "import {Router} from '@angular/router';"],
+  ['features/disclosure/state/bad.ts', "import {HttpClient} from '@angular/common/http';"],
+  ['features/disclosure/state/bad.ts', "import {ApiService} from '../../../core/api/api.service';"],
+  ['features/disclosure/state/bad.ts', "localStorage.setItem('draft','x');"],
+  [
+    'features/disclosure/state/bad.ts',
+    "export {DisclosureView} from '../components/disclosure-view';",
+  ],
+  [
+    'features/disclosure/state/bad.ts',
+    "import {InventoryApi} from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/disclosure/state/bad.ts',
+    "import {PlanningApi} from '../../planning/data-access/planning.api';",
+  ],
+  [
+    'features/disclosure/pages/bad.ts',
+    "import {DisclosureApi} from '../data-access/disclosure.api';",
+  ],
+  [
+    'features/disclosure/data-access/bad.ts',
+    "export {DisclosureState} from '../state/disclosure.state';",
+  ],
+  [
+    'core/api/bad.ts',
+    "export type {DisclosureOut} from '../../features/disclosure/data-access/disclosure.models';",
+  ],
+  [
+    'shared/ui/bad.ts',
+    "import {DisclosureState} from '../../features/disclosure/state/disclosure.state';",
+  ],
+])
+  test(`rejects disclosure removed/reverse owner: ${file}: ${source}`, () =>
+    assert.ok(checkSource(file, source).length > 0));
+for (const [file, source] of [
+  [
+    'features/disclosure/components/good.ts',
+    "import type {DisclosureOut} from '../data-access/disclosure.models';",
+  ],
+  ['features/disclosure/components/good.ts', "import {RouterLink} from '@angular/router';"],
+  [
+    'features/disclosure/state/disclosure.state.ts',
+    "import {InventoryApi} from '../../inventories/data-access/inventory.api';",
+  ],
+  [
+    'features/disclosure/data-access/disclosure.models.ts',
+    "export type {InventorySummary} from '../../inventories/data-access/inventory.models';",
+  ],
+  ['core/api/runtime.api.ts', "import type {Meta} from './runtime.models';"],
+  ['app.routes.ts', "const page=()=>import('./features/disclosure/pages/disclosure');"],
+])
+  test(`allows disclosure native owner: ${file}: ${source}`, () =>
+    assert.deepEqual(checkSource(file, source), []));
