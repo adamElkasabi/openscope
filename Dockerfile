@@ -17,7 +17,9 @@ WORKDIR /app
 
 COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY src ./src
-RUN pip install ".[api,ai]"
+# The postgres extra ships the psycopg driver so OPENSCOPE_DB_URL=postgresql+psycopg://
+# works in this image without a custom rebuild (see docs/IDENTITY_DEPLOYMENT.md).
+RUN pip install ".[api,ai,postgres]"
 
 COPY examples ./examples
 COPY --from=web /web/dist/web/browser ./static

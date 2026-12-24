@@ -3,11 +3,18 @@ Copyright (c) 2026 Sabawoon Daqiq — MIT License (see LICENSE)
 
 This product includes data from third parties:
 
-* UK Government GHG Conversion Factors for Company Reporting 2025, Department for Energy
-  Security and Net Zero (DESNZ). Contains public sector information licensed under the
-  Open Government Licence v3.0:
+* UK Government GHG Conversion Factors for Company Reporting, Department for Energy
+  Security and Net Zero (DESNZ): 2024 v1.1, 2025 v1 and 2026 (revised July 2026).
+  Contains public sector information licensed under the Open Government Licence v3.0:
   https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
-  File: src/openscope/factors/data/desnz_2025.csv
+  Files: src/openscope/factors/data/desnz_2024.csv
+         src/openscope/factors/data/desnz_2025.csv
+         src/openscope/factors/data/desnz_2026.csv
+
+* European Environment Agency (EEA), "Greenhouse gas emission intensity of electricity
+  generation in Europe". Re-used under the EEA's reuse policy with acknowledgement of the
+  EEA as the source; the EEA does not endorse this product.
+  File: src/openscope/factors/data/eea_electricity.csv
 
 * US EPA Supply Chain Greenhouse Gas Emission Factors v1.3.0 by NAICS-6, U.S. EPA Office of
   Research and Development, https://doi.org/10.23719/1531143. U.S. Government work, public
@@ -16,3 +23,9 @@ This product includes data from third parties:
 
 * US EPA GHG Emission Factors Hub (selected factors in sample_factors.csv); US federal
   government works are in the public domain in the United States.
+
+The AIB European Residual Mixes are **not** bundled; operators who import that workbook
+must cite the Association of Issuing Bodies themselves (see README).
+
+This fork is maintained at https://github.com/adamElkasabi/openscope under the same MIT
+license and retains the upstream copyright notice in LICENSE.

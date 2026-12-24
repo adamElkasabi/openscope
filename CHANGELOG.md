@@ -1,8 +1,30 @@
 # Changelog
 
-## Unreleased — final refinement
+## 0.15.0 — inventory XBRL and final refinement
+
+### Added
+- **Broader inventory XBRL tagging** (partial voluntary ESRS coverage, not a filing
+  package): `GET /api/xbrl/taxonomies` exposes one reviewed `esrs-set1-2024` profile with
+  pinned package/UTR SHA-256 hashes and rejects unsupported ids with 422 instead of
+  falling back. 35 metric mappings across 20 numeric concepts cover E1-5/E1-6 figures,
+  all 15 Scope 3 category dimensions, base/prior facts, percentages as pure fractions and
+  per-currency intensity units.
+- Per-inventory tagging endpoints: `GET /api/inventories/{id}/disclosure/tagging` (mapped,
+  populated and unmapped source-row coverage), `…/disclosure/xbrl` (download gated on
+  disclosure readiness blockers), `…/disclosure/xbrl/validation` (supported-subset
+  validation) and `…/disclosure/xbrl/bundle` (instance, disclosure, coverage, validation
+  and taxonomy manifest).
+- Energy completeness gate: source totals and the renewable share are withheld rather than
+  tagged as complete E1-5 facts when any purchased electricity or heat has an unknown
+  source mix, independently per period.
+- Independent Arelle 2.48.1 validation gate in CI: the positive fixture must produce no
+  errors or warnings and the negative fixture must be rejected, using the pinned taxonomy
+  and UTR snapshot.
 
 ### Changed
+- The container image installs the `postgres` extra, so
+  `OPENSCOPE_DB_URL=postgresql+psycopg://…` works in the published image instead of
+  requiring a custom rebuild (see [identity deployment](docs/IDENTITY_DEPLOYMENT.md)).
 - Included the PEP 561 `py.typed` marker so installed consumers can use the existing
   inline annotations, not only source-checkout type checks.
 - Made verification and OpenAPI export commands import-safe, with explicit command
@@ -14,6 +36,38 @@
 - Pointed both dashboard source links at this fork while retaining upstream attribution.
 - Corrected moved source links, retired browser/test commands and outdated deployment
   language. No accounting methods, public API contracts or security policies changed.
+
+
+## 0.14.0 — supplier evidence, delivery and controlled incorporation
+
+### Added
+- **Private supplier evidence collection.** PDF (signature/end-marker) or printable UTF-8
+  text uploads of 1 B–5 MiB with a bounded multipart body, stored quarantined and served
+  only as attachments. A scanner worker (`manage scan-evidence`) fails closed: exit 0 is
+  clean, 1 rejected, anything else stays unavailable, with three attempts, a five-minute
+  lease and a 45-second timeout and no shell invocation.
+- **Controlled invitations.** Capability links are stored hashed server-side and resolve a
+  single request and workspace; delivery is either a manual private link or a queued email
+  through the encrypted outbox (`manage deliver-mail`, bounded retries, 60-second backoff).
+  Rotation, revocation, expiry and cancellation invalidate the previous capability.
+- **Immutable submission and review history** with accept/request-changes reviews, stale
+  reviews rejected with 409, and prior revisions retained.
+- **Previewed, reversible inventory incorporation.** `…/incorporation/preview`,
+  `…/incorporation` and `…/incorporation/reverse` create a new inventory snapshot with
+  explicit replaced activity ids and lineage; apply requires an unchanged preview, and
+  stale heads, duplicate incorporation and duplicate reversal are rejected.
+- Five append-only tenant tables (`supplier_events`, `supplier_evidence`,
+  `supplier_quotas`, `supplier_inventory_states`, `supplier_inventory_links`) covered by
+  forced restrictive RLS, plus the `/api/supplier-requests` and `/api/supplier-portal`
+  endpoint families.
+
+### Changed
+- The supplier migration is additive and transcribes surviving submissions once as
+  `legacy-import`; there is no destructive down-migration and past overwritten revisions
+  are not reconstructed.
+- Supplier data is company-level allocated evidence only, not product-level
+  cradle-to-gate factors; see [supplier operations](docs/SUPPLIER_ENGAGEMENT.md) and
+  [verification](docs/SUPPLIER_VERIFICATION.md).
 
 
 ## 0.13.0
