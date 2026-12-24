@@ -44,5 +44,11 @@ class UnitImportAudit:
             session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
-root = Path(__file__).resolve().parents[1]
-raise SystemExit(pytest.main([str(root / "tests/unit")], plugins=[UnitImportAudit()]))
+def main() -> int:
+    """Run isolated units only when invoked as a command."""
+    root = Path(__file__).resolve().parents[1]
+    return int(pytest.main([str(root / "tests/unit")], plugins=[UnitImportAudit()]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -166,11 +166,14 @@ request verification at `/recover` before signing in.
 
 ## Verified controls and remaining limits
 
-Run `pytest tests/test_identity_hardening.py`. For real PostgreSQL tests, set an **isolated
-test owner** URL in `OPENSCOPE_TEST_POSTGRES_OWNER`, then run
-`pytest tests/test_postgres_isolation.py`. It creates/drops a random test schema/role: never
-point it at a customer database. CI includes a dedicated PostgreSQL 17 job. Browser flows
-run with `npx playwright test --config playwright.workspaces.config.ts`.
+Run `pytest tests/integration/identity` for targeted identity checks. For real
+PostgreSQL tests, set an **isolated test owner** URL in
+`OPENSCOPE_TEST_POSTGRES_OWNER`, then run
+`pytest tests/integration/infrastructure/persistence/test_postgres_isolation.py`.
+The fixtures create/drop random test schemas and restricted roles: never point them
+at a customer database. CI includes a dedicated PostgreSQL 17 job. From `web/`, run
+`E2E_MODE=workspace npx playwright test` using the shared configuration. Targeted
+checks do not replace the full acceptance gates in [the contributor guide](../CONTRIBUTING.md).
 
 SMTP tests use a controlled fake transport to verify queueing, TLS invocation, delivery and
 body erasure; no real provider credentials/inbox were available. No SSO, WebAuthn/passkeys,

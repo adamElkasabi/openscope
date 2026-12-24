@@ -1,5 +1,9 @@
 # Purchased-heat double-counting correction
 
+> **Milestone history:** the counts and original paths below describe that increment,
+> not the current tree. For current acceptance commands and test ownership, use
+> [verification](VERIFICATION.md) and [the contributor guide](../CONTRIBUTING.md).
+
 ## Confirmed defect
 
 Before this correction, `energy_mix()` selected one physical electricity basis per site,

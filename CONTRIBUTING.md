@@ -31,6 +31,7 @@ Moving a test does not justify deleting it or changing its expected numerical re
 ruff check .
 ruff format --check .
 mypy --no-incremental src tests
+python scripts/verify_docs.py
 python scripts/audit_factors.py --check
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python scripts/verify_unit.py
 # Isolated TEST owner only. Fixtures create/drop random schemas and restricted roles.
@@ -43,6 +44,9 @@ Collection-only, per-file runs and unit-only runs are useful diagnostics, not fu
 acceptance. Without the PostgreSQL owner, PostgreSQL tests intentionally skip; that
 is not proof of RLS/concurrency acceptance. CI retains its dedicated PostgreSQL gate.
 Run the documentation/annotation commands in `.github/workflows/ci.yml` as well.
+`verify_docs.py` checks local Markdown file destinations, not remote URLs or heading
+fragments. For script options, use `python scripts/verify_backend.py --help` and
+`python scripts/export_openapi.py --help`.
 
 ResourceWarning and pytest unraisable warnings are errors. The app lifespan closes
 its database pool on shutdown. Integration-test ownership closes clients, sessions,

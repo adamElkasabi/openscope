@@ -1,5 +1,9 @@
 # E1-5 energy completeness correction
 
+> **Milestone history:** the counts and original paths below describe that increment,
+> not the current tree. For current acceptance commands and test ownership, use
+> [verification](VERIFICATION.md) and [the contributor guide](../CONTRIBUTING.md).
+
 Corrective patch against published XBRL baseline `2991fc7` (whose tree is identical to
 local XBRL milestone `75cba79`). This correction is local until separately published;
 no hosted CI result for this patch is claimed. The original synthetic XBRL acceptance

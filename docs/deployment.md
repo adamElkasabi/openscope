@@ -7,7 +7,9 @@ so it runs on any container host.
 
 ## Public demo on Render (free)
 
-The public demo runs at https://openscope-xi6p.onrender.com/overview.
+No live deployment of this fork is advertised or verified. The Blueprint below
+creates your own intentionally public, shared-sample instance; it is not a private
+workspace deployment. Never upload confidential data to it.
 
 The repository contains a [`render.yaml`](../render.yaml) Blueprint:
 
@@ -47,6 +49,7 @@ docker run -p 8000:8000 -v openscope-data:/data openscope
 ```
 
 Data persists in the `openscope-data` volume. For production, use PostgreSQL
-(`OPENSCOPE_DB_URL=postgresql+psycopg://…`, plus a driver in the image) and put the service
-using the current [identity/RLS deployment guide](IDENTITY_DEPLOYMENT.md). Authentication is now on by default; do not serve with a database owner/bypass role. All settings are listed in
-[`src/openscope/api/settings.py`](../src/openscope/api/settings.py).
+(`OPENSCOPE_DB_URL=postgresql+psycopg://…`, plus a driver in the image) and follow the
+[identity/RLS deployment guide](IDENTITY_DEPLOYMENT.md). Authentication is on by
+default; do not serve with a database owner/bypass role. All settings are listed in
+[`infrastructure/system/settings.py`](../src/openscope/infrastructure/system/settings.py).

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — final refinement
+
+### Changed
+- Included the PEP 561 `py.typed` marker so installed consumers can use the existing
+  inline annotations, not only source-checkout type checks.
+- Made verification and OpenAPI export commands import-safe, with explicit command
+  entry points and UTF-8 report output; OpenAPI export now has standard CLI help.
+- Simplified frontend lint globs to cover all existing and future feature directories
+  without narrowing current coverage.
+- Added a documentation index, current verification guide and offline local-link
+  check in CI; marked older milestone results as history rather than current proof.
+- Pointed both dashboard source links at this fork while retaining upstream attribution.
+- Corrected moved source links, retired browser/test commands and outdated deployment
+  language. No accounting methods, public API contracts or security policies changed.
+
+
 ## 0.13.0
 ### Added
 - **EU location-based electricity factors** from the EEA indicator "Greenhouse gas emission

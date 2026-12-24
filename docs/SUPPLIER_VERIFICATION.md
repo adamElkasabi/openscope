@@ -1,5 +1,9 @@
 # Supplier milestone acceptance — v0.14.0
 
+> **Milestone history:** the counts and original paths below describe that increment,
+> not the current tree. For current acceptance commands and test ownership, use
+> [verification](VERIFICATION.md) and [the contributor guide](../CONTRIBUTING.md).
+
 Scope: supplier evidence collection, controlled uploads, invitation delivery, review history, explicit inventory incorporation/reversal, and README fork/version corrections.
 
 ## Published repository provenance and hosted CI
@@ -79,7 +83,7 @@ NG_BUILD_MAX_WORKERS=1 node --max-old-space-size=650 node_modules/@angular/cli/b
 node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
 NG_BUILD_MAX_WORKERS=1 node --max-old-space-size=650 node_modules/@angular/cli/bin/ng.js test --watch=false
 node node_modules/@playwright/test/cli.js test
-node node_modules/@playwright/test/cli.js test -c playwright.workspaces.config.ts
+E2E_MODE=workspace npx playwright test
 ```
 
 The authenticated fixture deliberately disables email-verification/MFA requirements for test accounts, uses a throwaway known encryption key, and writes a fake scanner returning clean. It is not deployment configuration. Backend tests additionally exercise rejected and timeout outcomes with a deterministic external process/timeout stub. SMTP tests use a fake transport, not an external mailbox. Existing MFA browser tests still enroll and validate a real TOTP flow.

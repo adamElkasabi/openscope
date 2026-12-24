@@ -1,6 +1,6 @@
 # openscope
 
-**[Contributor guide](CONTRIBUTING.md)** · **[Fork repository](https://github.com/adamElkasabi/openscope)** · [Case study](docs/case-study.md) · [Documentation](docs/methodology.md) · [Roadmap](ROADMAP.md)
+**[Contributor guide](CONTRIBUTING.md)** · **[Fork repository](https://github.com/adamElkasabi/openscope)** · [Case study](docs/case-study.md) · [Documentation](docs/README.md) · [Roadmap](ROADMAP.md)
 
 [![CI](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml/badge.svg)](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
@@ -53,7 +53,7 @@ docker run -p 8000:8000 -v openscope-data:/data openscope
 |---|---|
 | **Overview**: scope totals, Scope 2 dual reporting, Scope 3 by category, hotspots, data quality, disclosure warnings | **Line explorer**: every calculated line with its step-by-step audit trail |
 | **Scope 3 review**: accept / override / exclude classified ledger lines; every decision is audit-logged and teaches supplier memory | **Pathways**: abatement levers, MACC, science-based targets and Monte Carlo uncertainty |
-| **Disclosure**: ESRS E1-6 / IFRS S2 tables, readiness checks, CSV/Markdown/JSON export | **Emission factors**: search all 3,700+ factors with source and GWP basis |
+| **Disclosure**: ESRS E1-6 / IFRS S2 tables, readiness checks, CSV/Markdown/JSON export | **Emission factors**: search bundled factor editions with source and GWP basis |
 
 ![Scope 3 review queue](docs/images/dashboard-review.png)
 
@@ -148,7 +148,7 @@ cd web && npm ci && npm start                    # Angular on :4200, proxies /ap
 npm run gen:api                                  # regenerate TS types after API changes
 ```
 Set `OPENSCOPE_LLM=1` and `ANTHROPIC_API_KEY` to enable Claude classification in the UI.
-Configuration is documented in [`api/settings.py`](src/openscope/api/settings.py).
+Configuration is documented in [`infrastructure/system/settings.py`](src/openscope/infrastructure/system/settings.py).
 </details>
 
 ## Why
@@ -319,7 +319,10 @@ openscope factors --search grid
 openscope calculate my_activities.csv --factors desnz_2025.csv --factors supplier_pcfs.csv
 ```
 
-Factor CSV columns are documented in [`factors/registry.py`](src/openscope/factors/registry.py).
+Factor CSV columns and loading are documented in
+[`infrastructure/files/factors.py`](src/openscope/infrastructure/files/factors.py);
+lookup and edition selection live in
+[`factors/domain/registry.py`](src/openscope/factors/domain/registry.py).
 Later files override earlier ones by `factor_id`.
 
 ## ⚠️ About the bundled factors
@@ -424,3 +427,11 @@ remains. Explicit module CLI/operator entrypoints are now
 [owner/import/constructor/pickle and release migration guide](docs/refactoring/STEP13_CLOSURE.md).
 Stored accounting/PCAF/supplier snapshots are not reinterpreted to load Python
 objects referring to removed modules. Never unpickle untrusted inputs.
+
+### Current development and verification
+
+The feature/test ownership and shared browser harness are complete; no root test
+compatibility shims are retained. Start with [the contributor guide](CONTRIBUTING.md)
+for supported runtimes and complete acceptance commands. [Verification](docs/VERIFICATION.md)
+distinguishes pinned results from current instructions; [the documentation index](docs/README.md)
+separates operational guides from historical milestone ledgers.

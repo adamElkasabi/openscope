@@ -17,6 +17,7 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
+  "Typing :: Typed",
   "Topic :: Scientific/Engineering :: Atmospheric Science",
 ]
 dependencies = ["pydantic>=2.6"]

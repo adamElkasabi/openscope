@@ -1,5 +1,9 @@
 # Broader inventory-XBRL acceptance — v0.15.0
 
+> **Milestone history:** the counts and original paths below describe that increment,
+> not the current tree. For current acceptance commands and test ownership, use
+> [verification](VERIFICATION.md) and [the contributor guide](../CONTRIBUTING.md).
+
 This increment implements the scoped [plan and pass/fail gates](XBRL_PLAN.md). Published baseline: supplier milestone [`1ca96de92d091685df0dc3632dba4a26a8c0d9ba`](https://github.com/adamElkasabi/openscope/commit/1ca96de92d091685df0dc3632dba4a26a8c0d9ba); the subsequent supplier documentation correction is retained. These are the original milestone verification results, not the older supplier CI result. A subsequent fetch confirmed published main `2991fc7` has the same tree as local milestone `75cba79`; hosted CI for that XBRL commit was not inspected here.
 
 **Corrective follow-up:** this original 105-fact synthetic gate did not cover incomplete energy-source mixes. See [energy completeness correction and verification](ENERGY_COMPLETENESS_VERIFICATION.md) for the defect, source-value withholding policy and newer regressions. The original results below do not establish correctness of that previously untested boundary.
@@ -69,7 +73,7 @@ Backend, against an **isolated** PostgreSQL database where the test owner may cr
 
 ```sh
 export OPENSCOPE_TEST_POSTGRES_OWNER='postgresql+psycopg://OWNER@HOST/ISOLATED_TEST_DATABASE'
-python scripts/verify_backend.py --report docs/audit/xbrl_test_results.json
+python scripts/verify_backend.py --report .cache/verification/xbrl_test_results.json
 ruff check .
 ruff format --check .
 mypy src
@@ -84,7 +88,7 @@ NG_BUILD_MAX_WORKERS=1 node --max-old-space-size=650 node_modules/@angular/cli/b
 node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
 NG_BUILD_MAX_WORKERS=1 node --max-old-space-size=650 node_modules/@angular/cli/bin/ng.js test --watch=false
 node node_modules/@playwright/test/cli.js test
-node node_modules/@playwright/test/cli.js test -c playwright.workspaces.config.ts
+E2E_MODE=workspace npx playwright test
 ```
 
 For independent Arelle/package/UTR/cache steps, see [XBRL controls](XBRL_CONTROLS.md#reproduce-independent-validation). The new `xbrl-validation` CI job performs controlled acquisition/preparation, verifies pinned package/UTR hashes, repeats the gate offline and publishes the report. Hosted success must be established for the actual pushed commit; it is not claimed by this local report.

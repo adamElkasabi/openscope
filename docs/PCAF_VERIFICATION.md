@@ -1,5 +1,9 @@
 # PCAF milestone verification
 
+> **Milestone history:** the counts and original paths below describe that increment,
+> not the current tree. For current acceptance commands and test ownership, use
+> [verification](VERIFICATION.md) and [the contributor guide](../CONTRIBUTING.md).
+
 Base: `e9bd9392aced811d168af85620cff4aa6a3bc571` (audit/identity increment).
 Branch: `milestone/pcaf-methodology`. This increment follows the agreed sequence and does
 not add supplier or XBRL functionality.
@@ -98,7 +102,7 @@ npx ng test --watch=false
 npx ng build
 npx playwright install chromium
 npx playwright test
-npx playwright test --config playwright.workspaces.config.ts
+E2E_MODE=workspace npx playwright test
 ```
 
 ## Limits of this evidence

@@ -62,7 +62,7 @@ import { ThemeChoice, ThemeService } from './core/theme/theme.service';
           upload confidential data.
           <a
             class="underline"
-            href="https://github.com/SabawoonDaqiq8/openscope"
+            href="https://github.com/adamElkasabi/openscope"
             target="_blank"
             rel="noopener"
             >Source on GitHub</a
@@ -80,7 +80,7 @@ import { ThemeChoice, ThemeService } from './core/theme/theme.service';
 })
 export class App {
   protected readonly theme = inject(ThemeService);
-  protected readonly repo = 'https://github.com/SabawoonDaqiq8/openscope';
+  protected readonly repo = 'https://github.com/adamElkasabi/openscope';
   protected readonly publicDemo = signal(false);
 
   constructor() {
