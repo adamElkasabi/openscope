@@ -4,10 +4,19 @@ Use [CONTRIBUTING.md](../CONTRIBUTING.md) for the current commands, supported ru
 (Python 3.11–3.13 and Node 22), test ownership and required acceptance boundaries.
 This page distinguishes recorded results from instructions and assurance limits.
 
-## Recorded baseline: Step 15
+## Recorded baseline
 
-The completed Step 15 source revision is
-`1d50264048ba1a06d78f95e095c1a139214b1b52`. Its local results were:
+The current recorded baseline is `5e792786fb4217a3ac7147a921760815742b4c1c`
+(`final-polish` on `main`). Its hosted CI run `51633240759` passed all eight jobs: Python
+3.11, 3.12 and 3.13, frontend, Playwright end-to-end, a Docker build plus smoke tests,
+PostgreSQL isolation and the independent Arelle XBRL validation.
+
+The earlier Step 15 revision `1d50264048ba1a06d78f95e095c1a139214b1b52` is **no longer
+resolvable**: the delivered tree was published as a squashed history, so the milestone SHAs
+in this ledger and in the refactoring ledgers cannot be dereferenced. Read the table below
+as recorded Step 15 results, not as a commit you can check out.
+
+The Step 15 local results recorded at that time were:
 
 | Gate | Recorded result |
 |---|---|
@@ -22,6 +31,13 @@ The completed Step 15 source revision is
 | Independent offline Arelle 2.48.1 | Positive had no errors/warnings; negative rejected |
 | Wheel / sdist / source ZIP | Built and checked; generated files excluded |
 | Deletion-aware patch reconstruction | Exact source tree; full backend and frontend rechecked |
+
+A local re-run of the current baseline on Python 3.11 without a PostgreSQL owner reported
+5,555 passed and 17 skipped (5,572 total, the skips being the PostgreSQL/RLS cases), 98%
+statement coverage, 563 isolated unit tests, 447 frontend unit and 321 boundary checks,
+strict mypy over 572 files, an unchanged OpenAPI/TypeScript contract and a clean
+documentation link check. A suite with PostgreSQL skipped is not PostgreSQL acceptance;
+those cases are covered by the CI matrix and `postgres-isolation` jobs.
 
 These counts are a pinned baseline, not a claim that any later edit has passed.
 The final-refinement delivery report records its own executed checks and exact

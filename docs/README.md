@@ -20,6 +20,8 @@ Historical milestones explain decisions; they are not current acceptance evidenc
   runtime roles, RLS, migrations, delivery and residual risks.
 - [Container hosting and public-demo mode](deployment.md) — public samples are not
   private workspaces; no live deployment of this fork is advertised.
+- [Security policy](../SECURITY.md) — supported versions, private vulnerability reporting
+  and the hardening checklist before exposing an instance.
 - [License](../LICENSE) and [third-party notices](../NOTICE).
 
 ## Develop and verify

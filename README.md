@@ -1,6 +1,6 @@
 # openscope
 
-**[Contributor guide](CONTRIBUTING.md)** · **[Fork repository](https://github.com/adamElkasabi/openscope)** · [Case study](docs/case-study.md) · [Documentation](docs/README.md) · [Roadmap](ROADMAP.md)
+**[Contributor guide](CONTRIBUTING.md)** · **[Fork repository](https://github.com/adamElkasabi/openscope)** · [Case study](docs/case-study.md) · [Documentation](docs/README.md) · [Roadmap](ROADMAP.md) · [Security policy](SECURITY.md)
 
 [![CI](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml/badge.svg)](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
@@ -207,14 +207,18 @@ Category 3 lines; all 8 are derived, and each trace names the line it came from.
 Add `--trace` to see the audit trail for every line:
 
 ```text
-[S1-001]
-  Factor EPA-STAT-NATGAS — Natural gas - stationary combustion [US EPA GHG Emission Factors Hub (Table 1), 2024; reference]
-  Converted 12,000 therm → 1,200 MMBtu
-  CO2: 1,200 × 53.06 kg/MMBtu = 63,672 kg × GWP 1 (AR6) = 63,672 kg CO2e
-  CH4: 1,200 × 0.001 kg/MMBtu = 1.2 kg × GWP 29.8 (AR6) = 35.76 kg CO2e
-  N2O: 1,200 × 0.0001 kg/MMBtu = 0.12 kg × GWP 273 (AR6) = 32.76 kg CO2e
-  Total: 63,740.5 kg CO2e; data quality 3/5 (average_data)
+[S1-GAS]
+  Factor DESNZ-2025-1_100_1004_6 — Fuels / Gaseous fuels / Natural gas / Gross CV [UK Government GHG Conversion Factors for Company Reporting 2025 (DESNZ), 2025; reference]
+  Edition: 2025, matching the activity year
+  CO2: 850,000 × 0.18259 kg/kWh = 155,202 kg × GWP 1 (AR5) = 155,202 kg CO2e
+  CH4: 850,000 × 1e-05 kg/kWh = 8.5 kg × GWP 28 (AR5) = 238 kg CO2e
+  N2O: 850,000 × 3.39623e-07 kg/kWh = 0.288679 kg × GWP 265 (AR5) = 76.5 kg CO2e
+  Energy: 850,000 × 0.902615 kWh/kWh = 767,222 kWh (fossil fuel)
+  Total: 155,516 kg CO2e; data quality 3/5 (average_data)
 ```
+
+The trace names the factor edition each line resolved to, the unit conversion, the GWP
+applied per gas and the energy content used by the E1-5 energy mix.
 
 ### As a library
 
@@ -256,7 +260,8 @@ precision. See [docs/classification.md](docs/classification.md).
 ### Factor datasets
 
 ```bash
-openscope datasets                                   # desnz-2024..2026, useeio-1.3, sample
+openscope datasets                                   # desnz-2024, desnz-2025, desnz-2026,
+                                                     # eea-electricity, sample, useeio-1.3
 openscope factors --dataset desnz-2026 --search "Hotel stay"
 openscope import-desnz ghg-conversion-factors-2026-flat-format.xlsx --out desnz_2026.csv
 openscope import-useeio SupplyChainGHGEmissionFactors_v1.3.0_NAICS_byGHG_USD2022.csv \

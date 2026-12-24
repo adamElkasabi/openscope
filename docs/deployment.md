@@ -48,8 +48,16 @@ docker build -t openscope .
 docker run -p 8000:8000 -v openscope-data:/data openscope
 ```
 
-Data persists in the `openscope-data` volume. For production, use PostgreSQL
-(`OPENSCOPE_DB_URL=postgresql+psycopg://…`, plus a driver in the image) and follow the
-[identity/RLS deployment guide](IDENTITY_DEPLOYMENT.md). Authentication is on by
-default; do not serve with a database owner/bypass role. All settings are listed in
+Data persists in the `openscope-data` volume. The image installs the `postgres` extra, so
+`OPENSCOPE_DB_URL=postgresql+psycopg://…` works without a custom rebuild; follow the
+[identity/RLS deployment guide](IDENTITY_DEPLOYMENT.md) for the migration owner, the
+separate `NOBYPASSRLS` runtime role and RLS verification. Authentication is on by default;
+do not serve with a database owner/bypass role. All settings are listed in
 [`infrastructure/system/settings.py`](../src/openscope/infrastructure/system/settings.py).
+
+The container starts uvicorn with `--proxy-headers --forwarded-allow-ips='*'` because
+hosting platforms terminate TLS in front of it, and the per-visitor demo limits and
+throttles read the resolved client address. That trust is only safe behind such a proxy:
+if you publish the container port directly, a client can spoof `X-Forwarded-For` and dodge
+the per-client limits. Restrict the trusted proxy range in the container command, or keep
+the service on a private network.
