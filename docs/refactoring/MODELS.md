@@ -53,7 +53,7 @@ consumer rules in CI alongside the existing shared-kernel guard.
 ## Tests and preservation
 
 New mirrored tests live under `tests/unit/shared/`, `tests/unit/factors/domain/`,
-`tests/unit/accounting/domain/`, `tests/unit/architecture/` and
+`tests/unit/accounting/domain/`, `tests/integration/architecture/` and
 `tests/integration/contracts/`. The pre-migration fixture captures exact schemas,
 enum values/labels, serialized model instances and **genuine old-module pickles**
 from the baseline before implementation. It is a compatibility fixture, not a new

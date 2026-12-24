@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
 
 import openscope
 from openscope.accounting.domain.calculator import BatchResult, CalculationError, Calculator
@@ -20,6 +19,7 @@ from openscope.interfaces.library import calculator as legacy__calculator
 from openscope.shared.errors import OpenScopeError
 from openscope.shared.gwp import GWPSet
 from openscope.shared.money import FXTable, PriceIndex, SpendNormaliser
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 
 @pytest.fixture(scope="module")

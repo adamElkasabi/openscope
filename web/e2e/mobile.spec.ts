@@ -1,4 +1,4 @@
-import { expect, PAGES, test } from './fixtures';
+import { expect, PAGES, test } from '../e2e-support/fixtures';
 
 for (const p of PAGES) {
   test(`fits a phone screen without horizontal scrolling: ${p.name}`, async ({ page }) => {

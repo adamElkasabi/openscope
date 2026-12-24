@@ -965,3 +965,26 @@ release report for actual baselines and observed gates. All planned 14a–14i fe
 owner rows are implemented, **not the whole refactor**: Step 15 actual mixed-test,
 shared harness, resource/lifecycle, CI and documentation closure remains mandatory
 and separately gated. No identity/security policy or accounting coverage is added.
+
+
+## Step 15 closure — test dependencies and explicit harness ownership
+
+The remaining 29 flat test files and root support compatibility locations are
+removed. Implemented shared builders/contracts/framework support replace
+sibling-test coupling; source/runtime architecture checks are integration tests,
+not in-memory units. Pure units have an independent transitive adapter-import gate.
+The original parametrized case inventory and numerical/workflow assertions remain;
+only the existing structure guard is strengthened for the final layout.
+
+Application/CLI/export persistence lifetimes and integration-test client/session/
+connection/pool ownership are explicit. Resource and unraisable warnings are errors,
+not suppressed. The browser harness has one configuration and common implemented
+helpers, while public desktop/mobile and authenticated workspace modes retain
+separate servers, databases and policies. Supported-Python CI now includes real
+PostgreSQL in each complete single-process suite, plus the dedicated PostgreSQL gate.
+
+[Step 15 closure](../refactoring/STEP15_CLOSURE.md) supersedes earlier milestone
+statements that left this test/harness/lifecycle work pending. Its exact-revision
+external report carries package, archive/patch and reconstruction receipts; local
+acceptance is not a hosted Actions or deployment claim. This changes ownership and
+resource closure, not calculation methodology or accounting coverage.

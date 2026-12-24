@@ -11,18 +11,18 @@ import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 from sqlalchemy import select
-from support_types import ApiResponse, IdentitySetup
 
-from openscope.bootstrap import create_app as create_app
+from openscope.bootstrap import create_app
 from openscope.infrastructure.persistence.sqlalchemy import database as db__database
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
-from openscope.infrastructure.persistence.sqlalchemy.identity_actions import throttle as throttle
-from openscope.infrastructure.security.identity_effects import decrypt as decrypt
-from openscope.infrastructure.security.passwords import password_matches as password_matches
-from openscope.infrastructure.system.settings import Settings as Settings
-from openscope.infrastructure.workers.mail import deliver_mail as deliver_mail
-from openscope.interfaces.api.middleware.authentication import COOKIE as COOKIE
-from openscope.interfaces.cli.manage import provision as provision
+from openscope.infrastructure.persistence.sqlalchemy.identity_actions import throttle
+from openscope.infrastructure.security.identity_effects import decrypt
+from openscope.infrastructure.security.passwords import password_matches
+from openscope.infrastructure.system.settings import Settings
+from openscope.infrastructure.workers.mail import deliver_mail
+from openscope.interfaces.api.middleware.authentication import COOKIE
+from openscope.interfaces.cli.manage import provision
+from tests.support.contracts.types import ApiResponse, IdentitySetup
 
 PASSWORD = "Independent secure password 123"
 

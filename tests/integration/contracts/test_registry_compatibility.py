@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
 
 import openscope
 from openscope.factors import FactorRegistry as LegacyRegistry
@@ -16,6 +15,7 @@ from openscope.factors.domain.registry import FactorRegistry
 from openscope.infrastructure.files.factors import CSV_COLUMNS as adapter_columns
 from openscope.interfaces.library.registry import CSV_COLUMNS
 from openscope.interfaces.library.registry import generic_id as legacy_generic_id
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 
 @pytest.fixture(scope="module")

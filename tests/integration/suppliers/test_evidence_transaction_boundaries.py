@@ -8,12 +8,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from sqlalchemy import func, select
-from support_identity_workflows import synthetic_hash, synthetic_matches
-from support_resources import release_application_test_resources
-from support_suppliers import build_setup, headers, invite, upload
-from support_types import SupplierSetup
 
-from openscope.composition.suppliers import evidence_context as evidence_context
+from openscope.composition.suppliers import evidence_context
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
 from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
 from openscope.infrastructure.persistence.sqlalchemy import (
@@ -21,6 +17,10 @@ from openscope.infrastructure.persistence.sqlalchemy import (
 )
 from openscope.infrastructure.security import passwords as auth__passwords
 from openscope.suppliers.application import evidence
+from tests.support.builders.suppliers import build_setup, headers, invite, upload
+from tests.support.contracts.identity_workflows import synthetic_hash, synthetic_matches
+from tests.support.contracts.types import SupplierSetup
+from tests.support.framework.resources import release_application_test_resources
 
 
 @pytest.fixture

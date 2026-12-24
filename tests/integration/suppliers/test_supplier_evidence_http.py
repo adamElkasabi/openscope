@@ -10,15 +10,15 @@ from pathlib import Path
 from typing import NoReturn
 
 import pytest
-from support_resources import release_application_test_resources
-from support_suppliers import build_setup, headers, invite, submission, upload
-from support_types import SupplierSetup
 
-from openscope.infrastructure.files.evidence_effects import FILE_LIMIT as FILE_LIMIT
+from openscope.infrastructure.files.evidence_effects import FILE_LIMIT
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
 from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
-from openscope.infrastructure.workers.mail import deliver_mail as deliver_mail
-from openscope.infrastructure.workers.scanning import scan_evidence as scan_evidence
+from openscope.infrastructure.workers.mail import deliver_mail
+from openscope.infrastructure.workers.scanning import scan_evidence
+from tests.support.builders.suppliers import build_setup, headers, invite, submission, upload
+from tests.support.contracts.types import SupplierSetup
+from tests.support.framework.resources import release_application_test_resources
 
 
 @pytest.fixture

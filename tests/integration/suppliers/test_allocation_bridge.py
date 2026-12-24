@@ -3,7 +3,7 @@
 import pytest
 from fastapi import HTTPException
 
-from openscope.interfaces.api.error_mapping import allocation_errors as allocation_errors
+from openscope.interfaces.api.error_mapping import allocation_errors
 from openscope.suppliers.domain.models import AllocationFailure, AllocationFailureKind
 
 

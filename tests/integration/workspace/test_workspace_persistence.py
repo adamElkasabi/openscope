@@ -7,7 +7,6 @@ from unittest.mock import patch
 
 import pytest
 from sqlalchemy import select
-from support_service_contracts import ACTIVITIES, LEDGER
 
 from openscope.classify.domain.memory import MemoryEntry, SupplierMemory
 from openscope.classify.domain.models import Classification, Decision, LedgerLine
@@ -20,10 +19,11 @@ from openscope.infrastructure.persistence.sqlalchemy.workspace import (
     InventoryRepository,
     RetentionRepository,
 )
-from openscope.infrastructure.system.settings import Settings as Settings
+from openscope.infrastructure.system.settings import Settings
 from openscope.interfaces.api.schemas import classification as schemas__classification
 from openscope.interfaces.api.workspace.composition import create_workspace
 from openscope.workspace.application import retention
+from tests.support.contracts.service_contracts import ACTIVITIES, LEDGER
 
 
 @pytest.fixture

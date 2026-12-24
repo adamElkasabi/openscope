@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_identity_workflows import probe
+
+from tests.support.contracts.identity_workflows import probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

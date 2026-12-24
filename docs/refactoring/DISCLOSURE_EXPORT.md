@@ -114,7 +114,7 @@ ruff check .
 ruff format --check .
 ruff check src/openscope/reporting src/openscope/infrastructure/serialization --select D,ANN --config 'lint.pydocstyle.convention="google"'
 mypy src tests
-pytest tests/integration/contracts/test_disclosure_export_contracts.py tests/unit/reporting tests/unit/architecture/test_reporting_boundaries.py
+pytest tests/integration/contracts/test_disclosure_export_contracts.py tests/unit/reporting tests/integration/architecture/test_reporting_boundaries.py
 pytest --cov=openscope --cov-report=term-missing
 python scripts/audit_factors.py --check
 ```

@@ -3,7 +3,8 @@
 The accepted dependency direction and independently gated order remain in
 [ADR-001](../adr/0001-target-architecture.md). Earlier milestone documents describe
 their historical intermediate states; the closure below supersedes their pending
-Step 13 items. Step 14 and Step 15 remain mandatory, separate work.
+Step 13 items. Step 14 feature ownership and the separately gated Step 15 closure are implemented;
+see [Step 15 closure](STEP15_CLOSURE.md) and its matching external verification report.
 
 ## Step 13: actual compatibility deletion and final composition
 
@@ -62,27 +63,29 @@ hosted-CI/push/deployment proof or a claim of live provider/SMTP/antivirus certi
 | Persistence/RLS/workspace orchestration | 11a–11c policies/schema/transaction semantics retained; db/RLS/Service compatibility entries deleted |
 | HTTP DTOs/configuration/middleware/routes/composition | 12a–12c native owners retained; temporary exports/factories/constructors deleted |
 | Local I/O/provider, CLI/library and remaining compatibility closure | Step 13; final verification/handoff details in [STEP13_CLOSURE.md](STEP13_CLOSURE.md) |
-| Angular feature ownership, transport/state/presentation and strict tooling | **Step 14a** shared boundaries/inventories: [ledger](FRONTEND_INVENTORIES.md); **14b factors**: [ledger](FRONTEND_FACTORS.md); **14c classification**: [ledger](FRONTEND_CLASSIFICATION.md); **14d planning**: [ledger](FRONTEND_PLANNING.md); **14e disclosure**: [ledger](FRONTEND_DISCLOSURE.md); **14f PCAF**: [ledger](FRONTEND_PCAF.md); **14g suppliers**: [ledger](FRONTEND_SUPPLIERS.md); **14h tagging**: [ledger](FRONTEND_TAGGING.md); **14i workspace**: [ledger](FRONTEND_WORKSPACE.md); planned feature-owner rows are implemented; **Step 15 remains mandatory**, and browser/build success alone does not close the refactor |
-| Mixed tests, shared harness/CI/documentation/resource/lifecycle closure | **Step 15 remains**; exact gate below |
+| Angular feature ownership, transport/state/presentation and strict tooling | **Step 14a** shared boundaries/inventories: [ledger](FRONTEND_INVENTORIES.md); **14b factors**: [ledger](FRONTEND_FACTORS.md); **14c classification**: [ledger](FRONTEND_CLASSIFICATION.md); **14d planning**: [ledger](FRONTEND_PLANNING.md); **14e disclosure**: [ledger](FRONTEND_DISCLOSURE.md); **14f PCAF**: [ledger](FRONTEND_PCAF.md); **14g suppliers**: [ledger](FRONTEND_SUPPLIERS.md); **14h tagging**: [ledger](FRONTEND_TAGGING.md); **14i workspace**: [ledger](FRONTEND_WORKSPACE.md); planned feature-owner rows are implemented; **Step 15 closure is implemented separately below**; browser/build success alone is not acceptance |
+| Mixed tests, shared harness/CI/documentation/resource/lifecycle closure | **Step 15 implemented**: [closure](STEP15_CLOSURE.md); exact acceptance rule below |
 
 ## Mixed test layout must end at Step 15
 
-Existing flat tests are retained during ownership/deletion; their numerical,
+Flat tests were retained during earlier ownership/deletion milestones; their numerical,
 workflow and independent correctness references are not removed or weakened to make
 the tree look finished. Step 13 only updates real consumers and deliberately
 retires intermediate old-shim/pickle-presence expectations. The retirement manifest
 and unchanged frozen fixtures are explicit in its external evidence.
 
-Move each remaining flat `tests/test_*.py` into the appropriate mirrored
-unit/integration/contract location as its feature becomes independent. **First
+All 29 remaining flat `tests/test_*.py` are now split into mirrored
+unit/integration/contract owners by actual dependency, including reference-file,
+HTTP, filesystem and provider boundaries. **First
 extract cross-test helper imports into small typed fixture/support modules; do not
 merely relocate the same coupling.**
 
 **Step 15 cannot pass with flat `tests/test_*.py` files remaining.** Root `conftest.py`
-and intentionally shared fixture/support modules may remain. Check the tracked tree,
+and intentionally shared fixture/support modules may remain. The tracked tree has none. Continue to
 preserve test identity/coverage and independent correctness references, and run
 full single-process suites, not just collection or sharded runs. Framework resource
-warnings, shared harness and lifecycle cleanup remain visible work, not suppressed.
+ownership and lifecycle cleanup are implemented; any future warning must fail
+the gate rather than be suppressed.
 
 ## Evidence hygiene remains immediate
 

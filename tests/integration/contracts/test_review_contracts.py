@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
 
 from openscope.classify.domain.evaluation import EvalReport, evaluate
 from openscope.classify.domain.memory import MemoryEntry, SupplierMemory, normalise_supplier
@@ -29,6 +28,7 @@ from openscope.interfaces.library import evaluation as public_evaluate__evaluati
 from openscope.interfaces.library import memory as legacy_memory__memory
 from openscope.interfaces.library import review as legacy_review__review
 from openscope.shared.errors import OpenScopeError
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/review-before.json").read_text()

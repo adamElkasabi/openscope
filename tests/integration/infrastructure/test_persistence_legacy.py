@@ -1,50 +1,41 @@
-"""Original additive SQLite migration/backfill assertions, moved without rewrites."""
+"""Original additive SQLite migration/backfill assertions with explicit resource closure."""
 
 from __future__ import annotations
 
 import json
 import sqlite3
 import time
-from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 
-import pytest
 from sqlalchemy import select
-from support_resources import release_application_test_resources
 
 from openscope.infrastructure.persistence.sqlalchemy import database as db__database
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
 
 
-@pytest.fixture(autouse=True)
-def release_resources() -> Iterator[None]:
-    yield
-    release_application_test_resources()
-
-
 def test_additive_migration(tmp_path: Path) -> None:
     path = tmp_path / "legacy.db"
-    c = sqlite3.connect(path)
-    c.execute("CREATE TABLE inventories (id INTEGER PRIMARY KEY, name TEXT)")
-    c.execute("INSERT INTO inventories VALUES (1, 'old inventory')")
-    c.execute("CREATE TABLE supplier_memory (key TEXT PRIMARY KEY, data JSON)")
-    c.execute("INSERT INTO supplier_memory VALUES (?, ?)", ("supplier", '{"old": true}'))
-    c.commit()
-    c.close()
+    with closing(sqlite3.connect(path)) as c:
+        c.execute("CREATE TABLE inventories (id INTEGER PRIMARY KEY, name TEXT)")
+        c.execute("INSERT INTO inventories VALUES (1, 'old inventory')")
+        c.execute("CREATE TABLE supplier_memory (key TEXT PRIMARY KEY, data JSON)")
+        c.execute("INSERT INTO supplier_memory VALUES (?, ?)", ("supplier", '{"old": true}'))
+        c.commit()
     db__database.Database(f"sqlite:///{path}")
     db__database.Database(f"sqlite:///{path}")  # idempotent
-    c = sqlite3.connect(path)
-    assert c.execute("SELECT tenant_id FROM inventories").fetchone()[0] == "legacy"
-    assert c.execute("SELECT tenant_id, key FROM tenant_supplier_memory").fetchall() == [
-        ("legacy", "supplier")
-    ]
+    with closing(sqlite3.connect(path)) as c:
+        assert c.execute("SELECT tenant_id FROM inventories").fetchone()[0] == "legacy"
+        assert c.execute("SELECT tenant_id, key FROM tenant_supplier_memory").fetchall() == [
+            ("legacy", "supplier")
+        ]
 
 
 def test_legacy_history_backfill_is_additive_honest_and_idempotent(tmp_path: Path) -> None:
     import sqlite3
 
     path = tmp_path / "legacy-supplier.db"
-    with sqlite3.connect(path) as c:
+    with closing(sqlite3.connect(path)) as c, c:
         c.execute(
             "CREATE TABLE supplier_requests (id INTEGER PRIMARY KEY, tenant_id"
             " VARCHAR(64), supplier VARCHAR(200), email VARCHAR(254), reportin"

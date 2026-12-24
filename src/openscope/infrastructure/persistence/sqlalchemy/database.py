@@ -25,83 +25,87 @@ class Database:
         """Preserve engine construction, session options and additive initialization order."""
         connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
         self.engine: Engine = create_engine(url, connect_args=connect_args)
-        if url.startswith("sqlite"):
-            event.listen(self.engine, "connect", _sqlite_fk_on)
-        self.sessions = sessionmaker(self.engine, class_=TenantSession, expire_on_commit=False)
-        if not initialize:
-            return
-        # Additive migration: historical data remains in the unowned legacy workspace.
-        with self.engine.begin() as conn:
-            inspector = inspect(conn)
-            tables = inspector.get_table_names()
-            for table in (
-                "inventories",
-                "result_lines",
-                "classification_runs",
-                "run_lines",
-                "audit_entries",
-            ):
-                if table in tables and "tenant_id" not in {
-                    c["name"] for c in inspector.get_columns(table)
-                }:
+        try:
+            if url.startswith("sqlite"):
+                event.listen(self.engine, "connect", _sqlite_fk_on)
+            self.sessions = sessionmaker(self.engine, class_=TenantSession, expire_on_commit=False)
+            if not initialize:
+                return
+            # Additive migration: historical data remains in the unowned legacy workspace.
+            with self.engine.begin() as conn:
+                inspector = inspect(conn)
+                tables = inspector.get_table_names()
+                for table in (
+                    "inventories",
+                    "result_lines",
+                    "classification_runs",
+                    "run_lines",
+                    "audit_entries",
+                ):
+                    if table in tables and "tenant_id" not in {
+                        c["name"] for c in inspector.get_columns(table)
+                    }:
+                        conn.execute(
+                            text(
+                                f"ALTER TABLE {table} ADD COLUMN tenant_id "
+                                "VARCHAR(64) NOT NULL DEFAULT 'legacy'"
+                            )
+                        )
+            with self.engine.begin() as conn:
+                inspector = inspect(conn)
+                for table, columns in {
+                    "users": {
+                        "email_verified": "BOOLEAN NOT NULL DEFAULT false",
+                        "is_active": "BOOLEAN NOT NULL DEFAULT true",
+                        "mfa_ciphertext": "VARCHAR(500)",
+                        "mfa_last_step": "INTEGER NOT NULL DEFAULT -1",
+                        "recovery_hashes": "JSON NOT NULL DEFAULT '[]'",
+                        "version": "INTEGER NOT NULL DEFAULT 1",
+                    },
+                    "login_sessions": {"mfa_authenticated": "BOOLEAN NOT NULL DEFAULT false"},
+                    "mail_outbox": {
+                        "supplier_tenant_id": "VARCHAR(64)",
+                        "supplier_request_id": "INTEGER",
+                    },
+                    "supplier_requests": {
+                        "version": "INTEGER NOT NULL DEFAULT 1",
+                        "current_submission_id": "INTEGER",
+                        "delivery_mail_id": "INTEGER",
+                    },
+                }.items():
+                    if table not in inspector.get_table_names():
+                        continue
+                    existing = {c["name"] for c in inspector.get_columns(table)}
+                    for name, ddl in columns.items():
+                        if name not in existing:
+                            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+            Base.metadata.create_all(self.engine)
+            with self.engine.begin() as conn:
+                if "supplier_memory" in inspect(conn).get_table_names():
                     conn.execute(
                         text(
-                            f"ALTER TABLE {table} ADD COLUMN tenant_id "
-                            "VARCHAR(64) NOT NULL DEFAULT 'legacy'"
+                            "INSERT INTO tenant_supplier_memory (tenant_id, key, data) "
+                            "SELECT 'legacy', key, data FROM supplier_memory "
+                            "WHERE NOT EXISTS (SELECT 1 FROM tenant_supplier_memory t "
+                            "WHERE t.tenant_id='legacy' AND t.key=supplier_memory.key)"
                         )
                     )
-        with self.engine.begin() as conn:
-            inspector = inspect(conn)
-            for table, columns in {
-                "users": {
-                    "email_verified": "BOOLEAN NOT NULL DEFAULT false",
-                    "is_active": "BOOLEAN NOT NULL DEFAULT true",
-                    "mfa_ciphertext": "VARCHAR(500)",
-                    "mfa_last_step": "INTEGER NOT NULL DEFAULT -1",
-                    "recovery_hashes": "JSON NOT NULL DEFAULT '[]'",
-                    "version": "INTEGER NOT NULL DEFAULT 1",
-                },
-                "login_sessions": {"mfa_authenticated": "BOOLEAN NOT NULL DEFAULT false"},
-                "mail_outbox": {
-                    "supplier_tenant_id": "VARCHAR(64)",
-                    "supplier_request_id": "INTEGER",
-                },
-                "supplier_requests": {
-                    "version": "INTEGER NOT NULL DEFAULT 1",
-                    "current_submission_id": "INTEGER",
-                    "delivery_mail_id": "INTEGER",
-                },
-            }.items():
-                if table not in inspector.get_table_names():
-                    continue
-                existing = {c["name"] for c in inspector.get_columns(table)}
-                for name, ddl in columns.items():
-                    if name not in existing:
-                        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
-        Base.metadata.create_all(self.engine)
-        with self.engine.begin() as conn:
-            if "supplier_memory" in inspect(conn).get_table_names():
+
+            with self.engine.begin() as conn:
                 conn.execute(
                     text(
-                        "INSERT INTO tenant_supplier_memory (tenant_id, key, data) "
-                        "SELECT 'legacy', key, data FROM supplier_memory "
-                        "WHERE NOT EXISTS (SELECT 1 FROM tenant_supplier_memory t "
-                        "WHERE t.tenant_id='legacy' AND t.key=supplier_memory.key)"
+                        "INSERT INTO supplier_capabilities (token_hash, tenant_id, request_id) "
+                        "SELECT token_hash, tenant_id, id FROM supplier_requests r "
+                        "WHERE NOT EXISTS (SELECT 1 FROM supplier_capabilities c "
+                        "WHERE c.token_hash=r.token_hash)"
                     )
                 )
 
-        with self.engine.begin() as conn:
-            conn.execute(
-                text(
-                    "INSERT INTO supplier_capabilities (token_hash, tenant_id, request_id) "
-                    "SELECT token_hash, tenant_id, id FROM supplier_requests r "
-                    "WHERE NOT EXISTS (SELECT 1 FROM supplier_capabilities c "
-                    "WHERE c.token_hash=r.token_hash)"
-                )
-            )
-
-        if url.startswith("sqlite"):
-            self.backfill_supplier_history()
+            if url.startswith("sqlite"):
+                self.backfill_supplier_history()
+        except BaseException:
+            self.close()
+            raise
 
     def backfill_supplier_history(self) -> None:
         """Transcribe legacy current state once; never invent earlier overwritten revisions.
@@ -139,6 +143,18 @@ class Database:
                             )
                         )
                 session.commit()
+
+    def close(self) -> None:
+        """Dispose owned pooled connections after callers have closed their sessions."""
+        self.engine.dispose()
+
+    def __enter__(self) -> Database:
+        """Return this explicitly owned database for command-line and harness lifetimes."""
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        """Dispose the owned engine on normal completion or exception."""
+        self.close()
 
     def session(self) -> Iterator[Session]:
         """Yield a fresh session; close rolls back uncommitted work, never auto-commits."""

@@ -6,9 +6,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_identity_adapters import mail_probe
-from support_repository_contracts import query_probe
-from support_supplier_evidence_contracts import workflow_probe
+
+from tests.support.contracts.identity_adapters import mail_probe
+from tests.support.contracts.repository_contracts import query_probe
+from tests.support.contracts.supplier_evidence_contracts import workflow_probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

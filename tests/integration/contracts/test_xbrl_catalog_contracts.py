@@ -14,16 +14,16 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from support_step13 import assert_deleted_module, historical_pickle_boundary
 
-from openscope.bootstrap import create_app as create_app
+from openscope.bootstrap import create_app
 from openscope.infrastructure.serialization import xbrl_validation as xbrl__xbrl_validation
-from openscope.infrastructure.system.settings import Settings as Settings
+from openscope.infrastructure.system.settings import Settings
 from openscope.reporting import composition as xbrl__composition
 from openscope.reporting.domain import xbrl_catalog as catalog
 from openscope.reporting.domain import xbrl_catalog as legacy__xbrl_catalog
 from openscope.reporting.domain import xbrl_coverage as xbrl__xbrl_coverage
 from openscope.reporting.domain.models import Disclosure, Framework, Row
+from tests.support.contracts.compatibility import assert_deleted_module, historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

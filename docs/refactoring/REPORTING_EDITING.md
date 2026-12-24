@@ -25,7 +25,7 @@ Paths below are relative to `src/openscope/`.
 
 Do not put table layout back in the workflow, add adapter imports to the domain,
 or make canonical modules import the temporary root compatibility aliases.
-`tests/unit/architecture/test_reporting_boundaries.py` enforces these boundaries.
+`tests/integration/architecture/test_reporting_boundaries.py` enforces these boundaries.
 The root aliases still exist intentionally; their actual deletion is Step 13.
 
 ## Editing a table section
@@ -96,7 +96,7 @@ ruff check .
 ruff format --check .
 ruff check src/openscope/reporting src/openscope/infrastructure/serialization --select D,ANN --config 'lint.pydocstyle.convention="google"'
 mypy src tests
-pytest tests/unit/reporting tests/unit/architecture/test_reporting_boundaries.py tests/integration/contracts/test_reporting_polish_contracts.py
+pytest tests/unit/reporting tests/integration/architecture/test_reporting_boundaries.py tests/integration/contracts/test_reporting_polish_contracts.py
 pytest --cov=openscope --cov-report=term-missing
 python scripts/audit_factors.py --check
 ```

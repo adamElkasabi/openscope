@@ -1,6 +1,6 @@
 # openscope
 
-**[Fork repository](https://github.com/adamElkasabi/openscope)** · [Case study](docs/case-study.md) · [Documentation](docs/methodology.md) · [Roadmap](ROADMAP.md)
+**[Contributor guide](CONTRIBUTING.md)** · **[Fork repository](https://github.com/adamElkasabi/openscope)** · [Case study](docs/case-study.md) · [Documentation](docs/methodology.md) · [Roadmap](ROADMAP.md)
 
 [![CI](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml/badge.svg)](https://github.com/adamElkasabi/openscope/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)

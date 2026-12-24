@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { test, expect } from '@playwright/test';
-import { axeViolations } from '../e2e/fixtures';
+import { test, expect } from '../e2e-support/fixtures';
+import { axeViolations } from '../e2e-support/fixtures';
 
 test('private evidence upload, scan, review, preview, apply and reversal work in browser', async ({
   page,
@@ -59,7 +59,8 @@ from openscope.infrastructure.persistence.sqlalchemy.database import Database
 from openscope.infrastructure.system.settings import Settings
 from openscope.infrastructure.workers.scanning import scan_evidence
 s=Settings(db_url=os.environ['E2E_SUPPLIER_DB_URL'],security_key=os.environ['TEST_KEY'],evidence_scanner=os.environ['E2E_SUPPLIER_SCANNER'])
-print(json.dumps(scan_evidence(Database(s.db_url),s,os.environ['TEST_TENANT'])))`,
+with Database(s.db_url) as database:
+    print(json.dumps(scan_evidence(database,s,os.environ['TEST_TENANT'])))`,
     ],
     {
       cwd: '..',

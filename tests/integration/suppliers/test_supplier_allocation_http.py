@@ -6,8 +6,10 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from support_resources import release_application_test_resources
-from support_suppliers import (
+
+from openscope.infrastructure.persistence.sqlalchemy import models as db__models
+from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
+from tests.support.builders.suppliers import (
     accepted,
     allocation,
     build_setup,
@@ -16,10 +18,8 @@ from support_suppliers import (
     invite,
     submission,
 )
-from support_types import SupplierSetup
-
-from openscope.infrastructure.persistence.sqlalchemy import models as db__models
-from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
+from tests.support.contracts.types import SupplierSetup
+from tests.support.framework.resources import release_application_test_resources
 
 
 @pytest.fixture

@@ -9,7 +9,6 @@ from typing import Any
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
-from support_step13 import historical_pickle_boundary
 
 from openscope import pcaf
 from openscope.infrastructure.files import pcaf_templates as _v2__pcaf_templates
@@ -20,6 +19,7 @@ from openscope.pcaf.domain import coverage as _v2__coverage
 from openscope.pcaf.domain import coverage as pcaf_v2__coverage
 from openscope.pcaf.schemas import v1, v2
 from openscope.pcaf.schemas import v2 as pcaf_v2__v2
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 # Later interpreters use the newest frozen reference, without skipping assertions.
 _VERSION = f"3.{min(sys.version_info.minor, 13)}"

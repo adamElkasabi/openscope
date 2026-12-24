@@ -10,7 +10,6 @@ from typing import Any
 
 import pytest
 from pydantic import BaseModel
-from support_step13 import assert_deleted_module, historical_pickle_boundary
 
 import openscope
 from openscope.accounting.domain import models as legacy__models
@@ -23,6 +22,7 @@ from openscope.shared.reporting import (
     Scope2Method,
     Scope3Category,
 )
+from tests.support.contracts.compatibility import assert_deleted_module, historical_pickle_boundary
 
 _MODELS: tuple[type[BaseModel], ...] = (EmissionFactor, ActivityRecord, EmissionResult)
 _ENUMS: tuple[type[Enum], ...] = (

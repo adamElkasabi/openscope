@@ -8,8 +8,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
-from support_transport_contracts import compatibility_signature, models, restore_input, wire_probe
+
+from tests.support.contracts.compatibility import historical_pickle_boundary
+from tests.support.contracts.transport_contracts import (
+    compatibility_signature,
+    models,
+    restore_input,
+    wire_probe,
+)
 
 _VERSION = "py311" if sys.version_info[:2] == (3, 11) else "py312plus"
 _BASELINE: dict[str, Any] = json.loads(

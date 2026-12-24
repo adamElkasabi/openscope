@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { test, expect } from '@playwright/test';
-import { axeViolations } from '../e2e/fixtures';
+import { test, expect } from '../e2e-support/fixtures';
+import { axeViolations } from '../e2e-support/fixtures';
 
 test('versioned XBRL coverage, validation, stale-input gates and evidence download work', async ({
   page,

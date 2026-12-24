@@ -10,13 +10,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import assert_native_signature
 
 from openscope.infrastructure.serialization import xbrl_validation as xbrl__xbrl_validation
 from openscope.interfaces.cli.main import main
 from openscope.reporting import composition
 from openscope.reporting.domain.models import Disclosure, Framework, Row
 from openscope.shared.validation import Check, Level
+from tests.support.contracts.compatibility import assert_native_signature
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

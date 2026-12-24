@@ -8,7 +8,6 @@ from types import SimpleNamespace as NS
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
 
 from openscope import classify as public
 from openscope.classify.application.ports import Classifier
@@ -21,6 +20,7 @@ from openscope.infrastructure.files import (
 )
 from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.shared.errors import OpenScopeError
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/adapters-before.json").read_text()

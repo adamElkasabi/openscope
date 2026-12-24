@@ -7,10 +7,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_persistence_contracts import initialize_probe, rls_probe, runtime_probe, schema_probe
-from support_step13 import assert_native_signature, historical_pickle_boundary, native_export
 
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
+from tests.support.contracts.compatibility import (
+    assert_native_signature,
+    historical_pickle_boundary,
+    native_export,
+)
+from tests.support.contracts.persistence_contracts import (
+    initialize_probe,
+    rls_probe,
+    runtime_probe,
+    schema_probe,
+)
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

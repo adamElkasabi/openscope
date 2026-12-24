@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_io_contracts import canonical_probe
+
+from tests.support.contracts.io_contracts import canonical_probe
 
 _FIXTURE: dict[str, Any] = json.loads(
     gzip.decompress((Path(__file__).parent / "fixtures/io-closure-before.json.gz").read_bytes())

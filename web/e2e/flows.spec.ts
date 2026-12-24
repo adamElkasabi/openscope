@@ -1,4 +1,4 @@
-import { axeViolations, expect, test } from './fixtures';
+import { axeViolations, expect, test } from '../e2e-support/fixtures';
 
 test.describe.configure({ mode: 'serial' });
 

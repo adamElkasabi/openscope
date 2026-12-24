@@ -41,9 +41,18 @@ openscope = "openscope.interfaces.cli.main:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/openscope"]
 
+# Source distributions must not traverse installed frontend dependencies or local
+# build/browser caches. Nested frontend ignores are not a packaging boundary.
+[tool.hatch.build.targets.sdist]
+exclude = [
+  "/web/node_modules", "/web/.angular", "/web/dist", "/web/out-tsc",
+  "/web/coverage", "/web/test-results", "/web/playwright-report", "/web/blob-report",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q --import-mode=importlib"
+filterwarnings = ["error::ResourceWarning", "error::pytest.PytestUnraisableExceptionWarning"]
 
 [tool.ruff]
 line-length = 100

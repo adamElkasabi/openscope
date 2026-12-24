@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import assert_native_signature
 
 from openscope.accounting.domain.energy import GridMix
 from openscope.accounting.domain.inventory import Inventory
@@ -19,6 +18,7 @@ from openscope.reporting.application import build_disclosure as legacy__build_di
 from openscope.reporting.domain import readiness
 from openscope.reporting.domain.basis import basis_of_preparation
 from openscope.reporting.domain.models import Framework, Period
+from tests.support.contracts.compatibility import assert_native_signature
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

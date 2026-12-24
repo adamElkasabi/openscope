@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../e2e-support/fixtures';
 
 test('workspace login, PCAF, XBRL, supplier portal and tenant isolation work in a real browser', async ({
   page,

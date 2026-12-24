@@ -9,9 +9,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from openscope.bootstrap import create_app as create_app
+from openscope.bootstrap import create_app
 from openscope.infrastructure.files.pcaf_templates import templates
-from openscope.infrastructure.system.settings import Settings as Settings
+from openscope.infrastructure.system.settings import Settings
 from openscope.pcaf.application import calculate_portfolio as _v2__calculate_portfolio
 from openscope.pcaf.dispatch import calculate
 from openscope.pcaf.domain.coverage import coverage_matrix

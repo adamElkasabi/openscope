@@ -6,9 +6,18 @@ from unittest.mock import patch
 
 import pytest
 from sqlalchemy import func, select
-from support_identity_workflows import synthetic_hash, synthetic_matches
-from support_resources import release_application_test_resources
-from support_suppliers import (
+
+from openscope.composition.suppliers import context
+from openscope.infrastructure.persistence.sqlalchemy import models as db__models
+from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
+from openscope.infrastructure.persistence.sqlalchemy import (
+    supplier_workflows as legacy__supplier_workflows,
+)
+from openscope.infrastructure.security import passwords as auth__passwords
+from openscope.interfaces.api.error_mapping import supplier_errors
+from openscope.suppliers.application import commands, incorporation, requests, submissions
+from openscope.suppliers.application.models import SupplierFailure, SupplierFailureKind
+from tests.support.builders.suppliers import (
     accepted,
     allocation,
     build_setup,
@@ -17,18 +26,9 @@ from support_suppliers import (
     invite,
     submission,
 )
-from support_types import SupplierSetup
-
-from openscope.composition.suppliers import context as context
-from openscope.infrastructure.persistence.sqlalchemy import models as db__models
-from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
-from openscope.infrastructure.persistence.sqlalchemy import (
-    supplier_workflows as legacy__supplier_workflows,
-)
-from openscope.infrastructure.security import passwords as auth__passwords
-from openscope.interfaces.api.error_mapping import supplier_errors as supplier_errors
-from openscope.suppliers.application import commands, incorporation, requests, submissions
-from openscope.suppliers.application.models import SupplierFailure, SupplierFailureKind
+from tests.support.contracts.identity_workflows import synthetic_hash, synthetic_matches
+from tests.support.contracts.types import SupplierSetup
+from tests.support.framework.resources import release_application_test_resources
 
 
 @pytest.fixture

@@ -92,7 +92,7 @@ ruff check .
 ruff format --check .
 ruff check src/openscope/reporting --select D,ANN --config 'lint.pydocstyle.convention="google"'
 mypy src tests
-pytest tests/integration/contracts/test_xbrl_catalog_contracts.py tests/unit/reporting/test_xbrl_catalog.py tests/unit/architecture/test_reporting_boundaries.py
+pytest tests/integration/contracts/test_xbrl_catalog_contracts.py tests/unit/reporting/test_xbrl_catalog.py tests/integration/architecture/test_reporting_boundaries.py
 pytest --cov=openscope --cov-report=term-missing
 python scripts/audit_factors.py --check
 ```

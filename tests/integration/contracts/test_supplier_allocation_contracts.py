@@ -7,14 +7,17 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import assert_native_signature, historical_pickle_boundary
-from support_supplier_allocation import probe
 
 from openscope.infrastructure.persistence.sqlalchemy import (
     supplier_workflows as api__supplier_workflows,
 )
 from openscope.interfaces.api.schemas import supplier_allocation as allocation_schemas
 from openscope.suppliers.domain.allocation import stable_hash
+from tests.support.contracts.compatibility import (
+    assert_native_signature,
+    historical_pickle_boundary,
+)
+from tests.support.contracts.supplier_allocation import probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

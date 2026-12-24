@@ -6,10 +6,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_identity_contracts import probe
-from support_step13 import assert_native_signature, historical_pickle_boundary
 
 from openscope.interfaces.api.schemas import identity as identity_schemas
+from tests.support.contracts.compatibility import (
+    assert_native_signature,
+    historical_pickle_boundary,
+)
+from tests.support.contracts.identity_contracts import probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

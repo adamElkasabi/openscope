@@ -61,30 +61,32 @@ def main() -> None:
         print(Fernet.generate_key().decode())
         return
     settings = Settings.from_env()
-    database = db__database.Database(
+    with db__database.Database(
         settings.db_url,
         initialize=args.command == "migrate" or not settings.db_url.startswith("postgresql"),
-    )
-    if args.command == "migrate":
-        if database.engine.dialect.name == "postgresql":
-            install(database.engine)
-        database.backfill_supplier_history()
-        print("Schema migrated. Use a separate non-owner, NOBYPASSRLS application role.")
-    elif args.command == "provision":
-        first = getpass.getpass("Initial administrator password: ")
-        if first != getpass.getpass("Confirm password: "):
-            parser.error("Passwords do not match")
-        print(
-            "Workspace provisioned:",
-            provision(database, email=args.email, workspace=args.workspace, password=first),
-        )
-        print("Operator attests email ownership was verified out of band. Enroll MFA on sign-in.")
-    elif args.command == "scan-evidence":
-        from openscope.infrastructure.workers.scanning import scan_evidence
+    ) as database:
+        if args.command == "migrate":
+            if database.engine.dialect.name == "postgresql":
+                install(database.engine)
+            database.backfill_supplier_history()
+            print("Schema migrated. Use a separate non-owner, NOBYPASSRLS application role.")
+        elif args.command == "provision":
+            first = getpass.getpass("Initial administrator password: ")
+            if first != getpass.getpass("Confirm password: "):
+                parser.error("Passwords do not match")
+            print(
+                "Workspace provisioned:",
+                provision(database, email=args.email, workspace=args.workspace, password=first),
+            )
+            print(
+                "Operator attests email ownership was verified out of band. Enroll MFA on sign-in."
+            )
+        elif args.command == "scan-evidence":
+            from openscope.infrastructure.workers.scanning import scan_evidence
 
-        print(json.dumps(scan_evidence(database, settings, args.tenant, maximum=args.maximum)))
-    elif args.command == "deliver-mail":
-        print(json.dumps(deliver_mail(database, settings)))
+            print(json.dumps(scan_evidence(database, settings, args.tenant, maximum=args.maximum)))
+        elif args.command == "deliver-mail":
+            print(json.dumps(deliver_mail(database, settings)))
 
 
 if __name__ == "__main__":

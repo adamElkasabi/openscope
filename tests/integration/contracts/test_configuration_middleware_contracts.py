@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_middleware_contracts import probe
-from support_step13 import historical_pickle_boundary
+
+from tests.support.contracts.compatibility import historical_pickle_boundary
+from tests.support.contracts.middleware_contracts import probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(
@@ -24,7 +25,7 @@ def test_original_configuration_middleware_behavior(case: dict[str, Any]) -> Non
 
 @pytest.mark.parametrize("name", _BASELINE["metadata"])
 def test_original_constructor_signature_and_historical_class_pickle(name: str) -> None:
-    from support_step13 import assert_deleted_module, native_export
+    from tests.support.contracts.compatibility import assert_deleted_module, native_export
 
     module, attribute = name.split(".")
     model = native_export("openscope.api." + module, attribute)

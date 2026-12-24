@@ -5,15 +5,15 @@ from pathlib import Path
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from support_identity_contracts import settings
 
 from openscope.identity.application.models import FailureKind, IdentityConflict, IdentityFailure
 from openscope.infrastructure.persistence.sqlalchemy import database as db__database
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
 from openscope.infrastructure.persistence.sqlalchemy.identity_stores import (
-    IdentityStores as IdentityStores,
+    IdentityStores,
 )
 from openscope.interfaces.api.error_mapping import identity_errors
+from tests.support.contracts.identity_contracts import settings
 
 
 def test_scope_close_does_not_commit_and_rolls_back_outbox_together(tmp_path: Path) -> None:

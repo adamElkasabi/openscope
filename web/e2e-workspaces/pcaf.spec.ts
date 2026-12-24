@@ -1,4 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../e2e-support/fixtures';
+
+// The final assertion deliberately submits an invalid origination valuation.
+test.use({ expectedHttpErrors: [{ path: '/api/pcaf/portfolios', status: 422 }] });
 
 test('versioned PCAF methods, rejection, saved evidence and download work in browser', async ({
   page,

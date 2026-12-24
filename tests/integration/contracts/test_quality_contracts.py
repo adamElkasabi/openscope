@@ -10,7 +10,7 @@ import pytest
 from openscope.accounting.domain import quality
 from openscope.accounting.domain import quality as legacy__quality
 from openscope.accounting.domain.calculator import Calculator
-from openscope.accounting.domain.inventory import Inventory as Inventory
+from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import EmissionResult
 from openscope.factors.domain.models import EmissionFactor
 from openscope.infrastructure.datasets.factors import load_bundled_factors, load_factor_dataset

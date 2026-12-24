@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from openscope.bootstrap import create_app as create_app
+from openscope.bootstrap import create_app
 from openscope.infrastructure.persistence.pcaf_snapshots import SqlAlchemySnapshotStore
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
 from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
-from openscope.infrastructure.system.settings import Settings as Settings
+from openscope.infrastructure.system.settings import Settings
 from openscope.pcaf.application import snapshots
 from openscope.pcaf.schemas import v1, v2
 

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../e2e-support/fixtures';
 
 test('authenticator enrollment, recovery-code sign-in and revocation work in browsers', async ({
   page,

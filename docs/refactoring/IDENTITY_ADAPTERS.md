@@ -97,7 +97,7 @@ network/commit failure window or claims an external SMTP delivery test.
 - `tests/unit/identity/test_security_adapters.py` checks native availability failures,
   live keys/SMTP settings, UTF-8 error propagation, old patch seams, direct TOTP
   replay/recovery and absence of network calls during MFA.
-- `tests/unit/architecture/test_identity_adapter_boundaries.py` enforces inward
+- `tests/integration/architecture/test_identity_adapter_boundaries.py` enforces inward
   adapter imports, cold imports without API/HTTP/ORM and legacy delegation instead
   of copied implementations. Existing domain/application boundary checks remain;
   the policy-delegation check follows the two rules moved into the TOTP adapter.

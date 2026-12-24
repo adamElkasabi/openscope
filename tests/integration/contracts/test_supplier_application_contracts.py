@@ -6,10 +6,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import assert_native_signature
-from support_supplier_workflows import probe
 
 from openscope.interfaces.api.schemas import supplier_engagement as schemas
+from tests.support.contracts.compatibility import assert_native_signature
+from tests.support.contracts.supplier_workflows import probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

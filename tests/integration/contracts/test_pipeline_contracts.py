@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
 
 from openscope import classify as public
 from openscope.classify.application import classify_ledger as legacy__classify_ledger
@@ -23,6 +22,7 @@ from openscope.classify.application.ports import Classifier
 from openscope.classify.domain.memory import MemoryEntry, SupplierMemory
 from openscope.classify.domain.models import Classification, Decision, LedgerLine
 from openscope.classify.domain.rules import Rule, RuleSet
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/pipeline-before.json").read_text()

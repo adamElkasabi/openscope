@@ -123,7 +123,7 @@ The decompressed fixture SHA-256 is
   for effect order, denial paths, scoped conflicts and failure before/after commit.
 - `tests/integration/identity/test_store.py`: four real bridge tests, including atomic
   rollback of user/action/outbox/audit and explicit tenant selection.
-- `tests/unit/architecture/test_identity_boundaries.py`: 26 added application/import/
+- `tests/integration/architecture/test_identity_boundaries.py`: 26 added application/import/
   cold-import/router checks, without loosening the existing domain import allowlist.
 - The existing hardening suite moved **byte-for-byte** from
   `tests/test_identity_hardening.py` to `tests/integration/identity/test_hardening.py`.
@@ -145,7 +145,7 @@ ruff check .
 ruff format --check .
 ruff check src/openscope/identity src/openscope/api/identity_store.py src/openscope/api/identity_composition.py src/openscope/api/identity_errors.py --select D,ANN --config 'lint.pydocstyle.convention="google"'
 mypy src tests
-pytest tests/unit/identity tests/unit/architecture/test_identity_boundaries.py tests/integration/identity tests/integration/contracts/test_identity_policy_contracts.py tests/integration/contracts/test_identity_application_contracts.py tests/test_workspaces.py
+pytest tests/unit/identity tests/integration/architecture/test_identity_boundaries.py tests/integration/identity tests/integration/contracts/test_identity_policy_contracts.py tests/integration/contracts/test_identity_application_contracts.py tests/test_workspaces.py
 pytest --cov=openscope --cov-report=term-missing
 python scripts/audit_factors.py --check
 ```

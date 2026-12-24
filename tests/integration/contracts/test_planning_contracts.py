@@ -10,7 +10,6 @@ from typing import Any
 
 import pytest
 from pydantic import BaseModel, ValidationError
-from support_step13 import historical_pickle_boundary
 
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import EmissionResult
@@ -18,6 +17,7 @@ from openscope.infrastructure.serialization import planning_targets as targets__
 from openscope.planning.domain import models as pathway__models
 from openscope.planning.domain import pathways as pathway__pathways
 from openscope.planning.domain import targets as targets__targets
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _VERSION = f"{sys.version_info.major}.{sys.version_info.minor}"
 _BASELINE: dict[str, Any] = json.loads(

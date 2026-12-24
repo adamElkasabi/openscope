@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_service_contracts import service_probe
+
+from tests.support.contracts.service_contracts import service_probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

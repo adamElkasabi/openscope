@@ -9,12 +9,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
 
 from openscope.infrastructure.serialization.xbrl_validation import validate_instance
 from openscope.infrastructure.serialization.xbrl_xml import write_instance
 from openscope.reporting.domain.models import Disclosure, Framework, Row
 from openscope.reporting.domain.xbrl_facts import ExportFact, InstancePlan, plan_instance
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

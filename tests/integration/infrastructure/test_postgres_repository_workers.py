@@ -8,13 +8,13 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import select, text
 from sqlalchemy.engine import RowMapping
-from support_types import PostgresSetup
-from test_postgres_isolation import postgres as postgres
 
 from openscope.infrastructure.persistence.sqlalchemy import models as db
 from openscope.infrastructure.persistence.sqlalchemy import outbox, scanning
 from openscope.infrastructure.persistence.sqlalchemy.sessions import bind_tenant
 from openscope.infrastructure.persistence.sqlalchemy.suppliers import SupplierEvidenceRepository
+from tests.support.builders.postgres_isolation.postgres import postgres as postgres
+from tests.support.contracts.types import PostgresSetup
 
 pytestmark = pytest.mark.skipif(
     not os.environ.get("OPENSCOPE_TEST_POSTGRES_OWNER"),

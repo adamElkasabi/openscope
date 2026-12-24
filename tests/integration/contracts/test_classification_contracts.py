@@ -8,20 +8,19 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from support_step13 import historical_pickle_boundary
 
 from openscope import classify
-from openscope.classify.application.classify_ledger import classify_ledger as classify_ledger
-from openscope.classify.application.classify_ledger import summarise as summarise
+from openscope.classify.application.classify_ledger import classify_ledger, summarise
 from openscope.classify.domain import models
 from openscope.classify.domain import models as legacy_models__models
 from openscope.classify.domain.rules import Rule, RuleSet
 from openscope.infrastructure.datasets.classification_rules import load_default_rules
-from openscope.infrastructure.files.classification_ledger import read_ledger as read_ledger
+from openscope.infrastructure.files.classification_ledger import read_ledger
 from openscope.infrastructure.files.classification_rules import load_rule_csv, read_rule_rows
 from openscope.interfaces.library.rules import Rule as LegacyRule
 from openscope.interfaces.library.rules import RuleSet as LegacyRuleSet
 from openscope.shared.errors import OpenScopeError
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/classification-before.json").read_text()

@@ -98,7 +98,7 @@ inputs/expectations are intentional test dependencies, not raw logs.
   schema/signature/alias/pickle tests.
 - `tests/unit/identity/test_policies.py`: 42 independent policy and dependency-order
   tests using fake ports, including nonmutation and immutable results.
-- `tests/unit/architecture/test_identity_boundaries.py`: 26 owner/import/cold-import/
+- `tests/integration/architecture/test_identity_boundaries.py`: 26 owner/import/cold-import/
   delegation guards, with negative examples for HTTP, ORM, crypto implementations,
   ambient time and I/O.
 - Existing identity, workspace, supplier, PostgreSQL, reporting and browser assertions
@@ -118,7 +118,7 @@ ruff check .
 ruff format --check .
 ruff check src/openscope/identity --select D,ANN --config 'lint.pydocstyle.convention="google"'
 mypy src tests
-pytest tests/unit/identity tests/unit/architecture/test_identity_boundaries.py tests/integration/contracts/test_identity_policy_contracts.py tests/test_identity_hardening.py tests/test_workspaces.py
+pytest tests/unit/identity tests/integration/architecture/test_identity_boundaries.py tests/integration/contracts/test_identity_policy_contracts.py tests/test_identity_hardening.py tests/test_workspaces.py
 pytest --cov=openscope --cov-report=term-missing
 python scripts/audit_factors.py --check
 ```

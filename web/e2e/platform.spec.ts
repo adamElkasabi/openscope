@@ -1,4 +1,4 @@
-import { axeViolations, expect, PAGES, test } from './fixtures';
+import { axeViolations, expect, PAGES, test } from '../e2e-support/fixtures';
 
 test('public demo: deletes are blocked and security headers are sent', async ({ request }) => {
   const inventories = await (await request.get('/api/inventories')).json();

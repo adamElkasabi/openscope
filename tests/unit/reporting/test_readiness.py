@@ -5,7 +5,7 @@ import pytest
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import EmissionResult
 from openscope.factors.domain.models import FactorStatus
-from openscope.reporting.application.build_disclosure import build as build
+from openscope.reporting.application.build_disclosure import build
 from openscope.reporting.domain.basis import basis_of_preparation
 from openscope.reporting.domain.models import Framework, Period
 from openscope.reporting.domain.readiness import energy_checks, readiness_checks

@@ -8,18 +8,16 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_step13 import historical_pickle_boundary
 
 from openscope.accounting.domain import energy
 from openscope.accounting.domain import energy as legacy__energy
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import EmissionResult
-from openscope.infrastructure.serialization.disclosure import to_csv as to_csv
-from openscope.infrastructure.serialization.disclosure import to_json as to_json
-from openscope.infrastructure.serialization.disclosure import to_markdown as to_markdown
-from openscope.reporting.application.build_disclosure import build as build
-from openscope.reporting.domain.models import Period as Period
+from openscope.infrastructure.serialization.disclosure import to_csv, to_json, to_markdown
+from openscope.reporting.application.build_disclosure import build
+from openscope.reporting.domain.models import Period
 from openscope.shared.reporting import Scope
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/energy-before.json").read_text()

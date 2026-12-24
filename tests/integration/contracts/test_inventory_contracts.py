@@ -6,14 +6,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_assertions import assert_snapshot_equal
-from support_step13 import historical_pickle_boundary
 
 import openscope
 from openscope.accounting.domain import inventory as legacy__inventory
 from openscope.accounting.domain.inventory import Inventory
 from openscope.accounting.domain.models import EmissionResult
 from openscope.shared.reporting import Scope2Method
+from tests.support.contracts.assertions import assert_snapshot_equal
+from tests.support.contracts.compatibility import historical_pickle_boundary
 
 _BASELINE: dict[str, Any] = json.loads(
     (Path(__file__).parent / "fixtures/inventory-before.json").read_text()

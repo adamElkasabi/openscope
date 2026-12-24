@@ -6,10 +6,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_identity_adapters import crypto_probe, mail_probe
-from support_step13 import historical_pickle_boundary
 
 from openscope.infrastructure.security import passwords as auth__passwords
+from tests.support.contracts.compatibility import historical_pickle_boundary
+from tests.support.contracts.identity_adapters import crypto_probe, mail_probe
 
 _BASELINE: dict[str, Any] = json.loads(
     gzip.decompress(

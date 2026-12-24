@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import select
-from support_resources import release_application_test_resources
-from support_suppliers import build_setup, headers, invite, submission
-from support_types import SupplierSetup
 
 from openscope.infrastructure.persistence.sqlalchemy import models as db__models
 from openscope.infrastructure.persistence.sqlalchemy import sessions as db__sessions
-from openscope.infrastructure.security.identity_effects import decrypt as decrypt
-from openscope.infrastructure.workers.mail import deliver_mail as deliver_mail
+from openscope.infrastructure.security.identity_effects import decrypt
+from openscope.infrastructure.workers.mail import deliver_mail
+from tests.support.builders.suppliers import build_setup, headers, invite, submission
+from tests.support.contracts.types import SupplierSetup
+from tests.support.framework.resources import release_application_test_resources
 
 
 @pytest.fixture

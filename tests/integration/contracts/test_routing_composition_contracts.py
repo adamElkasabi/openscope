@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support_routing_contracts import canonical_probe
+
+from tests.support.contracts.routing_contracts import canonical_probe
 
 _BEFORE: dict[str, Any] = json.loads(
     gzip.decompress(

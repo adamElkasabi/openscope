@@ -1,7 +1,5 @@
 """Native use-case order/failure tests using only explicit fake consumed dependencies."""
 
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import Any, TypeVar, cast
 from unittest.mock import MagicMock, patch
@@ -11,7 +9,6 @@ import pytest
 from openscope.accounting.domain.calculator import BatchResult
 from openscope.classify.domain.memory import SupplierMemory
 from openscope.factors.domain.registry import FactorRegistry
-from openscope.infrastructure.files import workspace_uploads
 from openscope.workspace.application import classification, inventories, retention
 from openscope.workspace.application.errors import NotFound
 from openscope.workspace.application.ports import (
@@ -185,31 +182,6 @@ def test_missing_lookup_diagnostics_remain_transport_independent(kind: str) -> N
     assert str(caught.value) == (
         "Inventory 9 not found" if kind == "inventory" else "Classification run 9 not found"
     )
-
-
-@pytest.mark.parametrize("failed", [True, False])
-def test_temporary_upload_cleanup_retains_original_finally_on_parse_result_or_failure(
-    failed: bool,
-) -> None:
-    with TemporaryDirectory(dir="/var/tmp") as folder:
-        path = Path(folder) / "synthetic.csv"
-
-        def save(value: bytes) -> Path:
-            path.write_bytes(value)
-            return path
-
-        def read(value: Path) -> bytes:
-            assert value.read_bytes() == b"synthetic"
-            if failed:
-                raise RuntimeError("synthetic")
-            return b"parsed"
-
-        if failed:
-            with pytest.raises(RuntimeError, match="synthetic"):
-                workspace_uploads.read_csv(b"synthetic", save=save, read=read)
-        else:
-            assert workspace_uploads.read_csv(b"synthetic", save=save, read=read) == b"parsed"
-        assert not path.exists()
 
 
 @pytest.mark.parametrize("failure", ["none", "calculate", "stage", "commit"])
