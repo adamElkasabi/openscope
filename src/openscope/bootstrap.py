@@ -28,6 +28,7 @@ from openscope.interfaces.api.dependencies import (
 )
 from openscope.interfaces.api.error_mapping import register_handlers
 from openscope.interfaces.api.middleware.authentication import AuthMiddleware
+from openscope.interfaces.api.middleware.head import HeadToGetMiddleware
 from openscope.interfaces.api.middleware.protection import (
     SecurityHeadersMiddleware,
     WriteRateLimitMiddleware,
@@ -102,6 +103,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 allow_methods=["*"],
                 allow_headers=["*"],
             )
+        # Outermost middleware: probes and CDNs send HEAD, and neither FastAPI
+        # routes nor the SPA mount register it. Conversion to GET happens before
+        # routing, so auth/readiness behavior is identical and only the body is
+        # dropped.
+        app.add_middleware(HeadToGetMiddleware)
 
         register_handlers(app)
         get_session = session_dependency(database)

@@ -72,9 +72,11 @@ Passing engineering checks is not certification, a penetration test, full ESRS
 filing assurance, production SMTP delivery or malware-scanner effectiveness.
 
 The Step 15 npm audit was **not clean**: transitive development dependencies
-`css-what` (moderate) and `domutils` (high) remained reported. Do not describe the
-project as vulnerability-free or silently suppress audit findings. Registry
-results can change independently of this source tree.
+`css-what` (moderate) and `domutils` (high) were reported. The current lockfile resolves
+both (`css-what` 8.1.0, `domutils` 4.1.2) and `npm audit` reports no known
+vulnerabilities at the time of writing, but registry results change independently of this
+source tree. Re-run the audit rather than assuming a clean bill, and never suppress
+findings.
 
 No push, deployment or hosted CI run is implied by a local result. Attribute hosted
 results only to the exact commit/run that was inspected.

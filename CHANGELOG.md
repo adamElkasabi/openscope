@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — post-0.15.0 hardening
+
+### Changed
+- **HEAD requests are answered from the GET handler**, with the same status, headers and
+  content length but no body. Uptime probes and CDN health checks that use HEAD no longer
+  receive 405 on `/`, `/api/health`, `/api/meta` or any other read endpoint. Routing,
+  authentication, readiness gates and method-not-allowed responses behave exactly as they
+  do for GET.
+- Runtime and development dependencies declare compatible major upper bounds
+  (`pydantic>=2.6,<3`, `fastapi>=0.115,<1`, `sqlalchemy>=2.0,<3`, `psycopg>=3.2,<4`,
+  `pytest>=8,<10`, `mypy>=1.10,<3` and so on), so a new major release cannot silently
+  change an accepted environment. `cryptography` keeps its upstream lower-bound-only
+  guidance and `arelle-release` stays pinned to 2.48.1.
+- The frontend lockfile moves `css-what` to 8.1.0, `domutils` to 4.1.2 and their
+  transitive `entities` to 9.0.0, clearing the two development-only advisories recorded
+  for Step 15. Production dependencies were already unaffected.
+
 ## 0.15.0 — inventory XBRL and final refinement
 
 ### Added
