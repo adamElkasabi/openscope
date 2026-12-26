@@ -6,10 +6,17 @@ and an empty entire `src/` status (including untracked files). All data is synth
 The final fixture was independently captured and tested before extraction on Python
 3.11.18, 3.12.16 and 3.13.18; all three produced identical decompressed SHA-256:
 
-`584a6b89ddd88b5af42369e9cf0ec44f32ee752475bec78be61946c430e41cc7`
+`d2dbe7ffe91bfdfa9a906100e3699c8d0aa37cd2223fb084476b6be072aa68a9`
 
 `configuration-middleware-before.json.gz` contains **156 scenarios** plus **five
 historical constructor signatures/class pickles**, for 161 parametrized checks.
+
+**Post-0.15.0 delta (deliberate, not a re-capture).** The four assembled-stack cases now
+list the new outermost `HeadToGetMiddleware`, which answers HEAD from the GET handler. The
+expected order lists, response status, headers and body digests were re-verified; only the
+four `order` arrays changed and every response expectation is byte-identical to the
+original capture. No other case was touched, and nothing was regenerated from the current
+production code.
 
 - Environment defaults, strict `== "1"` booleans, paths/duplicates/whitespace,
   filesystem-read and error precedence, optional example-rule addition/idempotence.

@@ -12,6 +12,7 @@ from openscope.interfaces.api.middleware.authentication import (
     AuthMiddleware,
 )
 from openscope.interfaces.api.middleware.evidence import EvidenceBodyLimit
+from openscope.interfaces.api.middleware.head import HeadToGetMiddleware
 from openscope.interfaces.api.middleware.protection import (
     SecurityHeadersMiddleware,
     WriteRateLimitMiddleware,
@@ -159,3 +160,72 @@ def test_evidence_limit_provider_is_lazy_and_live_for_each_consumed_chunk() -> N
         "http.response.start",
         "http.response.body",
     ]
+
+
+def head_scope(method: str = "HEAD", path: str = "/api/health") -> dict[str, Any]:
+    return {
+        "type": "http",
+        "method": method,
+        "path": path,
+        "root_path": "",
+        "scheme": "https",
+        "server": ("native.test", 443),
+        "client": ("native", 1),
+        "query_string": b"",
+        "headers": [],
+    }
+
+
+@pytest.mark.parametrize("method", ["GET", "HEAD"])
+def test_head_is_dispatched_as_get_and_keeps_start_headers_without_a_body(
+    method: str,
+) -> None:
+    seen = []
+    messages = []
+
+    async def app(scope: Any, receive: Any, send: Any) -> None:
+        seen.append(scope["method"])
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 200,
+                "headers": [(b"content-length", b"7"), (b"content-type", b"text/plain")],
+            }
+        )
+        await send({"type": "http.response.body", "body": b"chunk-", "more_body": True})
+        await send({"type": "http.response.body", "body": b"end"})
+
+    async def receive() -> Any:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message: Any) -> None:
+        messages.append(message)
+
+    asyncio.run(HeadToGetMiddleware(app)(head_scope(method), receive, send))
+    assert seen == ["GET"]
+    start = messages[0]
+    assert start["status"] == 200
+    assert (b"content-length", b"7") in start["headers"]
+    bodies = [m for m in messages if m["type"] == "http.response.body"]
+    if method == "HEAD":
+        assert bodies == [{"type": "http.response.body", "body": b"", "more_body": False}]
+    else:  # GET keeps the original streaming chunks unchanged
+        assert [b["body"] for b in bodies] == [b"chunk-", b"end"]
+
+
+def test_head_middleware_leaves_other_methods_and_non_http_scopes_untouched() -> None:
+    seen = []
+
+    async def app(scope: Any, receive: Any, send: Any) -> None:
+        seen.append(scope["type"] + ":" + str(scope.get("method", "")))
+
+    async def receive() -> Any:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message: Any) -> None:
+        raise AssertionError(message)
+
+    middleware = HeadToGetMiddleware(app)
+    asyncio.run(middleware(head_scope("POST", "/api/demo"), receive, send))
+    asyncio.run(middleware({"type": "websocket"}, receive, send))
+    assert seen == ["http:POST", "websocket:"]

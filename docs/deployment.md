@@ -55,6 +55,9 @@ separate `NOBYPASSRLS` runtime role and RLS verification. Authentication is on b
 do not serve with a database owner/bypass role. All settings are listed in
 [`infrastructure/system/settings.py`](../src/openscope/infrastructure/system/settings.py).
 
+`GET` and `HEAD` on `/api/health` both return the same status and headers (`HEAD` with no
+body), so platform health checks and uptime monitors work with either method.
+
 The container starts uvicorn with `--proxy-headers --forwarded-allow-ips='*'` because
 hosting platforms terminate TLS in front of it, and the per-visitor demo limits and
 throttles read the resolved client address. That trust is only safe behind such a proxy:

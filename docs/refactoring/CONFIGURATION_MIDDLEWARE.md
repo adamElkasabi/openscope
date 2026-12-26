@@ -105,6 +105,11 @@ All produced the same decompressed SHA-256:
 
 `584a6b89ddd88b5af42369e9cf0ec44f32ee752475bec78be61946c430e41cc7`
 
+That hash identifies the original capture. The fixture now also carries the
+`HeadToGetMiddleware` entry added after 0.15.0 (decompressed SHA-256
+`d2dbe7ffe91bfdfa9a906100e3699c8d0aa37cd2223fb084476b6be072aa68a9`); only the four assembled-stack order lists changed and every response
+expectation was re-verified as byte-identical.
+
 `integration/contracts/fixtures/configuration-middleware-before.json.gz` freezes
 **156 scenarios plus five historical constructor signatures/class pickles**.
 It preserves configuration/read/error order, full ordered response headers and
