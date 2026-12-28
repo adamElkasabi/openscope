@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased — post-0.15.0 hardening
+## Unreleased — assurance pack, slice 1
+
+### Added
+- **Closed reporting periods with restatements and an auditor role.**
+  `POST /api/periods/{year}/lock` (administrators only, once per year),
+  `GET /api/periods` (any authenticated read role) and an optional
+  `restatement_reason` on `POST /api/inventories`. Deleting an inventory in a closed year
+  returns 409, and creating one there requires a stated reason that is recorded against the
+  inventory it supersedes. Locks and restatements are append-only, guarded in the ORM
+  session, by PostgreSQL restrictive policies, and by the absence of any update/delete use
+  case. The role vocabulary gains `auditor`, which is read-only like `viewer`. See
+  [docs/ASSURANCE_PACK.md](docs/ASSURANCE_PACK.md) and
+  [docs/COMPETITIVE_GAPS.md](docs/COMPETITIVE_GAPS.md).
 
 ### Changed
 - **HEAD requests are answered from the GET handler**, with the same status, headers and

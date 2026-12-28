@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from openscope.accounting.domain.energy import GridMix
 from openscope.infrastructure.persistence.sqlalchemy import models as db
+from openscope.interfaces.api.schemas import assurance as assurance_schemas
 from openscope.interfaces.api.schemas import classification as classification_schemas
 from openscope.interfaces.api.schemas import factors as factors_schemas
 from openscope.interfaces.api.schemas import inventory as inventory_schemas
@@ -17,6 +18,7 @@ from openscope.interfaces.api.schemas import workspace as workspace_schemas
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import Scenario
 from openscope.reporting.domain.models import Disclosure
+from openscope.workspace.application.ports import PeriodLockRow
 
 
 class CatalogOperations(Protocol):
@@ -154,6 +156,45 @@ class DemoOperations(Protocol):
         ...
 
 
+class AssuranceOperations(Protocol):
+    """Only closure and restatement operations consumed by native feature routes."""
+
+    def periods_out(self, session: Session) -> assurance_schemas.PeriodsOut:
+        """Expose the existing periods projection."""
+        ...
+
+    def lock_period(
+        self, session: Session, *, year: int, actor: str, note: str = ""
+    ) -> db.PeriodLock:
+        """Expose the existing period closure transport operation."""
+        ...
+
+    def lock_out(self, row: PeriodLockRow) -> assurance_schemas.PeriodLockOut:
+        """Expose the existing lock projection."""
+        ...
+
+    def is_locked(self, session: Session, year: int | None) -> bool:
+        """Expose the existing closure query."""
+        ...
+
+    def previous_inventory(self, session: Session, year: int) -> int | None:
+        """Expose the existing superseded-inventory query."""
+        ...
+
+    def restate(
+        self,
+        session: Session,
+        *,
+        year: int,
+        original: int | None,
+        replacement: int,
+        reason: str,
+        actor: str,
+    ) -> db.Restatement:
+        """Expose the existing restatement transport operation."""
+        ...
+
+
 class WorkspaceService(Protocol):
     """Feature handles consumed by routes; implementations are assembled outward."""
 
@@ -175,6 +216,11 @@ class WorkspaceService(Protocol):
     @property
     def reporting(self) -> ReportingOperations:
         """Return the consumed reporting feature handle."""
+        ...
+
+    @property
+    def assurance(self) -> AssuranceOperations:
+        """Return the consumed assurance feature handle."""
         ...
 
     @property

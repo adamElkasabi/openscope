@@ -441,6 +441,18 @@
               }
             ],
             "title": "Reporting Year"
+          },
+          "restatement_reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restatement Reason"
           }
         },
         "required": [
@@ -2807,6 +2819,74 @@
         "title": "PathwayOut",
         "type": "object"
       },
+      "PeriodLockIn": {
+        "description": "Input for closing one reporting year.",
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "PeriodLockIn",
+        "type": "object"
+      },
+      "PeriodLockOut": {
+        "description": "A closed reporting year and the operator who closed it.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "actor",
+          "note",
+          "created_at"
+        ],
+        "title": "PeriodLockOut",
+        "type": "object"
+      },
+      "PeriodsOut": {
+        "description": "Every closure and restatement the tenant has on record.",
+        "properties": {
+          "locks": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodLockOut"
+            },
+            "title": "Locks",
+            "type": "array"
+          },
+          "restatements": {
+            "items": {
+              "$ref": "#/components/schemas/RestatementOut"
+            },
+            "title": "Restatements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locks",
+          "restatements"
+        ],
+        "title": "PeriodsOut",
+        "type": "object"
+      },
       "Physical": {
         "additionalProperties": false,
         "properties": {
@@ -3041,6 +3121,53 @@
           "new_password"
         ],
         "title": "ResetIn",
+        "type": "object"
+      },
+      "RestatementOut": {
+        "description": "A recorded replacement of an inventory inside a closed year.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "original_inventory_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Inventory Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "replacement_inventory_id": {
+            "title": "Replacement Inventory Id",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "original_inventory_id",
+          "replacement_inventory_id",
+          "reason",
+          "actor",
+          "created_at"
+        ],
+        "title": "RestatementOut",
         "type": "object"
       },
       "Reverse": {
@@ -7454,6 +7581,86 @@
         "summary": "Pcaf Templates",
         "tags": [
           "PCAF"
+        ]
+      }
+    },
+    "/api/periods": {
+      "get": {
+        "operationId": "list_periods_api_periods_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Periods",
+        "tags": [
+          "assurance"
+        ]
+      }
+    },
+    "/api/periods/{year}/lock": {
+      "post": {
+        "operationId": "lock_period_api_periods__year__lock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PeriodLockIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodLockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lock Period",
+        "tags": [
+          "assurance"
         ]
       }
     },

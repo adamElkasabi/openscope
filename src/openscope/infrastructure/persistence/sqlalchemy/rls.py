@@ -24,6 +24,8 @@ TENANT_TABLES = (
     "supplier_inventory_states",
     "supplier_inventory_links",
     "security_events",
+    "period_locks",
+    "restatements",
 )
 
 
@@ -50,7 +52,13 @@ def install(engine: Engine) -> None:
                     "FOR ALL USING (true) WITH CHECK (true)"
                 )
             )
-        for table in ("pcaf_valuation_locks", "supplier_events", "supplier_inventory_links"):
+        for table in (
+            "pcaf_valuation_locks",
+            "supplier_events",
+            "supplier_inventory_links",
+            "period_locks",
+            "restatements",
+        ):
             for operation in ("UPDATE", "DELETE"):
                 policy = f"immutable_{operation.lower()}"
                 conn.execute(text(f"DROP POLICY IF EXISTS {policy} ON {table}"))
@@ -96,6 +104,7 @@ def install(engine: Engine) -> None:
             ("supplier_inventory_links", "inventories", "root_id"),
             ("supplier_inventory_links", "inventories", "parent_id"),
             ("supplier_inventory_links", "supplier_events", "event_id"),
+            ("restatements", "inventories", "replacement_inventory_id"),
         ):
             constraint = (
                 f"{child}_tenant_parent"

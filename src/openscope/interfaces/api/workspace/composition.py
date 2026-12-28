@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from openscope.infrastructure.system.settings import Settings
+from openscope.interfaces.api.workspace.assurance import Assurance
 from openscope.interfaces.api.workspace.catalog import Catalog
 from openscope.interfaces.api.workspace.classification import Classification
 from openscope.interfaces.api.workspace.demo import Demo
@@ -20,6 +21,7 @@ class Workspace:
     classification: Classification
     reporting: Reporting
     demo: Demo
+    assurance: Assurance
     retention: Retention
 
 
@@ -31,4 +33,12 @@ def create_workspace(settings: Settings) -> Workspace:
     inventories = Inventories(catalog, retention)
     classification = Classification(catalog, inventories, retention)
     demo.bind(inventories, classification)
-    return Workspace(catalog, inventories, classification, Reporting(inventories), demo, retention)
+    return Workspace(
+        catalog,
+        inventories,
+        classification,
+        Reporting(inventories),
+        demo,
+        Assurance(),
+        retention,
+    )

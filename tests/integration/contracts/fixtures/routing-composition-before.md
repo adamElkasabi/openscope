@@ -11,8 +11,16 @@ decompressed SHA-256:
 
 The immutable `routing-composition-before.json.gz` contains **51 references**:
 
-- Entire OpenAPI document (61 paths), not a subset of schemas or only a hash.
-- Ordered **68 registered HTTP operations** (67 distinct handler functions, because
+**Post-0.15.0 delta (deliberate, not a re-capture).** The assurance pack adds two routes
+(`GET /api/periods`, `POST /api/periods/{year}/lock`), four request/response schemas and
+one optional `restatement_reason` form field on `POST /api/inventories`. Only those
+additions were applied: the OpenAPI `paths`/`components` subtrees gained the new entries
+and the ordered route layout grew from 68 to 70 operations. Every other case in the
+fixture, including all 49 request scenarios and their headers/bodies, is byte-identical
+to the original pre-12c capture.
+
+- Entire OpenAPI document (63 paths), not a subset of schemas or only a hash.
+- Ordered **70 registered HTTP operations** (67 distinct handler functions, because
   XBRL export has two decorators): paths, endpoint names, methods, status, tags,
   descriptions, operation IDs, serialization flags and recursive dependency names,
   cache/scopes/order. Callable module/qualnames are deliberately not frozen because

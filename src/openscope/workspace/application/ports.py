@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any, Protocol
 
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
@@ -274,4 +275,102 @@ class RetentionConfiguration(Protocol):
     @property
     def demo_max_uploads(self) -> int:
         """Read the cap only after the public-demo guard succeeds."""
+        ...
+
+
+class PeriodLockRow(Protocol):
+    """Read the immutable evidence that one reporting year is closed."""
+
+    @property
+    def year(self) -> int:
+        """Locked reporting year."""
+        ...
+
+    @property
+    def actor(self) -> str:
+        """Operator who closed the year."""
+        ...
+
+    @property
+    def note(self) -> str:
+        """Reason recorded when the year was closed."""
+        ...
+
+    @property
+    def created_at(self) -> datetime:
+        """Moment the year was closed."""
+        ...
+
+
+class RestatementRow(Protocol):
+    """Read an immutable replacement of a locked-year inventory."""
+
+    @property
+    def year(self) -> int:
+        """Restated reporting year."""
+        ...
+
+    @property
+    def original_inventory_id(self) -> int | None:
+        """Inventory the restatement supersedes, when one existed."""
+        ...
+
+    @property
+    def replacement_inventory_id(self) -> int:
+        """Inventory created by the restatement."""
+        ...
+
+    @property
+    def reason(self) -> str:
+        """Stated reason for the restatement."""
+        ...
+
+    @property
+    def actor(self) -> str:
+        """Operator who recorded the restatement."""
+        ...
+
+    @property
+    def created_at(self) -> datetime:
+        """Moment the restatement was recorded."""
+        ...
+
+
+class AssuranceStore(Protocol):
+    """Persist period locks and restatements; the workflow owns the explicit commit."""
+
+    def locked_year(self, year: int) -> PeriodLockRow | None:
+        """Return the lock for one year, when the year is closed."""
+        ...
+
+    def locks(self) -> Sequence[PeriodLockRow]:
+        """Return every lock in the tenant, ordered by year."""
+        ...
+
+    def restatements(self) -> Sequence[RestatementRow]:
+        """Return every restatement in the tenant, ordered by id."""
+        ...
+
+    def latest_inventory_id(self, year: int) -> int | None:
+        """Return the newest inventory for one reporting year, when it exists."""
+        ...
+
+    def lock(self, *, year: int, actor: str, note: str) -> PeriodLockRow:
+        """Stage a new lock without committing."""
+        ...
+
+    def record_restatement(
+        self,
+        *,
+        year: int,
+        original: int | None,
+        replacement: int,
+        reason: str,
+        actor: str,
+    ) -> RestatementRow:
+        """Stage a new restatement without committing."""
+        ...
+
+    def commit(self) -> None:
+        """Commit at the existing workflow boundary."""
         ...

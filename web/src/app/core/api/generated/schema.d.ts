@@ -794,6 +794,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Periods */
+        get: operations["list_periods_api_periods_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/periods/{year}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock Period */
+        post: operations["lock_period_api_periods__year__lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/supplier-portal/evidence": {
         parameters: {
             query?: never;
@@ -1238,6 +1272,8 @@ export interface components {
             name: string;
             /** Reporting Year */
             reporting_year?: number | null;
+            /** Restatement Reason */
+            restatement_reason?: string | null;
         };
         /** Body_create_run_api_classification_runs_post */
         Body_create_run_api_classification_runs_post: {
@@ -2021,6 +2057,44 @@ export interface components {
             /** Years */
             years: number[];
         };
+        /**
+         * PeriodLockIn
+         * @description Input for closing one reporting year.
+         */
+        PeriodLockIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /**
+         * PeriodLockOut
+         * @description A closed reporting year and the operator who closed it.
+         */
+        PeriodLockOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Note */
+            note: string;
+            /** Year */
+            year: number;
+        };
+        /**
+         * PeriodsOut
+         * @description Every closure and restatement the tenant has on record.
+         */
+        PeriodsOut: {
+            /** Locks */
+            locks: components["schemas"]["PeriodLockOut"][];
+            /** Restatements */
+            restatements: components["schemas"]["RestatementOut"][];
+        };
         /** Physical */
         Physical: {
             /** Activities */
@@ -2100,6 +2174,27 @@ export interface components {
             token: string;
             /** Totp Code */
             totp_code?: string | null;
+        };
+        /**
+         * RestatementOut
+         * @description A recorded replacement of an inventory inside a closed year.
+         */
+        RestatementOut: {
+            /** Actor */
+            actor: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Original Inventory Id */
+            original_inventory_id: number | null;
+            /** Reason */
+            reason: string;
+            /** Replacement Inventory Id */
+            replacement_inventory_id: number;
+            /** Year */
+            year: number;
         };
         /** Reverse */
         Reverse: {
@@ -4207,6 +4302,61 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    list_periods_api_periods_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodsOut"];
+                };
+            };
+        };
+    };
+    lock_period_api_periods__year__lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PeriodLockIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodLockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
