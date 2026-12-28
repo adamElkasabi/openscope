@@ -31,9 +31,13 @@ to the original pre-12c capture.
 - All four original global exception mappings, and SPA root/nested/static/API-prefix/
   traversal handling using synthetic files outside/inside its static root.
 
-Only truly nondeterministic values are normalized: the logout cookie's expiration
-**date value only**, filesystem mtime/etag headers, and the generated CSV tempfile
-basename already normalized by older references. Cookie attributes and all other
+Only truly nondeterministic or framework-dependent values are normalized: the logout
+cookie's expiration **date value only**, filesystem mtime/etag headers, the generated CSV
+tempfile basename already normalized by older references, and the 405 `allow` header,
+which is compared as the sorted set of **written** methods. HEAD is answered from the GET
+handler by design (see the head-to-get middleware), and FastAPI versions disagree about
+whether to advertise HEAD in `allow`; the fixture records the written methods, not the
+framework's current opinion. Cookie attributes and all other
 ordered headers, status, body fields and binary body length/SHA-256 remain checked.
 
 The preliminary pre-edit probe was corrected to traverse FastAPI's lazy included
