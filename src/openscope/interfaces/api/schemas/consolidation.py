@@ -50,6 +50,25 @@ class DuplicateOut(BaseModel):
     tco2e: float
 
 
+class EliminationOut(BaseModel):
+    """An activity bought from another registered entity of the same group."""
+
+    activity_id: str
+    supplier: str
+    counterparty_code: str
+    entity_code: str | None
+    tco2e: float
+    scope: int
+
+
+class EntityTotalOut(BaseModel):
+    """One entity's own tonnage and the tonnage of its whole subtree."""
+
+    code: str
+    own_tco2e: float
+    subtree_tco2e: float
+
+
 class ConsolidationOut(BaseModel):
     """One year's group roll-up, including what could not be rolled up."""
 
@@ -62,4 +81,8 @@ class ConsolidationOut(BaseModel):
     unmapped_tco2e: float
     duplicates: list[DuplicateOut]
     duplicate_tco2e: float
+    eliminations: list[EliminationOut]
+    eliminated_tco2e: float
+    group_tco2e: float
+    hierarchy: list[EntityTotalOut]
     inventory_ids: list[int]

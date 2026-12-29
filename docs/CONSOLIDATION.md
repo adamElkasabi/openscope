@@ -1,8 +1,9 @@
-# Group consolidation, slice 1: entities and a year's roll-up
+# Group consolidation: entities, a year's roll-up, hierarchy and elimination
 
-A group files one number from several inventories. This slice gives the workspace a registry
-of reporting entities and a roll-up of one year that refuses to hide the two things that
-make a consolidated number wrong: sites nobody mapped, and the same activity filed twice.
+A group files one number from several inventories. This feature gives the workspace a
+registry of reporting entities, a roll-up of one year that refuses to hide the things that
+make a consolidated number wrong — sites nobody mapped, the same activity filed twice, and
+purchases the group made from itself — and a hierarchy total per parent entity.
 
 The ranked context is in [competitive gaps](COMPETITIVE_GAPS.md); period closure,
 restatements and per-figure evidence are in the [assurance pack](ASSURANCE_PACK.md).
@@ -46,12 +47,29 @@ the whole mapping: no separate mapping table, no per-inventory overrides.
 | `unmapped_tco2e` | how much of the total could not be attributed to an entity |
 | `duplicates` | activity ids filed in more than one inventory of the same year, with the inventories |
 | `duplicate_tco2e` | the value at risk from those duplicates |
+| `eliminations` | Scope 3 lines bought from another registered entity, with buyer and counterparty |
+| `eliminated_tco2e` | the intercompany tonnage removed from the group figure |
+| `group_tco2e` | **the reported group figure**: `total_tco2e` minus `eliminated_tco2e` |
+| `hierarchy` | per entity: `own_tco2e`, and `subtree_tco2e` including every descendant |
 | `inventory_ids` | every inventory the roll-up consumed |
 
 **Scope 2 is never added twice.** Where one inventory has both a location-based and a
 market-based line for the same site, only the market-based line counts — the same rule the
 single-inventory total uses. This is why `total_tco2e` equals the inventory total rather than
 the naive sum of every line.
+
+**Hierarchy totals add up the tree.** `parent_code` is walked to produce `subtree_tco2e`, so a
+holding that owns no activities of its own reports `own_tco2e: 0` and the full group figure as
+its subtree. The walk is cycle-safe even if a cycle ever reached the registry.
+
+**Intercompany purchases are eliminated from the group figure.** A **Scope 3** line whose
+supplier matches another registered entity — by code or by name, case-insensitively — is an
+internal transaction: the seller's emissions are already inside the group, so counting the
+buyer's purchase too would double count. Those lines appear in `eliminations` with the buyer
+(`entity_code`, `null` when the buyer's site maps to no entity) and the counterparty, and are
+subtracted into `group_tco2e`. Scope 1 and 2 lines are never eliminated: that combustion is
+physical consumption inside the boundary, whichever group company sold the fuel. A purchase
+from the buying entity itself is treated as a mapping error and left in the total.
 
 **Duplicates are reported, not removed.** Two inventories in the same year that carry the
 same `activity_id` are a double-count risk; the roll-up keeps them in the total and lists
@@ -60,11 +78,11 @@ decision about which filing wins, and that decision belongs to a person.
 
 ## What this is not
 
-- **No intercompany elimination.** Eliminating an intercompany sale needs counterpart
-  transactions keyed to a customer/supplier entity; activity rows carry a supplier *name* only.
-- **No hierarchy arithmetic.** `parent_code` is recorded and validated, but totals are not
-  aggregated up the tree: `by_entity` is per registered code, so a parent entity with no
-  activities of its own reports `0`.
+- **No elimination of sold emissions.** Elimination is driven by the buyer's `supplier`
+  string. There is no revenue/quantity matching against the seller's Scope 1/2, and no
+  elimination journal, so the seller's lines stay in the group figure as filed.
+- **No counterparty registry beyond entities.** Supplier names that do not match a registered
+  entity code or name are not eliminated, even if they are group companies.
 - **No base-year policy.** [Recalculation](ASSURANCE_PACK.md) re-runs one inventory at a time;
   a "restate every year back to the base year" run does not exist.
 - **No entity lifecycle.** No rename, merge, split or deactivation beyond `active_*_year`;
@@ -75,11 +93,14 @@ decision about which filing wins, and that decision belongs to a person.
 
 - `tests/unit/workspace/test_consolidation_rules.py` — code case-uniqueness, parent kind and
   existence, malformed codes, inverted year bounds, active-year filtering, unmapped and blank
-  sites, duplicate detection, and the Scope 2 rule.
+  sites, duplicate detection, the Scope 2 rule, hierarchy sums through grandchildren, and
+  elimination (name and code matching, Scope 1/2 left alone, self-purchases and unknown
+  suppliers left alone, buyer without an entity).
 - `tests/integration/interfaces/api/test_consolidation_http.py` — registration, 409s for the
   three refusal reasons, listing order, a real demo ledger rolled up (entity totals, unmapped
   `(no site)`/`Fleet`, scope totals summing to the total), duplicates appearing when the same
-  ledger is filed twice, and an empty year.
+  ledger is filed twice, hierarchy totals, intercompany elimination against the group hauler
+  (mapped and unmapped buyers), and an empty year.
 
 The entity table is RLS-covered like every other tenant table (18 in total), so a
 consolidation can only ever see its own tenant's entities and inventories.

@@ -75,12 +75,15 @@ class FakeLine:
     result: dict[str, Any] = field(init=False)
     activity: dict[str, Any] = field(init=False)
 
+    supplier: str = ""
+
     def __post_init__(self) -> None:
         self.result = {
             "activity_id": self.activity_id,
             "scope": self.scope,
             "co2e_kg": self.co2e_kg,
             "site": self.site,
+            "supplier": self.supplier,
         }
         self.activity = {"activity_id": self.activity_id, "site": self.site}
 
@@ -96,8 +99,10 @@ class FakeInventory:
     errors: list[dict[str, Any]] = field(default_factory=list)
 
 
-def _line(activity_id: str, scope: int, kg: float, site: str | None) -> FakeLine:
-    return FakeLine(activity_id=activity_id, scope=scope, co2e_kg=kg, site=site)
+def _line(
+    activity_id: str, scope: int, kg: float, site: str | None, supplier: str = ""
+) -> FakeLine:
+    return FakeLine(activity_id=activity_id, scope=scope, co2e_kg=kg, site=site, supplier=supplier)
 
 
 def test_entity_codes_are_unique_regardless_of_case() -> None:
@@ -208,3 +213,89 @@ def test_lines_without_a_site_are_kept_visible() -> None:
     )
     assert rolled.unmapped_sites == ("(no site)",)
     assert rolled.total_tco2e == 1
+
+
+def test_a_parent_reports_its_own_activities_plus_everything_below() -> None:
+    entities = [
+        FakeEntity(code="HOLD", name="Holdings"),
+        FakeEntity(code="DE01", name="Berlin", parent_code="HOLD"),
+        FakeEntity(code="DE01-PLANT", name="Berlin plant", parent_code="DE01"),
+    ]
+    inventories = [
+        FakeInventory(
+            id=1,
+            lines=[
+                _line("A", 1, 1_000_000, "HOLD"),
+                _line("B", 2, 2_000_000, "DE01"),
+                _line("C", 3, 500_000, "DE01-PLANT"),
+            ],
+        )
+    ]
+    rolled = consolidation.consolidate(entities, inventories, 2025)
+    totals = {row.code: (row.own_tco2e, row.subtree_tco2e) for row in rolled.hierarchy}
+    assert totals == {"DE01": (2_000, 2_500), "DE01-PLANT": (500, 500), "HOLD": (1_000, 3_500)}
+    assert rolled.total_tco2e == 3_500
+
+
+def test_a_purchase_from_a_group_entity_is_eliminated_from_the_group_total() -> None:
+    entities = [
+        FakeEntity(code="SUP", name="Green Supplier Ltd"),
+        FakeEntity(code="BUY", name="Buyer"),
+    ]
+    supplier_line = _line("A", 3, 250_000, "BUY", supplier="green supplier ltd")
+    inventories = [FakeInventory(id=1, lines=[supplier_line, _line("B", 1, 750_000, "BUY")])]
+    rolled = consolidation.consolidate(entities, inventories, 2025)
+    assert rolled.total_tco2e == 1_000  # gross: always agrees with the lines
+    assert rolled.eliminated_tco2e == 250
+    assert rolled.group_tco2e == 750
+    assert len(rolled.eliminations) == 1
+    elimination = rolled.eliminations[0]
+    assert elimination.counterparty_code == "SUP"
+    assert elimination.entity_code == "BUY"
+    assert elimination.scope == 3
+
+
+def test_scope_one_and_two_lines_from_a_group_supplier_stay_in_the_total() -> None:
+    entities = [
+        FakeEntity(code="SUP", name="Green Supplier Ltd"),
+        FakeEntity(code="BUY", name="Buyer"),
+    ]
+    inventories = [
+        FakeInventory(
+            id=1,
+            lines=[
+                _line("A", 1, 100_000, "BUY", supplier="Green Supplier Ltd"),
+                _line("B", 2, 100_000, "BUY", supplier="Green Supplier Ltd"),
+            ],
+        )
+    ]
+    rolled = consolidation.consolidate(entities, inventories, 2025)
+    assert rolled.eliminations == ()
+    assert rolled.group_tco2e == rolled.total_tco2e == 200
+
+
+def test_unknown_suppliers_and_self_purchases_are_not_eliminated() -> None:
+    entities = [FakeEntity(code="BUY", name="Buyer")]
+    inventories = [
+        FakeInventory(
+            id=1,
+            lines=[
+                _line("A", 3, 100_000, "BUY", supplier="Someone Else Ltd"),
+                _line("B", 3, 100_000, "BUY", supplier="BUY"),
+            ],
+        )
+    ]
+    rolled = consolidation.consolidate(entities, inventories, 2025)
+    assert rolled.eliminations == ()
+    assert rolled.eliminated_tco2e == 0
+    assert rolled.group_tco2e == rolled.total_tco2e == 200
+
+
+def test_an_intercompany_purchase_still_eliminates_when_the_buyer_has_no_entity() -> None:
+    entities = [FakeEntity(code="SUP", name="Green Supplier Ltd")]
+    inventories = [
+        FakeInventory(id=1, lines=[_line("A", 3, 100_000, "", supplier="Green Supplier Ltd")])
+    ]
+    rolled = consolidation.consolidate(entities, inventories, 2025)
+    assert rolled.eliminations[0].entity_code is None
+    assert rolled.group_tco2e == 0

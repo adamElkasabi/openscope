@@ -81,5 +81,26 @@ class Consolidation:
                 for row in rolled.duplicates
             ],
             duplicate_tco2e=rolled.duplicate_tco2e,
+            eliminations=[
+                consolidation_schemas.EliminationOut(
+                    activity_id=row.activity_id,
+                    supplier=row.supplier,
+                    counterparty_code=row.counterparty_code,
+                    entity_code=row.entity_code,
+                    tco2e=row.tco2e,
+                    scope=row.scope,
+                )
+                for row in rolled.eliminations
+            ],
+            eliminated_tco2e=rolled.eliminated_tco2e,
+            group_tco2e=rolled.group_tco2e,
+            hierarchy=[
+                consolidation_schemas.EntityTotalOut(
+                    code=row.code,
+                    own_tco2e=row.own_tco2e,
+                    subtree_tco2e=row.subtree_tco2e,
+                )
+                for row in rolled.hierarchy
+            ],
             inventory_ids=list(rolled.inventory_ids),
         )

@@ -998,6 +998,28 @@
             "title": "Duplicates",
             "type": "array"
           },
+          "eliminated_tco2e": {
+            "title": "Eliminated Tco2E",
+            "type": "number"
+          },
+          "eliminations": {
+            "items": {
+              "$ref": "#/components/schemas/EliminationOut"
+            },
+            "title": "Eliminations",
+            "type": "array"
+          },
+          "group_tco2e": {
+            "title": "Group Tco2E",
+            "type": "number"
+          },
+          "hierarchy": {
+            "items": {
+              "$ref": "#/components/schemas/EntityTotalOut"
+            },
+            "title": "Hierarchy",
+            "type": "array"
+          },
           "inventory_ids": {
             "items": {
               "type": "integer"
@@ -1042,6 +1064,10 @@
           "unmapped_tco2e",
           "duplicates",
           "duplicate_tco2e",
+          "eliminations",
+          "eliminated_tco2e",
+          "group_tco2e",
+          "hierarchy",
           "inventory_ids"
         ],
         "title": "ConsolidationOut",
@@ -1447,6 +1473,52 @@
         "title": "Economic",
         "type": "object"
       },
+      "EliminationOut": {
+        "description": "An activity bought from another registered entity of the same group.",
+        "properties": {
+          "activity_id": {
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "counterparty_code": {
+            "title": "Counterparty Code",
+            "type": "string"
+          },
+          "entity_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Code"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "integer"
+          },
+          "supplier": {
+            "title": "Supplier",
+            "type": "string"
+          },
+          "tco2e": {
+            "title": "Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "activity_id",
+          "supplier",
+          "counterparty_code",
+          "entity_code",
+          "tco2e",
+          "scope"
+        ],
+        "title": "EliminationOut",
+        "type": "object"
+      },
       "EmailIn": {
         "properties": {
           "email": {
@@ -1602,6 +1674,30 @@
           "created_at"
         ],
         "title": "EntityOut",
+        "type": "object"
+      },
+      "EntityTotalOut": {
+        "description": "One entity's own tonnage and the tonnage of its whole subtree.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "own_tco2e": {
+            "title": "Own Tco2E",
+            "type": "number"
+          },
+          "subtree_tco2e": {
+            "title": "Subtree Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "own_tco2e",
+          "subtree_tco2e"
+        ],
+        "title": "EntityTotalOut",
         "type": "object"
       },
       "Excluded": {

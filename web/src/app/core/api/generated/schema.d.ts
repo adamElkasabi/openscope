@@ -1557,6 +1557,14 @@ export interface components {
             duplicate_tco2e: number;
             /** Duplicates */
             duplicates: components["schemas"]["DuplicateOut"][];
+            /** Eliminated Tco2E */
+            eliminated_tco2e: number;
+            /** Eliminations */
+            eliminations: components["schemas"]["EliminationOut"][];
+            /** Group Tco2E */
+            group_tco2e: number;
+            /** Hierarchy */
+            hierarchy: components["schemas"]["EntityTotalOut"][];
             /** Inventory Ids */
             inventory_ids: number[];
             /** Sites */
@@ -1692,6 +1700,24 @@ export interface components {
             /** Turnover Source */
             turnover_source?: string | null;
         };
+        /**
+         * EliminationOut
+         * @description An activity bought from another registered entity of the same group.
+         */
+        EliminationOut: {
+            /** Activity Id */
+            activity_id: string;
+            /** Counterparty Code */
+            counterparty_code: string;
+            /** Entity Code */
+            entity_code: string | null;
+            /** Scope */
+            scope: number;
+            /** Supplier */
+            supplier: string;
+            /** Tco2E */
+            tco2e: number;
+        };
         /** EmailIn */
         EmailIn: {
             /** Email */
@@ -1745,6 +1771,18 @@ export interface components {
             name: string;
             /** Parent Code */
             parent_code: string | null;
+        };
+        /**
+         * EntityTotalOut
+         * @description One entity's own tonnage and the tonnage of its whole subtree.
+         */
+        EntityTotalOut: {
+            /** Code */
+            code: string;
+            /** Own Tco2E */
+            own_tco2e: number;
+            /** Subtree Tco2E */
+            subtree_tco2e: number;
         };
         /** Excluded */
         Excluded: {

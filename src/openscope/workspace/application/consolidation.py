@@ -13,7 +13,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from openscope.workspace.application.errors import Conflict
-from openscope.workspace.application.ports import EntityRow, EntityStore, InventoryRow
+from openscope.workspace.application.ports import EntityRow, EntityStore, InventoryRow, ResultLine
 
 ENTITY_KINDS = ("legal_entity", "site")
 _CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -51,6 +51,27 @@ class Duplicate:
 
 
 @dataclass(frozen=True)
+class Elimination:
+    """An activity bought from another registered entity, so it cannot count twice."""
+
+    activity_id: str
+    supplier: str
+    counterparty_code: str
+    entity_code: str | None
+    tco2e: float
+    scope: int
+
+
+@dataclass(frozen=True)
+class EntityTotal:
+    """One entity's own tonnage and the tonnage of everything below it."""
+
+    code: str
+    own_tco2e: float
+    subtree_tco2e: float
+
+
+@dataclass(frozen=True)
 class Consolidated:
     """One year's group roll-up with its unmapped and duplicated evidence."""
 
@@ -63,6 +84,10 @@ class Consolidated:
     unmapped_tco2e: float = 0.0
     duplicates: tuple[Duplicate, ...] = ()
     duplicate_tco2e: float = 0.0
+    eliminations: tuple[Elimination, ...] = ()
+    eliminated_tco2e: float = 0.0
+    group_tco2e: float = 0.0
+    hierarchy: tuple[EntityTotal, ...] = ()
     inventory_ids: tuple[int, ...] = ()
 
 
@@ -148,6 +173,7 @@ def consolidate(
     unmapped: dict[str, float] = {}
     seen: dict[str, list[int]] = {}
     duplicate_value: dict[str, float] = {}
+    effective: list[tuple[ResultLine, str, float, int]] = []
     inventory_ids: list[int] = []
     total = 0.0
 
@@ -184,6 +210,38 @@ def consolidate(
             seen.setdefault(line.activity_id, []).append(inventory.id)
             if len(seen[line.activity_id]) == 2:
                 duplicate_value[line.activity_id] = tco2e
+            supplier = (line.activity.get("supplier") or line.result.get("supplier") or "").strip()
+            if supplier:
+                effective.append((line, supplier, tco2e, scope))
+
+    counterparties: dict[str, str] = {}
+    for row in entities:
+        counterparties[row.code.casefold()] = row.code
+        counterparties.setdefault(row.name.strip().casefold(), row.code)
+
+    eliminations_list: list[Elimination] = []
+    for line, supplier, value, scope in effective:
+        if scope != 3:
+            continue  # only purchased goods and services can be internal to the group
+        counterparty = counterparties.get(supplier.casefold())
+        if counterparty is None:
+            continue
+        site = (line.result.get("site") or "").strip()
+        buyer = mapping[site.casefold()].code if site.casefold() in mapping else None
+        if buyer == counterparty:
+            continue  # a purchase from yourself is a mapping error, not an elimination
+        eliminations_list.append(
+            Elimination(
+                activity_id=line.activity_id,
+                supplier=supplier,
+                counterparty_code=counterparty,
+                entity_code=buyer,
+                tco2e=value,
+                scope=scope,
+            )
+        )
+    eliminations = tuple(eliminations_list)
+    eliminated = round(sum(row.tco2e for row in eliminations), 6)
 
     duplicates = tuple(
         Duplicate(
@@ -205,6 +263,30 @@ def consolidate(
     )
     for row in mapping.values():
         by_entity.setdefault(row.code, 0.0)
+
+    children: dict[str, list[str]] = {}
+    for row in mapping.values():
+        parent = (row.parent_code or "").strip()
+        if parent and parent.casefold() in mapping:
+            children.setdefault(mapping[parent.casefold()].code, []).append(row.code)
+
+    def subtree(code: str, seen_codes: frozenset[str] = frozenset()) -> float:
+        """Sum one entity's own tonnage with every descendant's, cycle-safely."""
+        if code in seen_codes:
+            return 0.0
+        total_below = by_entity.get(code, 0.0)
+        for child in children.get(code, ()):
+            total_below += subtree(child, seen_codes | {code})
+        return total_below
+
+    hierarchy = tuple(
+        EntityTotal(
+            code=code,
+            own_tco2e=round(by_entity.get(code, 0.0), 6),
+            subtree_tco2e=round(subtree(code), 6),
+        )
+        for code in sorted(by_entity)
+    )
     return Consolidated(
         year=year,
         total_tco2e=round(total, 6),
@@ -215,5 +297,9 @@ def consolidate(
         unmapped_tco2e=round(sum(unmapped.values()), 6),
         duplicates=duplicates,
         duplicate_tco2e=round(sum(row.tco2e for row in duplicates), 6),
+        eliminations=eliminations,
+        eliminated_tco2e=eliminated,
+        group_tco2e=round(total - eliminated, 6),
+        hierarchy=hierarchy,
         inventory_ids=tuple(inventory_ids),
     )

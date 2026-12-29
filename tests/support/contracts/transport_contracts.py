@@ -299,6 +299,8 @@ OWNERS: dict[str, list[str]] = {
         "EntityOut",
         "SiteTotalOut",
         "DuplicateOut",
+        "EliminationOut",
+        "EntityTotalOut",
         "ConsolidationOut",
     ],
     "planning": [

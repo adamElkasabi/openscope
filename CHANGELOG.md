@@ -37,7 +37,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - **HEAD requests are answered from the GET handler**, with the same status, headers and
@@ -98,7 +103,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The container image installs the `postgres` extra, so
@@ -163,7 +173,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The supplier migration is additive and transcribes surviving submissions once as
@@ -215,7 +230,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The server loads all three DESNZ editions by default
@@ -276,7 +296,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The demo inventories derive Category 3 instead of listing it by hand; the 2025 demo now
@@ -319,7 +344,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The `energy-mix` warning is raised only for electricity no mix covers
@@ -431,7 +461,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The classifier's response schema lists factor ids as an enum only for catalogues of up to 200
@@ -479,7 +514,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - Scope 3 category labels use the official GHG Protocol names
@@ -531,7 +571,12 @@
   total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
   unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
   is never added twice: where an inventory has both methods for a site, only market-based
-  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+  counts.
+- **Hierarchy totals and intercompany elimination.** `hierarchy` reports each entity's own
+  tonnage and its whole subtree; a Scope 3 purchase whose supplier matches another registered
+  entity (code or name, case-insensitive) is an internal transaction, listed in `eliminations`
+  with buyer and counterparty and subtracted into `group_tco2e`. Scope 1/2 lines are never
+  eliminated. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - `Inventory.total_t()` and the summary always report market-based Scope 2 (with fallback)
