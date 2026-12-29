@@ -39,6 +39,8 @@ class Inventory(TenantOwned, Base):
     reporting_year: Mapped[int | None]
     summary: Mapped[dict[str, Any]]
     errors: Mapped[list[Any]]
+    # operator who prepared the inventory; empty for shared deployments and imports
+    created_by: Mapped[str] = mapped_column(String(200), default="")
 
     lines: Mapped[list[ResultLine]] = relationship(
         back_populates="inventory", cascade="all, delete-orphan", order_by="ResultLine.id"
@@ -59,6 +61,8 @@ class ResultLine(TenantOwned, Base):
     co2e_kg: Mapped[float]
     activity: Mapped[dict[str, Any]]
     result: Mapped[dict[str, Any]]
+    # per-figure provenance: factor dataset, canonical record digest, methodology version
+    evidence: Mapped[dict[str, Any] | None]
 
     inventory: Mapped[Inventory] = relationship(back_populates="lines")
 
@@ -346,6 +350,7 @@ class PeriodLock(TenantOwned, Base):
     year: Mapped[int] = mapped_column(index=True)
     actor: Mapped[str] = mapped_column(String(200))
     note: Mapped[str] = mapped_column(String(500), default="")
+    methodology_version: Mapped[str] = mapped_column(String(100), default="")
     created_at: Mapped[datetime] = mapped_column(default=_now)
 
 
@@ -362,4 +367,7 @@ class Restatement(TenantOwned, Base):
     )
     reason: Mapped[str] = mapped_column(String(500))
     actor: Mapped[str] = mapped_column(String(200))
+    # restatement: a locked year gained a figure; recalculation: a prior year was re-run
+    trigger: Mapped[str] = mapped_column(String(32), default="restatement")
+    methodology_version: Mapped[str] = mapped_column(String(100), default="")
     created_at: Mapped[datetime] = mapped_column(default=_now)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CategoryTotal(BaseModel):
@@ -66,6 +66,7 @@ class InventoryOut(BaseModel):
     source: str
     gwp_set: str
     reporting_year: int | None
+    created_by: str = ""
     total_tco2e: float
     line_items: int
     error_count: int
@@ -94,3 +95,20 @@ class LineOut(BaseModel):
     co2e_kg: float
     data_quality_score: int
     trace: list[str]
+    evidence: dict[str, str] | None = None
+
+
+class RecalculationIn(BaseModel):
+    """Input for re-running one stored inventory under the current factor registry."""
+
+    reason: str = Field(min_length=1, max_length=500)
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+
+
+class RecalculationOut(BaseModel):
+    """The re-run inventory and what moved against the inventory it replaces."""
+
+    inventory: InventoryDetail
+    previous_inventory_id: int
+    delta_tco2e: float
+    changed_lines: int

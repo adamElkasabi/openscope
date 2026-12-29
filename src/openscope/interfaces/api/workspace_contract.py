@@ -47,6 +47,7 @@ class InventoriesOperations(Protocol):
         gwp_set: str,
         reporting_year: int | None,
         derive_cat3: bool = False,
+        actor: str = "",
     ) -> db.Inventory:
         """Expose the existing create inventory from csv transport operation."""
         ...
@@ -64,6 +65,18 @@ class InventoriesOperations(Protocol):
     @staticmethod
     def get_inventory(session: Session, inventory_id: int) -> db.Inventory:
         """Expose the existing get inventory transport operation."""
+        ...
+
+    def recalculate(
+        self, session: Session, previous: db.Inventory, *, name: str, actor: str = ""
+    ) -> db.Inventory:
+        """Expose the existing recalculation transport operation."""
+        ...
+
+    def recalculation_out(
+        self, previous: db.Inventory, row: db.Inventory
+    ) -> inventory_schemas.RecalculationOut:
+        """Expose the existing recalculation projection."""
         ...
 
 
@@ -163,8 +176,19 @@ class AssuranceOperations(Protocol):
         """Expose the existing periods projection."""
         ...
 
+    def bundle(self, session: Session, year: int) -> assurance_schemas.AssuranceBundleOut:
+        """Expose the existing assurance bundle projection."""
+        ...
+
     def lock_period(
-        self, session: Session, *, year: int, actor: str, note: str = ""
+        self,
+        session: Session,
+        *,
+        year: int,
+        actor: str,
+        note: str = "",
+        methodology_version: str = "",
+        enforce_segregation: bool = False,
     ) -> db.PeriodLock:
         """Expose the existing period closure transport operation."""
         ...
@@ -190,6 +214,8 @@ class AssuranceOperations(Protocol):
         replacement: int,
         reason: str,
         actor: str,
+        trigger: str = "restatement",
+        methodology_version: str = "",
     ) -> db.Restatement:
         """Expose the existing restatement transport operation."""
         ...

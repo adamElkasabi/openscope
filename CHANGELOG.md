@@ -14,6 +14,22 @@
   [docs/ASSURANCE_PACK.md](docs/ASSURANCE_PACK.md) and
   [docs/COMPETITIVE_GAPS.md](docs/COMPETITIVE_GAPS.md).
 
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
 ### Changed
 - **HEAD requests are answered from the GET handler**, with the same status, headers and
   content length but no body. Uptime probes and CDN health checks that use HEAD no longer
@@ -49,6 +65,22 @@
 - Independent Arelle 2.48.1 validation gate in CI: the positive fixture must produce no
   errors or warnings and the negative fixture must be rejected, using the pinned taxonomy
   and UTR snapshot.
+
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
 ### Changed
 - The container image installs the `postgres` extra, so
@@ -90,6 +122,22 @@
   forced restrictive RLS, plus the `/api/supplier-requests` and `/api/supplier-portal`
   endpoint families.
 
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
 ### Changed
 - The supplier migration is additive and transcribes surviving submissions once as
   `legacy-import`; there is no destructive down-migration and past overwritten revisions
@@ -116,6 +164,22 @@
   the latest earlier edition with a warning; the trace records the edition
 - Readiness check `factor-editions` when the comparative year uses different factor editions
 - A test that every DESNZ id keeps its unit and scope across editions
+
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
 ### Changed
 - The server loads all three DESNZ editions by default
@@ -153,6 +217,22 @@
 - Readiness checks: derived Category 3 lines (info), Scope 1/2 energy without Category 3
   (warning); the line explorer marks derived lines
 
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
 ### Changed
 - The demo inventories derive Category 3 instead of listing it by hand; the 2025 demo now
   also includes the upstream emissions of electricity lost in the grid (the 2025 total stays
@@ -170,6 +250,22 @@
 - ESRS E1-5 splits electricity without certificates automatically: the market-based factor's
   mix first, then a stated mix, then the location-based factor's mix. The readiness checks say
   which basis covered how many MWh.
+
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
 ### Changed
 - The `energy-mix` warning is raised only for electricity no mix covers
@@ -258,6 +354,22 @@
 ### Fixed
 - SF6 AR6 GWP corrected from 24,300 to 25,200 (IPCC AR6 WG1 Table 7.SM.7)
 
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
 ### Changed
 - The classifier's response schema lists factor ids as an enum only for catalogues of up to 200
   factors; larger catalogues use a string, still validated against the registry
@@ -280,6 +392,22 @@
 - TypeScript client types generated from the OpenAPI spec (`npm run gen:api`), checked in CI
 - Dockerfile (single image serving API + dashboard); CI builds and smoke-tests it
 - Optional extra `openscope[api]`
+
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
 ### Changed
 - Scope 3 category labels use the official GHG Protocol names
@@ -307,6 +435,22 @@
 - Market-based Scope 2 grid-average fallback for sites without market-based data
 - UK demo inventory using only reference factors; units `fte_hour`, `million_litres`
 - `FactorRegistry.to_csv`, `FactorRegistry.dataset`
+
+### Added (assurance completion)
+- **Per-figure evidence.** Every result line records the factor dataset, a canonical digest
+  of the factor record used and the accounting methodology version, exposed per line through
+  `GET /api/inventories/{id}/lines` and inside the assurance bundle. Supplier copy-on-write
+  snapshots carry the evidence of the lines they inherit.
+- **Preparer/approver segregation.** Where identities exist, the operator who prepared every
+  inventory in a year cannot close that year; a second person must approve. Shared
+  deployments are exempt because they have one operator by definition.
+- **Assurance bundle.** `GET /api/periods/{year}/assurance` returns the lock, that year's
+  restatements, every inventory with its preparer and per-line evidence, and a `sha256` over
+  the content (excluding `generated_at`) that changes whenever the evidence does.
+- **Recalculation events (first slice of base-year recalculation).**
+  `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
+  factor registry as a new inventory and records a `recalculation` restatement, reporting
+  `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
 ### Changed
 - `Inventory.total_t()` and the summary always report market-based Scope 2 (with fallback)

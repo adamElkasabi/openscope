@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from openscope.accounting.domain.evidence import METHODOLOGY_VERSION
 from openscope.interfaces.api.dependencies import WorkspaceBindings
 from openscope.interfaces.api.schemas import assurance as assurance_schemas
 from openscope.workspace.application.errors import Conflict
@@ -45,9 +46,15 @@ def router(bindings: WorkspaceBindings) -> APIRouter:
                 year=year,
                 actor=actor_of(request),
                 note=(body.note if body is not None else ""),
+                methodology_version=METHODOLOGY_VERSION,
+                enforce_segregation=request.state.user is not None,
             )
         except Conflict as exc:
             raise HTTPException(409, str(exc)) from exc
         return service.assurance.lock_out(row)
+
+    @api.get("/periods/{year}/assurance", tags=["assurance"])
+    def assurance_bundle(year: int, session: SessionDep) -> assurance_schemas.AssuranceBundleOut:
+        return service.assurance.bundle(session, year)
 
     return api

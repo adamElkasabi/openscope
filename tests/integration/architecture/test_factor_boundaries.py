@@ -76,6 +76,7 @@ def test_each_migrated_domain_file_has_an_explicit_boundary_guard() -> None:
             "calculator.py",
             "inventory.py",
             "energy.py",
+            "evidence.py",
         },
     }
     for module, names in expected.items():

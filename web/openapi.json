@@ -352,6 +352,68 @@
         "title": "AssetClass",
         "type": "string"
       },
+      "AssuranceBundleOut": {
+        "description": "Everything an assurance provider needs for one reporting year.\n\n``sha256`` digests the bundle content without ``generated_at``, so two downloads of the\nsame closed year produce the same digest and a changed digest means changed evidence.",
+        "properties": {
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "inventories": {
+            "items": {
+              "$ref": "#/components/schemas/BundleInventoryOut"
+            },
+            "title": "Inventories",
+            "type": "array"
+          },
+          "lock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodLockOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
+          "restatements": {
+            "items": {
+              "$ref": "#/components/schemas/RestatementOut"
+            },
+            "title": "Restatements",
+            "type": "array"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "locked",
+          "lock",
+          "restatements",
+          "inventories",
+          "methodology_version",
+          "generated_at",
+          "sha256"
+        ],
+        "title": "AssuranceBundleOut",
+        "type": "object"
+      },
       "AuditOut": {
         "properties": {
           "action": {
@@ -671,6 +733,107 @@
           "property_type"
         ],
         "title": "BuildingEstimate",
+        "type": "object"
+      },
+      "BundleInventoryOut": {
+        "description": "One inventory inside an assurance bundle.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "gwp_set": {
+            "title": "Gwp Set",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BundleLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "total_tco2e": {
+            "title": "Total Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "gwp_set",
+          "created_by",
+          "created_at",
+          "total_tco2e",
+          "lines"
+        ],
+        "title": "BundleInventoryOut",
+        "type": "object"
+      },
+      "BundleLineOut": {
+        "description": "One figure in an assurance bundle, with the factor record it was computed from.",
+        "properties": {
+          "activity_id": {
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "co2e_kg": {
+            "title": "Co2E Kg",
+            "type": "number"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "factor_id": {
+            "title": "Factor Id",
+            "type": "string"
+          },
+          "factor_source": {
+            "title": "Factor Source",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activity_id",
+          "scope",
+          "co2e_kg",
+          "factor_id",
+          "factor_source"
+        ],
+        "title": "BundleLineOut",
         "type": "object"
       },
       "CategoryOut": {
@@ -1892,6 +2055,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by": {
+            "default": "",
+            "title": "Created By",
+            "type": "string"
+          },
           "error_count": {
             "title": "Error Count",
             "type": "integer"
@@ -1952,6 +2120,11 @@
           "created_at": {
             "format": "date-time",
             "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "default": "",
+            "title": "Created By",
             "type": "string"
           },
           "error_count": {
@@ -2286,6 +2459,20 @@
           "description": {
             "title": "Description",
             "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
           },
           "factor_id": {
             "title": "Factor Id",
@@ -2844,6 +3031,10 @@
             "title": "Created At",
             "type": "string"
           },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
           "note": {
             "title": "Note",
             "type": "string"
@@ -2857,6 +3048,7 @@
           "year",
           "actor",
           "note",
+          "methodology_version",
           "created_at"
         ],
         "title": "PeriodLockOut",
@@ -2992,6 +3184,63 @@
           "lines"
         ],
         "title": "QualityBucket",
+        "type": "object"
+      },
+      "RecalculationIn": {
+        "description": "Input for re-running one stored inventory under the current factor registry.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RecalculationIn",
+        "type": "object"
+      },
+      "RecalculationOut": {
+        "description": "The re-run inventory and what moved against the inventory it replaces.",
+        "properties": {
+          "changed_lines": {
+            "title": "Changed Lines",
+            "type": "integer"
+          },
+          "delta_tco2e": {
+            "title": "Delta Tco2E",
+            "type": "number"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/InventoryDetail"
+          },
+          "previous_inventory_id": {
+            "title": "Previous Inventory Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inventory",
+          "previous_inventory_id",
+          "delta_tco2e",
+          "changed_lines"
+        ],
+        "title": "RecalculationOut",
         "type": "object"
       },
       "Register": {
@@ -3135,6 +3384,10 @@
             "title": "Created At",
             "type": "string"
           },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
           "original_inventory_id": {
             "anyOf": [
               {
@@ -3154,6 +3407,10 @@
             "title": "Replacement Inventory Id",
             "type": "integer"
           },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          },
           "year": {
             "title": "Year",
             "type": "integer"
@@ -3165,6 +3422,8 @@
           "replacement_inventory_id",
           "reason",
           "actor",
+          "trigger",
+          "methodology_version",
           "created_at"
         ],
         "title": "RestatementOut",
@@ -7326,6 +7585,58 @@
         ]
       }
     },
+    "/api/inventories/{inventory_id}/recalculations": {
+      "post": {
+        "operationId": "recalculate_inventory_api_inventories__inventory_id__recalculations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inventory_id",
+            "required": true,
+            "schema": {
+              "title": "Inventory Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecalculationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecalculationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recalculate Inventory",
+        "tags": [
+          "inventories"
+        ]
+      }
+    },
     "/api/meta": {
       "get": {
         "operationId": "meta_api_meta_get",
@@ -7600,6 +7911,48 @@
           }
         },
         "summary": "List Periods",
+        "tags": [
+          "assurance"
+        ]
+      }
+    },
+    "/api/periods/{year}/assurance": {
+      "get": {
+        "operationId": "assurance_bundle_api_periods__year__assurance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceBundleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assurance Bundle",
         "tags": [
           "assurance"
         ]

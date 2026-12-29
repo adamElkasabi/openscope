@@ -67,6 +67,8 @@ class Database:
                         "supplier_tenant_id": "VARCHAR(64)",
                         "supplier_request_id": "INTEGER",
                     },
+                    "inventories": {"created_by": "VARCHAR(200) NOT NULL DEFAULT ''"},
+                    "result_lines": {"evidence": "JSON"},
                     "supplier_requests": {
                         "version": "INTEGER NOT NULL DEFAULT 1",
                         "current_submission_id": "INTEGER",

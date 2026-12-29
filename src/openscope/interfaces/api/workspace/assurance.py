@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import cast
+import hashlib
+import json
+from datetime import UTC, datetime
+from typing import Any, cast
 
 from sqlalchemy.orm import Session
 
@@ -19,7 +22,13 @@ class Assurance:
 
     @staticmethod
     def lock_period(
-        session: Session, *, year: int, actor: str, note: str = ""
+        session: Session,
+        *,
+        year: int,
+        actor: str,
+        note: str = "",
+        methodology_version: str = "",
+        enforce_segregation: bool = False,
     ) -> db__models.PeriodLock:
         """Adapt the existing feature use case and its explicit HTTP projection."""
         return cast(
@@ -29,6 +38,8 @@ class Assurance:
                 year=year,
                 actor=actor,
                 note=note,
+                methodology_version=methodology_version,
+                enforce_segregation=enforce_segregation,
             ),
         )
 
@@ -58,6 +69,8 @@ class Assurance:
         replacement: int,
         reason: str,
         actor: str,
+        trigger: str = "restatement",
+        methodology_version: str = "",
     ) -> db__models.Restatement:
         """Adapt the existing feature use case and its explicit HTTP projection."""
         return cast(
@@ -69,6 +82,8 @@ class Assurance:
                 replacement=replacement,
                 reason=reason,
                 actor=actor,
+                trigger=trigger,
+                methodology_version=methodology_version,
             ),
         )
 
@@ -76,7 +91,11 @@ class Assurance:
     def lock_out(row: PeriodLockRow) -> assurance_schemas.PeriodLockOut:
         """Retain the existing lock out transport/composition boundary."""
         return assurance_schemas.PeriodLockOut(
-            year=row.year, actor=row.actor, note=row.note, created_at=row.created_at
+            year=row.year,
+            actor=row.actor,
+            note=row.note,
+            methodology_version=row.methodology_version,
+            created_at=row.created_at,
         )
 
     @staticmethod
@@ -88,6 +107,8 @@ class Assurance:
             replacement_inventory_id=row.replacement_inventory_id,
             reason=row.reason,
             actor=row.actor,
+            trigger=row.trigger,
+            methodology_version=row.methodology_version,
             created_at=row.created_at,
         )
 
@@ -97,4 +118,53 @@ class Assurance:
         return assurance_schemas.PeriodsOut(
             locks=[self.lock_out(row) for row in recorded.locks],
             restatements=[self.restatement_out(row) for row in recorded.restatements],
+        )
+
+    def bundle(self, session: Session, year: int) -> assurance_schemas.AssuranceBundleOut:
+        """Assemble the evidence bundle for one reporting year, digest included."""
+        repository = assurance_repository.AssuranceRepository(session)
+        lock_row = repository.locked_year(year)
+        recorded = self.periods(session)
+        inventories = [
+            assurance_schemas.BundleInventoryOut(
+                id=row.id,
+                name=row.name,
+                source=row.source,
+                gwp_set=row.gwp_set,
+                created_by=row.created_by,
+                created_at=row.created_at,
+                total_tco2e=float((row.summary.get("totals") or {}).get("total_tco2e", 0.0)),
+                lines=[
+                    assurance_schemas.BundleLineOut(
+                        activity_id=line.activity_id,
+                        scope=line.scope,
+                        co2e_kg=line.co2e_kg,
+                        factor_id=line.result.get("factor_id", ""),
+                        factor_source=line.result.get("factor_source", ""),
+                        evidence=line.evidence,
+                    )
+                    for line in row.lines
+                ],
+            )
+            for row in repository.inventories_for(year)
+        ]
+        restatements = [
+            self.restatement_out(row) for row in recorded.restatements if row.year == year
+        ]
+        lock = self.lock_out(lock_row) if lock_row is not None else None
+        content: dict[str, Any] = {
+            "year": year,
+            "locked": lock is not None,
+            "lock": lock.model_dump(mode="json") if lock is not None else None,
+            "restatements": [row.model_dump(mode="json") for row in restatements],
+            "inventories": [row.model_dump(mode="json") for row in inventories],
+            "methodology_version": (lock_row.methodology_version if lock_row is not None else ""),
+        }
+        digest = hashlib.sha256(
+            json.dumps(content, sort_keys=True, separators=(",", ":"), default=str).encode()
+        ).hexdigest()
+        return assurance_schemas.AssuranceBundleOut(
+            **content,
+            generated_at=datetime.now(UTC),
+            sha256=digest,
         )

@@ -29,15 +29,38 @@ class AssuranceRepository:
         """Return every restatement in the tenant, ordered by id."""
         return list(self.session.scalars(select(db.Restatement).order_by(db.Restatement.id)))
 
+    def inventory_preparers(self, year: int) -> Sequence[str]:
+        """Return the distinct operators who prepared inventories for one year."""
+        rows = self.session.scalars(
+            select(db.Inventory.created_by).where(
+                db.Inventory.reporting_year == year, db.Inventory.created_by != ""
+            )
+        )
+        return [row for row in rows if row]
+
+    def inventories_for(self, year: int) -> Sequence[db.Inventory]:
+        """Return every inventory in one reporting year, oldest first."""
+        return list(
+            self.session.scalars(
+                select(db.Inventory)
+                .where(db.Inventory.reporting_year == year)
+                .order_by(db.Inventory.id)
+            )
+        )
+
     def latest_inventory_id(self, year: int) -> int | None:
         """Return the newest inventory for one reporting year, when it exists."""
         return self.session.scalar(
             select(func.max(db.Inventory.id)).where(db.Inventory.reporting_year == year)
         )
 
-    def lock(self, *, year: int, actor: str, note: str) -> db.PeriodLock:
+    def lock(
+        self, *, year: int, actor: str, note: str, methodology_version: str = ""
+    ) -> db.PeriodLock:
         """Stage a new lock without committing."""
-        row = db.PeriodLock(year=year, actor=actor, note=note)
+        row = db.PeriodLock(
+            year=year, actor=actor, note=note, methodology_version=methodology_version
+        )
         self.session.add(row)
         self.session.flush()
         return row
@@ -50,6 +73,8 @@ class AssuranceRepository:
         replacement: int,
         reason: str,
         actor: str,
+        trigger: str = "restatement",
+        methodology_version: str = "",
     ) -> db.Restatement:
         """Stage a new restatement without committing."""
         row = db.Restatement(
@@ -58,6 +83,8 @@ class AssuranceRepository:
             replacement_inventory_id=replacement,
             reason=reason,
             actor=actor,
+            trigger=trigger,
+            methodology_version=methodology_version,
         )
         self.session.add(row)
         self.session.flush()

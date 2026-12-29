@@ -35,12 +35,34 @@ def _validate_year(year: int) -> None:
         raise Conflict(f"{year} is outside the supported reporting years")
 
 
-def lock_period(store: AssuranceStore, *, year: int, actor: str, note: str = "") -> PeriodLockRow:
-    """Close one reporting year and commit; a closed year cannot be closed twice."""
+def lock_period(
+    store: AssuranceStore,
+    *,
+    year: int,
+    actor: str,
+    note: str = "",
+    methodology_version: str = "",
+    enforce_segregation: bool = False,
+) -> PeriodLockRow:
+    """Close one reporting year and commit.
+
+    A year can be closed once. Where identities exist, the preparer of the year's
+    inventories cannot also be the approver: closing needs a second person. Shared
+    deployments have one operator by definition, so the caller turns that check off.
+    """
     _validate_year(year)
     if store.locked_year(year) is not None:
         raise Conflict(f"{year} is already locked")
-    row = store.lock(year=year, actor=actor, note=note.strip())
+    preparers = (
+        {name for name in store.inventory_preparers(year) if name} if enforce_segregation else set()
+    )
+    if enforce_segregation and actor and preparers == {actor}:
+        raise Conflict(
+            f"{actor} prepared every inventory in {year}; a second approver must close it"
+        )
+    row = store.lock(
+        year=year, actor=actor, note=note.strip(), methodology_version=methodology_version
+    )
     store.commit()
     return row
 
@@ -68,13 +90,26 @@ def restate(
     replacement: int,
     reason: str,
     actor: str,
+    trigger: str = "restatement",
+    methodology_version: str = "",
 ) -> RestatementRow:
-    """Record why a closed year gained a new inventory and commit."""
+    """Record why a year gained a new inventory and commit.
+
+    ``trigger`` is ``restatement`` for a figure corrected inside a closed year and
+    ``recalculation`` for a prior year re-run under current factors, which is legitimate
+    whether or not the year was closed.
+    """
     text = reason.strip()
     if not text:
         raise Conflict("A restatement requires a stated reason")
     row = store.record_restatement(
-        year=year, original=original, replacement=replacement, reason=text, actor=actor
+        year=year,
+        original=original,
+        replacement=replacement,
+        reason=text,
+        actor=actor,
+        trigger=trigger,
+        methodology_version=methodology_version,
     )
     store.commit()
     return row

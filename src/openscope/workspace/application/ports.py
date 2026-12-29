@@ -127,6 +127,8 @@ class InventoryStore(Protocol):
         errors: list[dict[str, Any]],
         results: Sequence[EmissionResult],
         activities: dict[str, ActivityRecord],
+        created_by: str = "",
+        evidence: Sequence[dict[str, str]] = (),
     ) -> InventoryRow:
         """Stage the computed inventory without committing."""
         ...
@@ -297,6 +299,11 @@ class PeriodLockRow(Protocol):
         ...
 
     @property
+    def methodology_version(self) -> str:
+        """Accounting methodology version in force when the year was closed."""
+        ...
+
+    @property
     def created_at(self) -> datetime:
         """Moment the year was closed."""
         ...
@@ -331,6 +338,16 @@ class RestatementRow(Protocol):
         ...
 
     @property
+    def trigger(self) -> str:
+        """``restatement`` for a corrected figure, ``recalculation`` for a re-run year."""
+        ...
+
+    @property
+    def methodology_version(self) -> str:
+        """Accounting methodology version used by the replacement inventory."""
+        ...
+
+    @property
     def created_at(self) -> datetime:
         """Moment the restatement was recorded."""
         ...
@@ -355,7 +372,13 @@ class AssuranceStore(Protocol):
         """Return the newest inventory for one reporting year, when it exists."""
         ...
 
-    def lock(self, *, year: int, actor: str, note: str) -> PeriodLockRow:
+    def inventory_preparers(self, year: int) -> Sequence[str]:
+        """Return the operators who prepared inventories for one reporting year."""
+        ...
+
+    def lock(
+        self, *, year: int, actor: str, note: str, methodology_version: str = ""
+    ) -> PeriodLockRow:
         """Stage a new lock without committing."""
         ...
 
@@ -367,6 +390,8 @@ class AssuranceStore(Protocol):
         replacement: int,
         reason: str,
         actor: str,
+        trigger: str = "restatement",
+        methodology_version: str = "",
     ) -> RestatementRow:
         """Stage a new restatement without committing."""
         ...

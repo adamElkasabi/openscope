@@ -21,7 +21,7 @@ Related: [assurance pack slice 1](ASSURANCE_PACK.md) · [methodology](methodolog
 | Supplier engagement portal, evidence, lineage and immutability | `src/openscope/suppliers`, [suppliers](SUPPLIER_ENGAGEMENT.md) | complete for its scope |
 | XBRL tagging of inventory figures (E1-5/E1-6, Scope 3 dimensions) | `GET /api/inventories/{id}/disclosure/xbrl` | partial voluntary coverage |
 | Multi-tenant identity: MFA, RLS on every tenant table, viewer read-only role | [identity](IDENTITY_DEPLOYMENT.md) | complete |
-| Period closure, restatements, auditor read-only role | this repository, [assurance pack](ASSURANCE_PACK.md) | **shipped in this change** |
+| Period closure, restatements, per-figure evidence, recalculation events, auditor role | [assurance pack](ASSURANCE_PACK.md) | **shipped** |
 
 ## Ranked gaps
 
@@ -31,7 +31,7 @@ contracts and docs that would have to move with the code.
 | # | Gap | Why it decides deals | Size | Priority |
 | --- | --- | --- | --- | --- |
 | 1 | Assurance trail: locked periods, restatements, auditor access, per-figure evidence | ISSA 5000 assurance from 15 Dec 2026 asks for immutable change history, locked periods with recorded restatements and auditor read-only access | 2–3 | **Tier 1 — slice 1 shipped** |
-| 2 | Consolidation and base-year recalculation | Every group reporter re-states the base year when structure or factors change; we cannot | 3–4 | Tier 1 |
+| 2 | Consolidation and base-year recalculation | Every group reporter re-states the base year when structure or factors change | 3–4 | Tier 1 — recalculation shipped, consolidation open |
 | 3 | ESRS E1 completion (E1-1/2/3/7/8/9 plus datapoint gap analysis) | Buyers compare against a full E1 datapoint set, not two totals | 3 | Tier 1 |
 | 4 | Global factor coverage: Cornerstone EEIO, eGRID, IEA electricity | Non-UK/US-EPA spend and US market-based Scope 2 are the first questions | 1–2 per source | Tier 1 |
 | 5 | CBAM declarant module | Definitive period started 1 Jan 2026; first declaration 30 Sept 2027 | 4–6 | Tier 1 |
@@ -60,7 +60,7 @@ immutable change history, locked periods with recorded restatements, labelled es
 preparer/approver segregation and auditor read-only access
 ([horizonesg.global](https://www.horizonesg.global), [rebalanceimpact](https://rebalanceimpact.com)).
 
-**Acceptance criteria for slice 1** (all met by this change, see the pack document):
+**Acceptance criteria, assurance slices 1–2** (all met, see the pack document):
 
 - `POST /api/periods/{year}/lock` closes a year once; a second attempt returns 409.
 - `DELETE /api/inventories/{id}` returns 409 for an inventory in a closed year.
@@ -69,16 +69,28 @@ preparer/approver segregation and auditor read-only access
 - `GET /api/periods` lists locks and restatements for the tenant; locks and restatements
   are immutable at the ORM and PostgreSQL policy level.
 - A user with role `auditor` can read everything and write nothing.
+- Every result line stores the factor dataset, a canonical digests of the factor record used
+  and the methodology version (`evidence`), exposed per line and inside the bundle.
+- Closing a year requires a second person when the deployment has identities: the operator
+  who prepared every inventory in that year cannot approve it.
+- `GET /api/periods/{year}/assurance` returns lock, restatements, inventories, preparers and
+  per-line evidence with a stable content digest.
+- `POST /api/inventories/{id}/recalculations` re-runs stored activities under current factors
+  as a new inventory plus a `recalculation` restatement, reporting the delta.
 
-**Still open for tier 1**: a per-figure evidence pointer (factor file hash plus methodology
-version recorded on each result line, not only on the inventory), preparer/approver
-segregation with an explicit second-person sign-off, and an auditor-facing export bundle.
+**Still open for tier 1**: signed bundles (digest ≠ authorship), a per-datapoint
+owner/validator/contributor model, time-boxed auditor seats, and an XBRL/archive export of a
+closed year.
 
 ### 2. Consolidation and base-year recalculation (Tier 1, 3–4 weeks)
 
-Nothing in the current model expresses a group: sites and legal entities are strings on
-activity rows, and a base-year recalculation is a manual re-upload. Persefoni and Watershed
-both treat organisational boundaries and base-year restatement as first-class objects.
+**Recalculation shipped** (see the assurance pack): a stored inventory can be re-run under
+the current factor registry as a new inventory with a recorded trigger, delta and restatement.
+
+What is still missing is the *organisation*: sites and legal entities are strings on activity
+rows, so nothing can be rolled up, eliminated or recalculated year-by-year as a group.
+Persefoni and Watershed both treat organisational boundaries and base-year restatement as
+first-class objects.
 
 **Acceptance criteria**: an entity/site hierarchy with effective dates; inventory roll-up
 across entities with intercompany elimination; a base-year recalculation run that records

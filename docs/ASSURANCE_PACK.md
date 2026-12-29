@@ -1,6 +1,6 @@
-# Assurance pack, slice 1: locked periods, restatements, auditor access
+# Assurance pack: locked periods, restatements, per-figure evidence, auditor access
 
-This documents what shipped with the first assurance slice and the exact limits of it.
+This documents what shipped in both assurance slices and the exact limits of it.
 The ranked reasoning and the remaining assurance work are in
 [competitive gaps](COMPETITIVE_GAPS.md).
 
@@ -27,9 +27,14 @@ behave exactly as before.
 | `POST` | `/api/periods/{year}/lock` | `admin` (shared mode has no roles) | closes a year once; 409 if it is already closed |
 | `POST` | `/api/inventories` | writers | unchanged, plus optional `restatement_reason` |
 | `DELETE` | `/api/inventories/{id}` | writers | 409 when the inventory's year is closed |
+| `GET` | `/api/periods/{year}/assurance` | any read role | evidence bundle for one year, with a content digest |
+| `POST` | `/api/inventories/{id}/recalculations` | writers | re-runs a stored inventory under the current factors |
 
 `POST /api/periods/{year}/lock` takes `{"note": "..."}` (max 500 characters) and answers
-`201` with `{year, actor, note, created_at}`.
+`201` with `{year, actor, note, methodology_version, created_at}`. When the deployment has
+identities, the operator who prepared every inventory in that year cannot close it: a second
+person must approve (409 with that reason). Shared deployments have one operator by
+definition, so the check does not apply there.
 
 `POST /api/inventories` accepts `restatement_reason` (max 500 characters):
 
@@ -43,23 +48,67 @@ behave exactly as before.
 
 ```json
 {
-  "locks": [{"year": 2025, "actor": "admin@example.com", "note": "Board signed off", "created_at": "..."}],
+  "locks": [{"year": 2025, "actor": "admin@example.com", "note": "Board signed off",
+             "methodology_version": "openscope-accounting-2026.1", "created_at": "..."}],
   "restatements": [{"year": 2025, "original_inventory_id": 4, "replacement_inventory_id": 7,
                     "reason": "Meter reading correction", "actor": "admin@example.com",
-                    "created_at": "..."}]
+                    "trigger": "restatement", "methodology_version": "...", "created_at": "..."}]
 }
 ```
+
+`trigger` is `restatement` for a figure corrected inside a closed year, and `recalculation`
+for a prior year re-run under current factors (which is allowed whether or not the year was
+closed).
+
+## Per-figure evidence
+
+Every result line stores `evidence`:
+
+```json
+{"factor_dataset": "UK Government GHG Conversion Factors ... 2025",
+ "factor_record_sha256": "…", "methodology_version": "openscope-accounting-2026.1"}
+```
+
+The digest covers the factor fields that change a calculation (id, source, status, unit,
+GWP basis, per-gas and pre-aggregated values, energy content, biogenic CO2, region, year),
+so an assurer can re-derive it from the published factor file and compare. It is
+deliberately independent of the narrative trace text. `GET /api/inventories/{id}/lines`
+exposes it per line; supplier snapshots copy it, so a copy-on-write inventory keeps the
+provenance of the lines it inherited.
+
+## Recalculation (the first slice of base-year recalculation)
+
+`POST /api/inventories/{id}/recalculations` with `{"reason": "..."}` and an optional `name`
+re-runs the stored activities under the registry's current factors:
+
+- activities come from the stored lines, not a re-upload, and derived Category 3 lines are
+  dropped so a re-run cannot double count;
+- the result is a **new** inventory (`source: "recalculation"`) — the filed one is untouched;
+- a restatement with `trigger: "recalculation"` records the superseded inventory, the
+  replacement, the reason and the actor;
+- the response reports the new inventory plus `delta_tco2e` and `changed_lines` against the
+  inventory it replaces.
+
+## Assurance bundle
+
+`GET /api/periods/{year}/assurance` returns the lock, that year's restatements, every
+inventory in the year with its preparer and per-line evidence, and the methodology version.
+`sha256` digests the bundle content **without** `generated_at`, so two downloads of the same
+closed year produce the same digest and any change in evidence changes it.
 
 ## Storage and immutability
 
 Two tenant-owned tables were added, bringing the RLS-covered set to **seventeen** tables
-([identity and deployment](IDENTITY_DEPLOYMENT.md)):
+([identity and deployment](IDENTITY_DEPLOYMENT.md)), plus three additive columns on existing
+tables (`inventories.created_by`, `result_lines.evidence`, and the lock/restatement columns
+below; the additive-column path in `database.py` upgrades existing databases):
 
-- `period_locks` — `id`, `tenant_id`, `year`, `actor`, `note`, `created_at`, unique on
-  `(tenant_id, year)`;
+- `period_locks` — `id`, `tenant_id`, `year`, `actor`, `note`, `methodology_version`,
+  `created_at`, unique on `(tenant_id, year)`;
 - `restatements` — `id`, `tenant_id`, `year`, `original_inventory_id` (nullable, no FK:
   the superseded inventory may already be gone), `replacement_inventory_id` (FK to
-  `inventories.id`, `ON DELETE CASCADE`), `reason`, `actor`, `created_at`.
+  `inventories.id`, `ON DELETE CASCADE`), `reason`, `actor`, `trigger`,
+  `methodology_version`, `created_at`.
 
 Both are guarded in three independent places, mirroring the PCAF valuation baseline:
 
@@ -92,26 +141,36 @@ deployments need the usual owner-run `alembic`-equivalent: create both tables, t
 
 - `tests/integration/interfaces/api/test_assurance_periods.py` — lock once then 409, 409 on
   deleting a locked inventory, 409 without a restatement reason, 400 for a reason outside a
-  closed year, restatement row contents, unlocked years still deletable, and `auditor`
-  reading `/api/periods` while being refused a lock write.
+  closed year, restatement row contents, unlocked years still deletable, per-line evidence on
+  every figure, bundle completeness and digest stability (a restatement must change the
+  digest), recalculation producing a separate inventory with a `recalculation` restatement,
+  and `auditor` reading `/api/periods` and the bundle while being refused a lock write.
+- `tests/unit/workspace/test_assurance_rules.py` — the closure rules without a database:
+  close once, preparer cannot approve, a second person closes a single-preparer year, shared
+  mode is exempt, recalculation recorded without a closure, a reason is mandatory, years
+  outside the supported range are refused.
 - Frozen contract fixtures were updated deliberately, not re-captured from the new code:
   `routing-composition-before.json.gz` gains the two paths, the four schemas and the one
   form field (see the delta note in its `.md`), and `persistence-foundations-before.json.gz`
   gains the two tables, their indexes, the RLS statements and the tenant-table list. Every
   pre-existing expectation in both fixtures is byte-identical to the original capture.
 
-## Deliberate limits of this slice
+## Deliberate limits
 
-- **Evidence is pinned per inventory, not per figure.** Each result line already carries the
-  factor id, source, status, GWP set and data-quality score, but not the factor-file hash or
-  the methodology version at calculation time. That is the next slice.
-- **No preparer/approver segregation.** Any admin can close a year; there is no second-person
-  rule and no segregation between the person who prepared a figure and the person who
-  approves it.
-- **No auditor export bundle.** An auditor can read the API; there is no packaged evidence
-  download for an assurance provider.
-- **Methodology versioning is unchanged.** Factor and methodology versions are not stored
-  on the lock, so "which method was in force when the year closed" is only recoverable from
-  the lines themselves.
+- **The digest is over our own projection, not a signed artefact.** `sha256` detects change;
+  it does not prove authorship. Signing the bundle (and storing the signature) is not built.
+- **Recalculation is a re-run, not a base-year policy.** It re-applies the current factors to
+  stored activities one inventory at a time; there is no organisational hierarchy, no
+  intercompany elimination and no "recalculate every year at once" run yet
+  ([competitive gaps](COMPETITIVE_GAPS.md)).
+- **Segregation is one rule, not a workflow.** The preparer of a year cannot also close it,
+  but there is no per-datapoint owner/validator/contributor model, no approval queue and no
+  second-person rule for individual figures.
+- **Auditors get an API, not an account lifecycle.** An `auditor` can be invited and is
+  read-only; there is no time-boxed auditor seat, engagement scoping or watermarking.
+- **The bundle is JSON.** No XBRL/iXBRL export of the closed year, and no packaging of the
+  original uploads or supplier evidence into one archive.
 - **Erasure requests inside a closed year** are refused rather than redacted: closing a year
   is a durability commitment, and a redaction workflow does not exist yet.
+- **Methodology version is a constant.** `openscope-accounting-2026.1` is recorded, and it
+  must be bumped by hand whenever calculation semantics change; nothing enforces the bump.

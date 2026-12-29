@@ -674,6 +674,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventories/{inventory_id}/recalculations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recalculate Inventory */
+        post: operations["recalculate_inventory_api_inventories__inventory_id__recalculations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta": {
         parameters: {
             query?: never;
@@ -803,6 +820,23 @@ export interface paths {
         };
         /** List Periods */
         get: operations["list_periods_api_periods_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/periods/{year}/assurance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assurance Bundle */
+        get: operations["assurance_bundle_api_periods__year__assurance_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1226,6 +1260,33 @@ export interface components {
          * @enum {string}
          */
         AssetClass: "listed_equity_corporate_bonds" | "business_loans_unlisted_equity" | "project_finance" | "commercial_real_estate" | "mortgages" | "motor_vehicle_loans" | "sovereign_debt";
+        /**
+         * AssuranceBundleOut
+         * @description Everything an assurance provider needs for one reporting year.
+         *
+         *     ``sha256`` digests the bundle content without ``generated_at``, so two downloads of the
+         *     same closed year produce the same digest and a changed digest means changed evidence.
+         */
+        AssuranceBundleOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Inventories */
+            inventories: components["schemas"]["BundleInventoryOut"][];
+            lock: components["schemas"]["PeriodLockOut"] | null;
+            /** Locked */
+            locked: boolean;
+            /** Methodology Version */
+            methodology_version: string;
+            /** Restatements */
+            restatements: components["schemas"]["RestatementOut"][];
+            /** Sha256 */
+            sha256: string;
+            /** Year */
+            year: number;
+        };
         /** AuditOut */
         AuditOut: {
             /** Action */
@@ -1349,6 +1410,51 @@ export interface components {
             method: "building_average" | "building_energy_label" | "building_statistical_area";
             /** Property Type */
             property_type: string;
+        };
+        /**
+         * BundleInventoryOut
+         * @description One inventory inside an assurance bundle.
+         */
+        BundleInventoryOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Gwp Set */
+            gwp_set: string;
+            /** Id */
+            id: number;
+            /** Lines */
+            lines: components["schemas"]["BundleLineOut"][];
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /** Total Tco2E */
+            total_tco2e: number;
+        };
+        /**
+         * BundleLineOut
+         * @description One figure in an assurance bundle, with the factor record it was computed from.
+         */
+        BundleLineOut: {
+            /** Activity Id */
+            activity_id: string;
+            /** Co2E Kg */
+            co2e_kg: number;
+            /** Evidence */
+            evidence?: {
+                [key: string]: string;
+            } | null;
+            /** Factor Id */
+            factor_id: string;
+            /** Factor Source */
+            factor_source: string;
+            /** Scope */
+            scope: number;
         };
         /** CategoryOut */
         CategoryOut: {
@@ -1725,6 +1831,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Created By
+             * @default
+             */
+            created_by: string;
             /** Error Count */
             error_count: number;
             /** Gwp Set */
@@ -1749,6 +1860,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Created By
+             * @default
+             */
+            created_by: string;
             /** Error Count */
             error_count: number;
             /** Gwp Set */
@@ -1874,6 +1990,10 @@ export interface components {
             derived_from?: string | null;
             /** Description */
             description: string;
+            /** Evidence */
+            evidence?: {
+                [key: string]: string;
+            } | null;
             /** Factor Id */
             factor_id: string;
             /** Factor Source */
@@ -2080,6 +2200,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Methodology Version */
+            methodology_version: string;
             /** Note */
             note: string;
             /** Year */
@@ -2137,6 +2259,29 @@ export interface components {
             /** Tco2E */
             tco2e: number;
         };
+        /**
+         * RecalculationIn
+         * @description Input for re-running one stored inventory under the current factor registry.
+         */
+        RecalculationIn: {
+            /** Name */
+            name?: string | null;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * RecalculationOut
+         * @description The re-run inventory and what moved against the inventory it replaces.
+         */
+        RecalculationOut: {
+            /** Changed Lines */
+            changed_lines: number;
+            /** Delta Tco2E */
+            delta_tco2e: number;
+            inventory: components["schemas"]["InventoryDetail"];
+            /** Previous Inventory Id */
+            previous_inventory_id: number;
+        };
         /** Register */
         Register: {
             /** Email */
@@ -2187,12 +2332,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Methodology Version */
+            methodology_version: string;
             /** Original Inventory Id */
             original_inventory_id: number | null;
             /** Reason */
             reason: string;
             /** Replacement Inventory Id */
             replacement_inventory_id: number;
+            /** Trigger */
+            trigger: string;
             /** Year */
             year: number;
         };
@@ -4097,6 +4246,41 @@ export interface operations {
             };
         };
     };
+    recalculate_inventory_api_inventories__inventory_id__recalculations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inventory_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecalculationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecalculationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     meta_api_meta_get: {
         parameters: {
             query?: never;
@@ -4322,6 +4506,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PeriodsOut"];
+                };
+            };
+        };
+    };
+    assurance_bundle_api_periods__year__assurance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssuranceBundleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

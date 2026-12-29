@@ -48,6 +48,7 @@ class Inventories:
         gwp_set: str,
         reporting_year: int | None,
         derive_cat3: bool = False,
+        actor: str = "",
     ) -> db__models.Inventory:
         """Adapt the existing feature use case and its explicit HTTP projection."""
         return cast(
@@ -62,6 +63,7 @@ class Inventories:
                 gwp_set=gwp_set,
                 reporting_year=reporting_year,
                 derive_cat3=derive_cat3,
+                actor=actor,
             ),
         )
 
@@ -74,6 +76,7 @@ class Inventories:
         gwp_set: str,
         reporting_year: int | None,
         derive_cat3: bool = False,
+        actor: str = "",
     ) -> db__models.Inventory:
         """Adapt the existing feature use case and its explicit HTTP projection."""
         return cast(
@@ -89,6 +92,7 @@ class Inventories:
                 gwp_set=gwp_set,
                 reporting_year=reporting_year,
                 derive_cat3=derive_cat3,
+                actor=actor,
             ),
         )
 
@@ -105,6 +109,7 @@ class Inventories:
             "source": row.source,
             "gwp_set": row.gwp_set,
             "reporting_year": row.reporting_year,
+            "created_by": row.created_by,
             "total_tco2e": analytics.totals.total_tco2e,
             "line_items": analytics.totals.line_items,
             "error_count": len(row.errors),
@@ -135,6 +140,7 @@ class Inventories:
             co2e_kg=r["co2e_kg"],
             data_quality_score=r["data_quality_score"],
             trace=r["trace"],
+            evidence=row.evidence,
             derived_from=r.get("derived_from"),
         )
 
@@ -144,4 +150,46 @@ class Inventories:
         return cast(
             db__models.Inventory,
             inventory_cases.lookup(workspace_repository.InventoryRepository(session), inventory_id),
+        )
+
+    def recalculate(
+        self,
+        session: Session,
+        previous: db__models.Inventory,
+        *,
+        name: str,
+        actor: str = "",
+    ) -> db__models.Inventory:
+        """Adapt the existing feature use case and its explicit HTTP projection."""
+        return cast(
+            db__models.Inventory,
+            inventory_cases.recalculate(
+                workspace_repository.InventoryRepository(session),
+                self.catalog.registry,
+                self.analytics,
+                previous,
+                name=name,
+                actor=actor,
+            ),
+        )
+
+    def recalculation_out(
+        self, previous: db__models.Inventory, row: db__models.Inventory
+    ) -> inventory_schemas.RecalculationOut:
+        """Report the re-run inventory and the movement against the inventory it replaces."""
+        before = {line.activity_id: line.co2e_kg for line in previous.lines}
+        after = {line.activity_id: line.co2e_kg for line in row.lines}
+        changed = sum(
+            1
+            for activity_id, co2e in after.items()
+            if activity_id in before and abs(before[activity_id] - co2e) > 1e-9
+        )
+        before_total = sum(before.values()) / 1000
+        after_total = sum(after.values()) / 1000
+        detail = self.inventory_out(row, detail=True)
+        return inventory_schemas.RecalculationOut(
+            inventory=inventory_schemas.InventoryDetail.model_validate(detail.model_dump()),
+            previous_inventory_id=previous.id,
+            delta_tco2e=round(after_total - before_total, 6),
+            changed_lines=changed,
         )

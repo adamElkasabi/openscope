@@ -14,6 +14,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from openscope.accounting.domain.evidence import METHODOLOGY_VERSION
 from openscope.interfaces.api.dependencies import WorkspaceBindings
 from openscope.interfaces.api.schemas import inventory as inventory_schemas
 
@@ -24,6 +25,8 @@ def router(bindings: WorkspaceBindings) -> APIRouter:
     SessionDep = Annotated[Session, Depends(bindings.get_session)]
     read_upload = bindings.read_upload
     api = APIRouter(prefix="/api")
+
+    methodology_version = METHODOLOGY_VERSION
 
     def actor_of(request: Request) -> str:
         """Attribute restatements to the authenticated operator."""
@@ -68,6 +71,7 @@ def router(bindings: WorkspaceBindings) -> APIRouter:
             gwp_set=gwp_set,
             reporting_year=reporting_year,
             derive_cat3=derive_cat3,
+            actor=actor_of(request),
         )
         if locked and reason and reporting_year is not None:
             service.assurance.restate(
@@ -77,6 +81,7 @@ def router(bindings: WorkspaceBindings) -> APIRouter:
                 replacement=row.id,
                 reason=reason,
                 actor=actor_of(request),
+                methodology_version=methodology_version,
             )
         return service.inventories.inventory_out(row, detail=True)  # type: ignore[return-value]
 
@@ -95,6 +100,36 @@ def router(bindings: WorkspaceBindings) -> APIRouter:
         return [
             service.inventories.line_out(r) for r in inv.lines if scope is None or r.scope == scope
         ]
+
+    @api.post(
+        "/inventories/{inventory_id}/recalculations",
+        status_code=201,
+        tags=["inventories"],
+    )
+    def recalculate_inventory(
+        inventory_id: int,
+        body: inventory_schemas.RecalculationIn,
+        request: Request,
+        session: SessionDep,
+    ) -> inventory_schemas.RecalculationOut:
+        previous = service.inventories.get_inventory(session, inventory_id)
+        reason = body.reason.strip()
+        if not reason:
+            raise HTTPException(400, "A recalculation requires a stated reason")
+        name = (body.name or f"{previous.name} (recalculated)")[:200]
+        row = service.inventories.recalculate(session, previous, name=name, actor=actor_of(request))
+        if previous.reporting_year is not None:
+            service.assurance.restate(
+                session,
+                year=previous.reporting_year,
+                original=previous.id,
+                replacement=row.id,
+                reason=reason,
+                actor=actor_of(request),
+                trigger="recalculation",
+                methodology_version=methodology_version,
+            )
+        return service.inventories.recalculation_out(previous, row)
 
     @api.delete("/inventories/{inventory_id}", status_code=204, tags=["inventories"])
     def delete_inventory(inventory_id: int, session: SessionDep) -> None:

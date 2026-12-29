@@ -289,6 +289,8 @@ OWNERS: dict[str, list[str]] = {
         "InventoryOut",
         "InventoryDetail",
         "LineOut",
+        "RecalculationIn",
+        "RecalculationOut",
     ],
     "classification": ["RunOut", "RunLineOut", "ReviewIn", "AuditOut", "ExportIn", "ExportOut"],
     "workspace": ["DemoOut"],
