@@ -7,6 +7,7 @@ export const INVENTORIES: InventorySummary[] = [7, 9, 11].map((id) => ({
   source: 'upload',
   gwp_set: 'AR6',
   reporting_year: 2025,
+  created_by: 'operator@example.test',
   line_items: 2,
   error_count: 0,
   total_tco2e: 20,
