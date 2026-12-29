@@ -35,6 +35,7 @@ from openscope.interfaces.api.middleware.protection import (
 )
 from openscope.interfaces.api.routes import assurance as assurance_routes
 from openscope.interfaces.api.routes import classification as classification_routes
+from openscope.interfaces.api.routes import consolidation as consolidation_routes
 from openscope.interfaces.api.routes import demo as demo_routes
 from openscope.interfaces.api.routes import disclosure as disclosure_routes
 from openscope.interfaces.api.routes import factors as factors_routes
@@ -166,6 +167,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(classification_routes.router(bindings))
         app.include_router(demo_routes.router(bindings))
         app.include_router(assurance_routes.router(bindings))
+        app.include_router(consolidation_routes.router(bindings))
 
         if settings.static_dir is not None and settings.static_dir.is_dir():
             mount_spa(app, settings.static_dir)

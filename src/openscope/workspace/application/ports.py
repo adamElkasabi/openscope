@@ -399,3 +399,73 @@ class AssuranceStore(Protocol):
     def commit(self) -> None:
         """Commit at the existing workflow boundary."""
         ...
+
+
+class EntityRow(Protocol):
+    """Read one registered reporting entity."""
+
+    @property
+    def id(self) -> int:
+        """Entity id at the existing workflow boundary."""
+        ...
+
+    @property
+    def code(self) -> str:
+        """Stable entity code, matched against activity site names."""
+        ...
+
+    @property
+    def name(self) -> str:
+        """Display name."""
+        ...
+
+    @property
+    def kind(self) -> str:
+        """``legal_entity`` or ``site``."""
+        ...
+
+    @property
+    def parent_code(self) -> str | None:
+        """Parent legal entity code, when the entity is grouped."""
+        ...
+
+    @property
+    def active_from_year(self) -> int | None:
+        """First reporting year the entity exists in, when bounded."""
+        ...
+
+    @property
+    def active_to_year(self) -> int | None:
+        """Last reporting year the entity exists in, when bounded."""
+        ...
+
+    @property
+    def created_by(self) -> str:
+        """Operator who registered the entity."""
+        ...
+
+
+class EntityStore(Protocol):
+    """Read and stage entities; the workflow owns the explicit commit."""
+
+    def entities(self) -> Sequence[EntityRow]:
+        """Return every entity in the tenant, ordered by code."""
+        ...
+
+    def create(
+        self,
+        *,
+        code: str,
+        name: str,
+        kind: str,
+        parent_code: str | None,
+        active_from_year: int | None,
+        active_to_year: int | None,
+        created_by: str = "",
+    ) -> EntityRow:
+        """Stage a new entity without committing."""
+        ...
+
+    def commit(self) -> None:
+        """Commit at the existing workflow boundary."""
+        ...

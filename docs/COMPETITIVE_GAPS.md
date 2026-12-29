@@ -31,7 +31,7 @@ contracts and docs that would have to move with the code.
 | # | Gap | Why it decides deals | Size | Priority |
 | --- | --- | --- | --- | --- |
 | 1 | Assurance trail: locked periods, restatements, auditor access, per-figure evidence | ISSA 5000 assurance from 15 Dec 2026 asks for immutable change history, locked periods with recorded restatements and auditor read-only access | 2–3 | **Tier 1 — slice 1 shipped** |
-| 2 | Consolidation and base-year recalculation | Every group reporter re-states the base year when structure or factors change | 3–4 | Tier 1 — recalculation shipped, consolidation open |
+| 2 | Consolidation and base-year recalculation | Every group reporter re-states the base year when structure or factors change | 3–4 | Tier 1 — recalculation and roll-up shipped, elimination open |
 | 3 | ESRS E1 completion (E1-1/2/3/7/8/9 plus datapoint gap analysis) | Buyers compare against a full E1 datapoint set, not two totals | 3 | Tier 1 |
 | 4 | Global factor coverage: Cornerstone EEIO, eGRID, IEA electricity | Non-UK/US-EPA spend and US market-based Scope 2 are the first questions | 1–2 per source | Tier 1 |
 | 5 | CBAM declarant module | Definitive period started 1 Jan 2026; first declaration 30 Sept 2027 | 4–6 | Tier 1 |
@@ -87,10 +87,13 @@ closed year.
 **Recalculation shipped** (see the assurance pack): a stored inventory can be re-run under
 the current factor registry as a new inventory with a recorded trigger, delta and restatement.
 
-What is still missing is the *organisation*: sites and legal entities are strings on activity
-rows, so nothing can be rolled up, eliminated or recalculated year-by-year as a group.
-Persefoni and Watershed both treat organisational boundaries and base-year restatement as
-first-class objects.
+**Roll-up shipped** (see [group consolidation](CONSOLIDATION.md)): an entity registry whose
+codes match activity sites, a year's consolidated view by entity and scope with the single-
+inventory Scope 2 rule, unmapped sites kept visible, and duplicate active ids reported.
+
+What is still missing is *elimination and hierarchy arithmetic*: an intercompany sale needs a
+counterparty entity on the transaction, and a parent total needs the tree to be summed. Those
+plus a group-level base-year run are the remaining 2–3 weeks.
 
 **Acceptance criteria**: an entity/site hierarchy with effective dates; inventory roll-up
 across entities with intercompany elimination; a base-year recalculation run that records

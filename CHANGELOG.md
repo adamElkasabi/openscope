@@ -30,6 +30,15 @@
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+
 ### Changed
 - **HEAD requests are answered from the GET handler**, with the same status, headers and
   content length but no body. Uptime probes and CDN health checks that use HEAD no longer
@@ -81,6 +90,15 @@
   `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The container image installs the `postgres` extra, so
@@ -138,6 +156,15 @@
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+
 ### Changed
 - The supplier migration is additive and transcribes surviving submissions once as
   `legacy-import`; there is no destructive down-migration and past overwritten revisions
@@ -180,6 +207,15 @@
   `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The server loads all three DESNZ editions by default
@@ -233,6 +269,15 @@
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+
 ### Changed
 - The demo inventories derive Category 3 instead of listing it by hand; the 2025 demo now
   also includes the upstream emissions of electricity lost in the grid (the 2025 total stays
@@ -266,6 +311,15 @@
   `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - The `energy-mix` warning is raised only for electricity no mix covers
@@ -370,6 +424,15 @@
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
 
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
+
 ### Changed
 - The classifier's response schema lists factor ids as an enum only for catalogues of up to 200
   factors; larger catalogues use a string, still validated against the registry
@@ -408,6 +471,15 @@
   `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - Scope 3 category labels use the official GHG Protocol names
@@ -451,6 +523,15 @@
   `POST /api/inventories/{id}/recalculations` re-runs the stored activities under the current
   factor registry as a new inventory and records a `recalculation` restatement, reporting
   `delta_tco2e` and `changed_lines`. The filed inventory is never mutated.
+
+### Added (consolidation, slice 1)
+- **Entity registry and group roll-up.** `POST /api/entities` registers legal entities and
+  sites with an optional parent and active-year bounds (codes unique per tenant regardless of
+  case); `GET /api/entities` lists them; `GET /api/consolidation/{year}` returns the year's
+  total and scope totals, per-entity totals, per-site contributions, unmapped sites with the
+  unattributed tonnage, and any activity filed in more than one inventory of the year. Scope 2
+  is never added twice: where an inventory has both methods for a site, only market-based
+  counts. See [docs/CONSOLIDATION.md](docs/CONSOLIDATION.md).
 
 ### Changed
 - `Inventory.total_t()` and the summary always report market-based Scope 2 (with fallback)

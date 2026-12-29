@@ -62,11 +62,11 @@ migration is off by default. Never serve requests as the migration owner.
 
 ### RLS threat boundary
 
-RLS now covers seventeen tenant-data tables (including the PCAF valuation ledger, the
-assurance period-lock and restatement tables and the five
+RLS now covers eighteen tenant-data tables (including the PCAF valuation ledger, the
+assurance period-lock and restatement tables, the entity registry and the five
 supplier evidence/history/inventory-lineage tables; see [supplier operations](SUPPLIER_ENGAGEMENT.md)): inventories, results, classification runs/lines/audits,
 supplier memory, portfolios, frozen PCAF valuation baselines, supplier requests, security
-events and the assurance period locks and restatements. Tenant identity is set transaction-locally after authenticated user or supplier-capability resolution. Pool reuse
+events, the assurance period locks and restatements and the consolidation entity registry. Tenant identity is set transaction-locally after authenticated user or supplier-capability resolution. Pool reuse
 cannot inherit the prior transaction's tenant. An extra permissive policy cannot override
 the restrictive tenant boundary. Composite parent constraints reject cross-tenant links.
 

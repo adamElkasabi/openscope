@@ -26,6 +26,7 @@ TENANT_TABLES = (
     "security_events",
     "period_locks",
     "restatements",
+    "entities",
 )
 
 

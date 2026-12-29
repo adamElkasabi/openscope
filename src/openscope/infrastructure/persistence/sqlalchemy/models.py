@@ -371,3 +371,20 @@ class Restatement(TenantOwned, Base):
     trigger: Mapped[str] = mapped_column(String(32), default="restatement")
     methodology_version: Mapped[str] = mapped_column(String(100), default="")
     created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Entity(TenantOwned, Base):
+    """Persist one reporting entity: a legal entity or a site whose name appears in activities."""
+
+    __tablename__ = "entities"
+    __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_entities_tenant_code"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(32), default="legal_entity")
+    parent_code: Mapped[str | None] = mapped_column(String(64))
+    active_from_year: Mapped[int | None]
+    active_to_year: Mapped[int | None]
+    created_by: Mapped[str] = mapped_column(String(200), default="")
+    created_at: Mapped[datetime] = mapped_column(default=_now)

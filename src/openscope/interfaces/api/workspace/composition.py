@@ -6,6 +6,7 @@ from openscope.infrastructure.system.settings import Settings
 from openscope.interfaces.api.workspace.assurance import Assurance
 from openscope.interfaces.api.workspace.catalog import Catalog
 from openscope.interfaces.api.workspace.classification import Classification
+from openscope.interfaces.api.workspace.consolidation import Consolidation
 from openscope.interfaces.api.workspace.demo import Demo
 from openscope.interfaces.api.workspace.inventories import Inventories
 from openscope.interfaces.api.workspace.reporting import Reporting
@@ -22,6 +23,7 @@ class Workspace:
     reporting: Reporting
     demo: Demo
     assurance: Assurance
+    consolidation: Consolidation
     retention: Retention
 
 
@@ -40,5 +42,6 @@ def create_workspace(settings: Settings) -> Workspace:
         Reporting(inventories),
         demo,
         Assurance(),
+        Consolidation(),
         retention,
     )

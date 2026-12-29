@@ -294,6 +294,13 @@ OWNERS: dict[str, list[str]] = {
     ],
     "classification": ["RunOut", "RunLineOut", "ReviewIn", "AuditOut", "ExportIn", "ExportOut"],
     "workspace": ["DemoOut"],
+    "consolidation": [
+        "EntityIn",
+        "EntityOut",
+        "SiteTotalOut",
+        "DuplicateOut",
+        "ConsolidationOut",
+    ],
     "planning": [
         "PathwayLeverOut",
         "PathwayGroupOut",

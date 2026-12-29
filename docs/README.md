@@ -15,6 +15,8 @@ Historical milestones explain decisions; they are not current acceptance evidenc
 - [Assurance pack](ASSURANCE_PACK.md) — locked periods, restatements and the auditor role.
 - [Competitive gaps](COMPETITIVE_GAPS.md) — what comparable products ship, ranked, with
   acceptance criteria.
+- [Group consolidation](CONSOLIDATION.md) — entity registry, a year's roll-up, and what it
+  refuses to hide.
 - [Feature overview](ENTERPRISE_FEATURES.md) and [coverage audit](audit/AUDIT.md).
 
 ## Operate safely

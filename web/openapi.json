@@ -970,6 +970,83 @@
         "title": "Company",
         "type": "object"
       },
+      "ConsolidationOut": {
+        "description": "One year's group roll-up, including what could not be rolled up.",
+        "properties": {
+          "by_entity": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "By Entity",
+            "type": "object"
+          },
+          "by_scope": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "By Scope",
+            "type": "object"
+          },
+          "duplicate_tco2e": {
+            "title": "Duplicate Tco2E",
+            "type": "number"
+          },
+          "duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateOut"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "inventory_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Inventory Ids",
+            "type": "array"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteTotalOut"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "total_tco2e": {
+            "title": "Total Tco2E",
+            "type": "number"
+          },
+          "unmapped_sites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmapped Sites",
+            "type": "array"
+          },
+          "unmapped_tco2e": {
+            "title": "Unmapped Tco2E",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "total_tco2e",
+          "by_scope",
+          "by_entity",
+          "sites",
+          "unmapped_sites",
+          "unmapped_tco2e",
+          "duplicates",
+          "duplicate_tco2e",
+          "inventory_ids"
+        ],
+        "title": "ConsolidationOut",
+        "type": "object"
+      },
       "Credentials": {
         "properties": {
           "email": {
@@ -1277,6 +1354,33 @@
         "title": "DisclosureRowOut",
         "type": "object"
       },
+      "DuplicateOut": {
+        "description": "An activity filed in more than one inventory of the same year.",
+        "properties": {
+          "activity_id": {
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "inventory_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Inventory Ids",
+            "type": "array"
+          },
+          "tco2e": {
+            "title": "Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "activity_id",
+          "inventory_ids",
+          "tco2e"
+        ],
+        "title": "DuplicateOut",
+        "type": "object"
+      },
       "Economic": {
         "additionalProperties": false,
         "properties": {
@@ -1356,6 +1460,148 @@
           "email"
         ],
         "title": "EmailIn",
+        "type": "object"
+      },
+      "EntityIn": {
+        "description": "Input for registering one reporting entity.",
+        "properties": {
+          "active_from_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active From Year"
+          },
+          "active_to_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active To Year"
+          },
+          "code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "default": "legal_entity",
+            "enum": [
+              "legal_entity",
+              "site"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_code": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Code"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "EntityIn",
+        "type": "object"
+      },
+      "EntityOut": {
+        "description": "A registered reporting entity.",
+        "properties": {
+          "active_from_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active From Year"
+          },
+          "active_to_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active To Year"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Code"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "parent_code",
+          "active_from_year",
+          "active_to_year",
+          "created_by",
+          "created_at"
+        ],
+        "title": "EntityOut",
         "type": "object"
       },
       "Excluded": {
@@ -3889,6 +4135,35 @@
         "title": "Scope3",
         "type": "object"
       },
+      "SiteTotalOut": {
+        "description": "One site's contribution to a consolidated year.",
+        "properties": {
+          "entity_code": {
+            "title": "Entity Code",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "site": {
+            "title": "Site",
+            "type": "string"
+          },
+          "tco2e": {
+            "title": "Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "site",
+          "entity_code",
+          "tco2e",
+          "lines"
+        ],
+        "title": "SiteTotalOut",
+        "type": "object"
+      },
       "Sovereign": {
         "additionalProperties": false,
         "properties": {
@@ -6073,6 +6348,48 @@
         ]
       }
     },
+    "/api/consolidation/{year}": {
+      "get": {
+        "operationId": "consolidated_year_api_consolidation__year__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsolidationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consolidated Year",
+        "tags": [
+          "consolidation"
+        ]
+      }
+    },
     "/api/demo": {
       "post": {
         "operationId": "load_demo_api_demo_post",
@@ -6091,6 +6408,70 @@
         "summary": "Load Demo",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/entities": {
+      "get": {
+        "operationId": "list_entities_api_entities_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EntityOut"
+                  },
+                  "title": "Response List Entities Api Entities Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Entities",
+        "tags": [
+          "consolidation"
+        ]
+      },
+      "post": {
+        "operationId": "create_entity_api_entities_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Entity",
+        "tags": [
+          "consolidation"
         ]
       }
     },

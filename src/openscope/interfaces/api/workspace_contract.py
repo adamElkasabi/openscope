@@ -10,6 +10,7 @@ from openscope.accounting.domain.energy import GridMix
 from openscope.infrastructure.persistence.sqlalchemy import models as db
 from openscope.interfaces.api.schemas import assurance as assurance_schemas
 from openscope.interfaces.api.schemas import classification as classification_schemas
+from openscope.interfaces.api.schemas import consolidation as consolidation_schemas
 from openscope.interfaces.api.schemas import factors as factors_schemas
 from openscope.interfaces.api.schemas import inventory as inventory_schemas
 from openscope.interfaces.api.schemas import metadata as metadata_schemas
@@ -18,6 +19,7 @@ from openscope.interfaces.api.schemas import workspace as workspace_schemas
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import Scenario
 from openscope.reporting.domain.models import Disclosure
+from openscope.workspace.application import consolidation as consolidation_cases
 from openscope.workspace.application.ports import PeriodLockRow
 
 
@@ -221,6 +223,24 @@ class AssuranceOperations(Protocol):
         ...
 
 
+class ConsolidationOperations(Protocol):
+    """Only entity-registry and roll-up operations consumed by native feature routes."""
+
+    def entities_out(self, session: Session) -> list[consolidation_schemas.EntityOut]:
+        """Expose the existing entity listing."""
+        ...
+
+    def create_entity(
+        self, session: Session, draft: consolidation_cases.EntityDraft, *, actor: str = ""
+    ) -> db.Entity:
+        """Expose the existing entity registration transport operation."""
+        ...
+
+    def consolidated(self, session: Session, year: int) -> consolidation_schemas.ConsolidationOut:
+        """Expose the existing consolidated-year projection."""
+        ...
+
+
 class WorkspaceService(Protocol):
     """Feature handles consumed by routes; implementations are assembled outward."""
 
@@ -247,6 +267,11 @@ class WorkspaceService(Protocol):
     @property
     def assurance(self) -> AssuranceOperations:
         """Return the consumed assurance feature handle."""
+        ...
+
+    @property
+    def consolidation(self) -> ConsolidationOperations:
+        """Return the consumed consolidation feature handle."""
         ...
 
     @property

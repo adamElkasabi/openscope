@@ -431,6 +431,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/consolidation/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consolidated Year */
+        get: operations["consolidated_year_api_consolidation__year__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/demo": {
         parameters: {
             query?: never;
@@ -442,6 +459,24 @@ export interface paths {
         put?: never;
         /** Load Demo */
         post: operations["load_demo_api_demo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/entities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Entities */
+        get: operations["list_entities_api_entities_get"];
+        put?: never;
+        /** Create Entity */
+        post: operations["create_entity_api_entities_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1505,6 +1540,36 @@ export interface components {
             /** Sector */
             sector: string;
         };
+        /**
+         * ConsolidationOut
+         * @description One year's group roll-up, including what could not be rolled up.
+         */
+        ConsolidationOut: {
+            /** By Entity */
+            by_entity: {
+                [key: string]: number;
+            };
+            /** By Scope */
+            by_scope: {
+                [key: string]: number;
+            };
+            /** Duplicate Tco2E */
+            duplicate_tco2e: number;
+            /** Duplicates */
+            duplicates: components["schemas"]["DuplicateOut"][];
+            /** Inventory Ids */
+            inventory_ids: number[];
+            /** Sites */
+            sites: components["schemas"]["SiteTotalOut"][];
+            /** Total Tco2E */
+            total_tco2e: number;
+            /** Unmapped Sites */
+            unmapped_sites: string[];
+            /** Unmapped Tco2E */
+            unmapped_tco2e: number;
+            /** Year */
+            year: number;
+        };
         /** Credentials */
         Credentials: {
             /** Email */
@@ -1599,6 +1664,18 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /**
+         * DuplicateOut
+         * @description An activity filed in more than one inventory of the same year.
+         */
+        DuplicateOut: {
+            /** Activity Id */
+            activity_id: string;
+            /** Inventory Ids */
+            inventory_ids: number[];
+            /** Tco2E */
+            tco2e: number;
+        };
         /** Economic */
         Economic: {
             /** Asset Turnover */
@@ -1619,6 +1696,55 @@ export interface components {
         EmailIn: {
             /** Email */
             email: string;
+        };
+        /**
+         * EntityIn
+         * @description Input for registering one reporting entity.
+         */
+        EntityIn: {
+            /** Active From Year */
+            active_from_year?: number | null;
+            /** Active To Year */
+            active_to_year?: number | null;
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @default legal_entity
+             * @enum {string}
+             */
+            kind: "legal_entity" | "site";
+            /** Name */
+            name: string;
+            /** Parent Code */
+            parent_code?: string | null;
+        };
+        /**
+         * EntityOut
+         * @description A registered reporting entity.
+         */
+        EntityOut: {
+            /** Active From Year */
+            active_from_year: number | null;
+            /** Active To Year */
+            active_to_year: number | null;
+            /** Code */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string;
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Parent Code */
+            parent_code: string | null;
         };
         /** Excluded */
         Excluded: {
@@ -2521,6 +2647,20 @@ export interface components {
              * @default false
              */
             verified: boolean;
+        };
+        /**
+         * SiteTotalOut
+         * @description One site's contribution to a consolidated year.
+         */
+        SiteTotalOut: {
+            /** Entity Code */
+            entity_code: string;
+            /** Lines */
+            lines: number;
+            /** Site */
+            site: string;
+            /** Tco2E */
+            tco2e: number;
         };
         /** Sovereign */
         Sovereign: {
@@ -3704,6 +3844,37 @@ export interface operations {
             };
         };
     };
+    consolidated_year_api_consolidation__year__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsolidationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     load_demo_api_demo_post: {
         parameters: {
             query?: never;
@@ -3720,6 +3891,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DemoOut"];
+                };
+            };
+        };
+    };
+    list_entities_api_entities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityOut"][];
+                };
+            };
+        };
+    };
+    create_entity_api_entities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

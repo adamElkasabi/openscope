@@ -26,6 +26,7 @@ FEATURES = (
     "xbrl",
     "suppliers",
     "assurance",
+    "consolidation",
 )
 
 
@@ -148,7 +149,7 @@ def test_actual_root_consumes_all_native_handlers_not_compatibility_factories() 
     app = native_app.create_app(Settings(auth_enabled=False, datasets=[]))
     try:
         routes = flattened(app.routes)
-        assert len(routes) == 72
+        assert len(routes) == 75
         assert {route.endpoint.__module__.rsplit(".", 1)[-1] for route in routes} == set(FEATURES)
         assert all(
             route.endpoint.__module__.startswith("openscope.interfaces.api.routes.")

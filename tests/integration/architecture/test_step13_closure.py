@@ -128,6 +128,7 @@ def test_workspace_is_feature_composition_not_a_renamed_service_or_dynamic_wrapp
         "reporting",
         "demo",
         "assurance",
+        "consolidation",
         "retention",
     }
     assert not any(
