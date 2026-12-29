@@ -270,7 +270,11 @@ def event(
 def snapshots(inv: db.Inventory) -> list[dict[str, Any]]:
     """Deep-copy existing line evidence without introducing a new read boundary."""
     return [
-        {"activity": copy.deepcopy(line.activity), "result": copy.deepcopy(line.result)}
+        {
+            "activity": copy.deepcopy(line.activity),
+            "result": copy.deepcopy(line.result),
+            "evidence": copy.deepcopy(getattr(line, "evidence", None)),
+        }
         for line in inv.lines
     ]
 
@@ -306,6 +310,7 @@ def stage_snapshot(
                 co2e_kg=r["co2e_kg"],
                 activity=copy.deepcopy(line["activity"]),
                 result=copy.deepcopy(r),
+                evidence=copy.deepcopy(line.get("evidence")),
             )
         )
     session.add(row)

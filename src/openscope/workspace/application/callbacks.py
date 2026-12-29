@@ -20,6 +20,7 @@ class InventoryCreator(Protocol):
         gwp_set: str,
         reporting_year: int | None,
         derive_cat3: bool = False,
+        actor: str = "",
     ) -> InventoryRow:
         """Create the inventory from explicit accounting options."""
         ...

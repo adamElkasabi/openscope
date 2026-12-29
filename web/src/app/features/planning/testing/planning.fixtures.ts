@@ -11,6 +11,7 @@ export function inventory(id = 7): InventoryDetail {
     source: 'upload',
     gwp_set: 'AR6',
     reporting_year: 2025,
+    created_by: 'operator@example.test',
     line_items: 3,
     error_count: 0,
     total_tco2e: 30,

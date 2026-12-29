@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, ForeignKey, LargeBinary, String
+from sqlalchemy import JSON, ForeignKey, LargeBinary, String, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -39,6 +39,8 @@ class Inventory(TenantOwned, Base):
     reporting_year: Mapped[int | None]
     summary: Mapped[dict[str, Any]]
     errors: Mapped[list[Any]]
+    # operator who prepared the inventory; empty for shared deployments and imports
+    created_by: Mapped[str] = mapped_column(String(200), default="")
 
     lines: Mapped[list[ResultLine]] = relationship(
         back_populates="inventory", cascade="all, delete-orphan", order_by="ResultLine.id"
@@ -59,6 +61,8 @@ class ResultLine(TenantOwned, Base):
     co2e_kg: Mapped[float]
     activity: Mapped[dict[str, Any]]
     result: Mapped[dict[str, Any]]
+    # per-figure provenance: factor dataset, canonical record digest, methodology version
+    evidence: Mapped[dict[str, Any] | None]
 
     inventory: Mapped[Inventory] = relationship(back_populates="lines")
 
@@ -334,3 +338,53 @@ class SupplierCapability(Base):
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(64))
     request_id: Mapped[int] = mapped_column(ForeignKey("supplier_requests.id", ondelete="CASCADE"))
+
+
+class PeriodLock(TenantOwned, Base):
+    """Persist the immutable closure of one tenant reporting year."""
+
+    __tablename__ = "period_locks"
+    __table_args__ = (UniqueConstraint("tenant_id", "year", name="uq_period_locks_tenant_year"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    year: Mapped[int] = mapped_column(index=True)
+    actor: Mapped[str] = mapped_column(String(200))
+    note: Mapped[str] = mapped_column(String(500), default="")
+    methodology_version: Mapped[str] = mapped_column(String(100), default="")
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Restatement(TenantOwned, Base):
+    """Persist an immutable replacement of an inventory in a closed year."""
+
+    __tablename__ = "restatements"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    year: Mapped[int] = mapped_column(index=True)
+    original_inventory_id: Mapped[int | None]
+    replacement_inventory_id: Mapped[int] = mapped_column(
+        ForeignKey("inventories.id", ondelete="CASCADE"), index=True
+    )
+    reason: Mapped[str] = mapped_column(String(500))
+    actor: Mapped[str] = mapped_column(String(200))
+    # restatement: a locked year gained a figure; recalculation: a prior year was re-run
+    trigger: Mapped[str] = mapped_column(String(32), default="restatement")
+    methodology_version: Mapped[str] = mapped_column(String(100), default="")
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Entity(TenantOwned, Base):
+    """Persist one reporting entity: a legal entity or a site whose name appears in activities."""
+
+    __tablename__ = "entities"
+    __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_entities_tenant_code"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(64), index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(32), default="legal_entity")
+    parent_code: Mapped[str | None] = mapped_column(String(64))
+    active_from_year: Mapped[int | None]
+    active_to_year: Mapped[int | None]
+    created_by: Mapped[str] = mapped_column(String(200), default="")
+    created_at: Mapped[datetime] = mapped_column(default=_now)

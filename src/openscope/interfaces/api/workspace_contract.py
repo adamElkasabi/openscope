@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session
 
 from openscope.accounting.domain.energy import GridMix
 from openscope.infrastructure.persistence.sqlalchemy import models as db
+from openscope.interfaces.api.schemas import assurance as assurance_schemas
 from openscope.interfaces.api.schemas import classification as classification_schemas
+from openscope.interfaces.api.schemas import consolidation as consolidation_schemas
 from openscope.interfaces.api.schemas import factors as factors_schemas
 from openscope.interfaces.api.schemas import inventory as inventory_schemas
 from openscope.interfaces.api.schemas import metadata as metadata_schemas
@@ -17,6 +19,8 @@ from openscope.interfaces.api.schemas import workspace as workspace_schemas
 from openscope.planning.domain import targets
 from openscope.planning.domain.models import Scenario
 from openscope.reporting.domain.models import Disclosure
+from openscope.workspace.application import consolidation as consolidation_cases
+from openscope.workspace.application.ports import PeriodLockRow
 
 
 class CatalogOperations(Protocol):
@@ -45,6 +49,7 @@ class InventoriesOperations(Protocol):
         gwp_set: str,
         reporting_year: int | None,
         derive_cat3: bool = False,
+        actor: str = "",
     ) -> db.Inventory:
         """Expose the existing create inventory from csv transport operation."""
         ...
@@ -62,6 +67,18 @@ class InventoriesOperations(Protocol):
     @staticmethod
     def get_inventory(session: Session, inventory_id: int) -> db.Inventory:
         """Expose the existing get inventory transport operation."""
+        ...
+
+    def recalculate(
+        self, session: Session, previous: db.Inventory, *, name: str, actor: str = ""
+    ) -> db.Inventory:
+        """Expose the existing recalculation transport operation."""
+        ...
+
+    def recalculation_out(
+        self, previous: db.Inventory, row: db.Inventory
+    ) -> inventory_schemas.RecalculationOut:
+        """Expose the existing recalculation projection."""
         ...
 
 
@@ -154,6 +171,76 @@ class DemoOperations(Protocol):
         ...
 
 
+class AssuranceOperations(Protocol):
+    """Only closure and restatement operations consumed by native feature routes."""
+
+    def periods_out(self, session: Session) -> assurance_schemas.PeriodsOut:
+        """Expose the existing periods projection."""
+        ...
+
+    def bundle(self, session: Session, year: int) -> assurance_schemas.AssuranceBundleOut:
+        """Expose the existing assurance bundle projection."""
+        ...
+
+    def lock_period(
+        self,
+        session: Session,
+        *,
+        year: int,
+        actor: str,
+        note: str = "",
+        methodology_version: str = "",
+        enforce_segregation: bool = False,
+    ) -> db.PeriodLock:
+        """Expose the existing period closure transport operation."""
+        ...
+
+    def lock_out(self, row: PeriodLockRow) -> assurance_schemas.PeriodLockOut:
+        """Expose the existing lock projection."""
+        ...
+
+    def is_locked(self, session: Session, year: int | None) -> bool:
+        """Expose the existing closure query."""
+        ...
+
+    def previous_inventory(self, session: Session, year: int) -> int | None:
+        """Expose the existing superseded-inventory query."""
+        ...
+
+    def restate(
+        self,
+        session: Session,
+        *,
+        year: int,
+        original: int | None,
+        replacement: int,
+        reason: str,
+        actor: str,
+        trigger: str = "restatement",
+        methodology_version: str = "",
+    ) -> db.Restatement:
+        """Expose the existing restatement transport operation."""
+        ...
+
+
+class ConsolidationOperations(Protocol):
+    """Only entity-registry and roll-up operations consumed by native feature routes."""
+
+    def entities_out(self, session: Session) -> list[consolidation_schemas.EntityOut]:
+        """Expose the existing entity listing."""
+        ...
+
+    def create_entity(
+        self, session: Session, draft: consolidation_cases.EntityDraft, *, actor: str = ""
+    ) -> db.Entity:
+        """Expose the existing entity registration transport operation."""
+        ...
+
+    def consolidated(self, session: Session, year: int) -> consolidation_schemas.ConsolidationOut:
+        """Expose the existing consolidated-year projection."""
+        ...
+
+
 class WorkspaceService(Protocol):
     """Feature handles consumed by routes; implementations are assembled outward."""
 
@@ -175,6 +262,16 @@ class WorkspaceService(Protocol):
     @property
     def reporting(self) -> ReportingOperations:
         """Return the consumed reporting feature handle."""
+        ...
+
+    @property
+    def assurance(self) -> AssuranceOperations:
+        """Return the consumed assurance feature handle."""
+        ...
+
+    @property
+    def consolidation(self) -> ConsolidationOperations:
+        """Return the consumed consolidation feature handle."""
         ...
 
     @property

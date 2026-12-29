@@ -188,7 +188,7 @@ def probe(case: str) -> Any:
             with TestClient(app, follow_redirects=False) as client:
                 response = client.request(method, path, **kwargs)
                 headers = [
-                    [k.decode(), v.decode()]
+                    [k.decode(), allow_methods(v.decode()) if k.decode() == "allow" else v.decode()]
                     for k, v in response.headers.raw
                     if k.decode() not in {"date", "last-modified", "etag"}
                 ]
@@ -217,6 +217,11 @@ def probe(case: str) -> Any:
                 return {"status": response.status_code, "headers": headers, "body": body}
         finally:
             app.state.database.engine.dispose()
+
+
+def allow_methods(value: str) -> str:
+    """Compare written methods only: HEAD is served from GET by design, not a route method."""
+    return ", ".join(sorted(m for m in value.split(", ") if m and m != "HEAD"))
 
 
 def canonical_probe(case: str) -> Any:

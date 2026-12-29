@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any, Protocol
 
 from openscope.accounting.domain.models import ActivityRecord, EmissionResult
@@ -126,6 +127,8 @@ class InventoryStore(Protocol):
         errors: list[dict[str, Any]],
         results: Sequence[EmissionResult],
         activities: dict[str, ActivityRecord],
+        created_by: str = "",
+        evidence: Sequence[dict[str, str]] = (),
     ) -> InventoryRow:
         """Stage the computed inventory without committing."""
         ...
@@ -274,4 +277,195 @@ class RetentionConfiguration(Protocol):
     @property
     def demo_max_uploads(self) -> int:
         """Read the cap only after the public-demo guard succeeds."""
+        ...
+
+
+class PeriodLockRow(Protocol):
+    """Read the immutable evidence that one reporting year is closed."""
+
+    @property
+    def year(self) -> int:
+        """Locked reporting year."""
+        ...
+
+    @property
+    def actor(self) -> str:
+        """Operator who closed the year."""
+        ...
+
+    @property
+    def note(self) -> str:
+        """Reason recorded when the year was closed."""
+        ...
+
+    @property
+    def methodology_version(self) -> str:
+        """Accounting methodology version in force when the year was closed."""
+        ...
+
+    @property
+    def created_at(self) -> datetime:
+        """Moment the year was closed."""
+        ...
+
+
+class RestatementRow(Protocol):
+    """Read an immutable replacement of a locked-year inventory."""
+
+    @property
+    def year(self) -> int:
+        """Restated reporting year."""
+        ...
+
+    @property
+    def original_inventory_id(self) -> int | None:
+        """Inventory the restatement supersedes, when one existed."""
+        ...
+
+    @property
+    def replacement_inventory_id(self) -> int:
+        """Inventory created by the restatement."""
+        ...
+
+    @property
+    def reason(self) -> str:
+        """Stated reason for the restatement."""
+        ...
+
+    @property
+    def actor(self) -> str:
+        """Operator who recorded the restatement."""
+        ...
+
+    @property
+    def trigger(self) -> str:
+        """``restatement`` for a corrected figure, ``recalculation`` for a re-run year."""
+        ...
+
+    @property
+    def methodology_version(self) -> str:
+        """Accounting methodology version used by the replacement inventory."""
+        ...
+
+    @property
+    def created_at(self) -> datetime:
+        """Moment the restatement was recorded."""
+        ...
+
+
+class AssuranceStore(Protocol):
+    """Persist period locks and restatements; the workflow owns the explicit commit."""
+
+    def locked_year(self, year: int) -> PeriodLockRow | None:
+        """Return the lock for one year, when the year is closed."""
+        ...
+
+    def locks(self) -> Sequence[PeriodLockRow]:
+        """Return every lock in the tenant, ordered by year."""
+        ...
+
+    def restatements(self) -> Sequence[RestatementRow]:
+        """Return every restatement in the tenant, ordered by id."""
+        ...
+
+    def latest_inventory_id(self, year: int) -> int | None:
+        """Return the newest inventory for one reporting year, when it exists."""
+        ...
+
+    def inventory_preparers(self, year: int) -> Sequence[str]:
+        """Return the operators who prepared inventories for one reporting year."""
+        ...
+
+    def lock(
+        self, *, year: int, actor: str, note: str, methodology_version: str = ""
+    ) -> PeriodLockRow:
+        """Stage a new lock without committing."""
+        ...
+
+    def record_restatement(
+        self,
+        *,
+        year: int,
+        original: int | None,
+        replacement: int,
+        reason: str,
+        actor: str,
+        trigger: str = "restatement",
+        methodology_version: str = "",
+    ) -> RestatementRow:
+        """Stage a new restatement without committing."""
+        ...
+
+    def commit(self) -> None:
+        """Commit at the existing workflow boundary."""
+        ...
+
+
+class EntityRow(Protocol):
+    """Read one registered reporting entity."""
+
+    @property
+    def id(self) -> int:
+        """Entity id at the existing workflow boundary."""
+        ...
+
+    @property
+    def code(self) -> str:
+        """Stable entity code, matched against activity site names."""
+        ...
+
+    @property
+    def name(self) -> str:
+        """Display name."""
+        ...
+
+    @property
+    def kind(self) -> str:
+        """``legal_entity`` or ``site``."""
+        ...
+
+    @property
+    def parent_code(self) -> str | None:
+        """Parent legal entity code, when the entity is grouped."""
+        ...
+
+    @property
+    def active_from_year(self) -> int | None:
+        """First reporting year the entity exists in, when bounded."""
+        ...
+
+    @property
+    def active_to_year(self) -> int | None:
+        """Last reporting year the entity exists in, when bounded."""
+        ...
+
+    @property
+    def created_by(self) -> str:
+        """Operator who registered the entity."""
+        ...
+
+
+class EntityStore(Protocol):
+    """Read and stage entities; the workflow owns the explicit commit."""
+
+    def entities(self) -> Sequence[EntityRow]:
+        """Return every entity in the tenant, ordered by code."""
+        ...
+
+    def create(
+        self,
+        *,
+        code: str,
+        name: str,
+        kind: str,
+        parent_code: str | None,
+        active_from_year: int | None,
+        active_to_year: int | None,
+        created_by: str = "",
+    ) -> EntityRow:
+        """Stage a new entity without committing."""
+        ...
+
+    def commit(self) -> None:
+        """Commit at the existing workflow boundary."""
         ...

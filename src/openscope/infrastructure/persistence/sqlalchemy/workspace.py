@@ -37,6 +37,8 @@ class InventoryRepository:
         errors: list[dict[str, Any]],
         results: Sequence[EmissionResult],
         activities: dict[str, ActivityRecord],
+        created_by: str = "",
+        evidence: Sequence[dict[str, str]] = (),
     ) -> db.Inventory:
         """Stage the original inventory and result lines without an implicit commit."""
         row = db.Inventory(
@@ -46,8 +48,9 @@ class InventoryRepository:
             reporting_year=reporting_year,
             summary=summary,
             errors=errors,
+            created_by=created_by,
         )
-        for r in results:
+        for index, r in enumerate(results):
             row.lines.append(
                 db.ResultLine(
                     activity_id=r.activity_id,
@@ -55,6 +58,7 @@ class InventoryRepository:
                     co2e_kg=r.co2e_kg,
                     activity=activities[r.activity_id].model_dump(mode="json"),
                     result=r.model_dump(mode="json"),
+                    evidence=dict(evidence[index]) if index < len(evidence) else None,
                 )
             )
         self.session.add(row)

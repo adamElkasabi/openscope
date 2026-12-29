@@ -352,6 +352,68 @@
         "title": "AssetClass",
         "type": "string"
       },
+      "AssuranceBundleOut": {
+        "description": "Everything an assurance provider needs for one reporting year.\n\n``sha256`` digests the bundle content without ``generated_at``, so two downloads of the\nsame closed year produce the same digest and a changed digest means changed evidence.",
+        "properties": {
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "inventories": {
+            "items": {
+              "$ref": "#/components/schemas/BundleInventoryOut"
+            },
+            "title": "Inventories",
+            "type": "array"
+          },
+          "lock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PeriodLockOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
+          "restatements": {
+            "items": {
+              "$ref": "#/components/schemas/RestatementOut"
+            },
+            "title": "Restatements",
+            "type": "array"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "locked",
+          "lock",
+          "restatements",
+          "inventories",
+          "methodology_version",
+          "generated_at",
+          "sha256"
+        ],
+        "title": "AssuranceBundleOut",
+        "type": "object"
+      },
       "AuditOut": {
         "properties": {
           "action": {
@@ -441,6 +503,18 @@
               }
             ],
             "title": "Reporting Year"
+          },
+          "restatement_reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restatement Reason"
           }
         },
         "required": [
@@ -661,6 +735,107 @@
         "title": "BuildingEstimate",
         "type": "object"
       },
+      "BundleInventoryOut": {
+        "description": "One inventory inside an assurance bundle.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "gwp_set": {
+            "title": "Gwp Set",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BundleLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "total_tco2e": {
+            "title": "Total Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "gwp_set",
+          "created_by",
+          "created_at",
+          "total_tco2e",
+          "lines"
+        ],
+        "title": "BundleInventoryOut",
+        "type": "object"
+      },
+      "BundleLineOut": {
+        "description": "One figure in an assurance bundle, with the factor record it was computed from.",
+        "properties": {
+          "activity_id": {
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "co2e_kg": {
+            "title": "Co2E Kg",
+            "type": "number"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "factor_id": {
+            "title": "Factor Id",
+            "type": "string"
+          },
+          "factor_source": {
+            "title": "Factor Source",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activity_id",
+          "scope",
+          "co2e_kg",
+          "factor_id",
+          "factor_source"
+        ],
+        "title": "BundleLineOut",
+        "type": "object"
+      },
       "CategoryOut": {
         "properties": {
           "label": {
@@ -793,6 +968,109 @@
           "listed"
         ],
         "title": "Company",
+        "type": "object"
+      },
+      "ConsolidationOut": {
+        "description": "One year's group roll-up, including what could not be rolled up.",
+        "properties": {
+          "by_entity": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "By Entity",
+            "type": "object"
+          },
+          "by_scope": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "By Scope",
+            "type": "object"
+          },
+          "duplicate_tco2e": {
+            "title": "Duplicate Tco2E",
+            "type": "number"
+          },
+          "duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateOut"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "eliminated_tco2e": {
+            "title": "Eliminated Tco2E",
+            "type": "number"
+          },
+          "eliminations": {
+            "items": {
+              "$ref": "#/components/schemas/EliminationOut"
+            },
+            "title": "Eliminations",
+            "type": "array"
+          },
+          "group_tco2e": {
+            "title": "Group Tco2E",
+            "type": "number"
+          },
+          "hierarchy": {
+            "items": {
+              "$ref": "#/components/schemas/EntityTotalOut"
+            },
+            "title": "Hierarchy",
+            "type": "array"
+          },
+          "inventory_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Inventory Ids",
+            "type": "array"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteTotalOut"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "total_tco2e": {
+            "title": "Total Tco2E",
+            "type": "number"
+          },
+          "unmapped_sites": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unmapped Sites",
+            "type": "array"
+          },
+          "unmapped_tco2e": {
+            "title": "Unmapped Tco2E",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "total_tco2e",
+          "by_scope",
+          "by_entity",
+          "sites",
+          "unmapped_sites",
+          "unmapped_tco2e",
+          "duplicates",
+          "duplicate_tco2e",
+          "eliminations",
+          "eliminated_tco2e",
+          "group_tco2e",
+          "hierarchy",
+          "inventory_ids"
+        ],
+        "title": "ConsolidationOut",
         "type": "object"
       },
       "Credentials": {
@@ -1102,6 +1380,33 @@
         "title": "DisclosureRowOut",
         "type": "object"
       },
+      "DuplicateOut": {
+        "description": "An activity filed in more than one inventory of the same year.",
+        "properties": {
+          "activity_id": {
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "inventory_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Inventory Ids",
+            "type": "array"
+          },
+          "tco2e": {
+            "title": "Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "activity_id",
+          "inventory_ids",
+          "tco2e"
+        ],
+        "title": "DuplicateOut",
+        "type": "object"
+      },
       "Economic": {
         "additionalProperties": false,
         "properties": {
@@ -1168,6 +1473,52 @@
         "title": "Economic",
         "type": "object"
       },
+      "EliminationOut": {
+        "description": "An activity bought from another registered entity of the same group.",
+        "properties": {
+          "activity_id": {
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "counterparty_code": {
+            "title": "Counterparty Code",
+            "type": "string"
+          },
+          "entity_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Code"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "integer"
+          },
+          "supplier": {
+            "title": "Supplier",
+            "type": "string"
+          },
+          "tco2e": {
+            "title": "Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "activity_id",
+          "supplier",
+          "counterparty_code",
+          "entity_code",
+          "tco2e",
+          "scope"
+        ],
+        "title": "EliminationOut",
+        "type": "object"
+      },
       "EmailIn": {
         "properties": {
           "email": {
@@ -1181,6 +1532,172 @@
           "email"
         ],
         "title": "EmailIn",
+        "type": "object"
+      },
+      "EntityIn": {
+        "description": "Input for registering one reporting entity.",
+        "properties": {
+          "active_from_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active From Year"
+          },
+          "active_to_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active To Year"
+          },
+          "code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "default": "legal_entity",
+            "enum": [
+              "legal_entity",
+              "site"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_code": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Code"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "EntityIn",
+        "type": "object"
+      },
+      "EntityOut": {
+        "description": "A registered reporting entity.",
+        "properties": {
+          "active_from_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active From Year"
+          },
+          "active_to_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active To Year"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Code"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "parent_code",
+          "active_from_year",
+          "active_to_year",
+          "created_by",
+          "created_at"
+        ],
+        "title": "EntityOut",
+        "type": "object"
+      },
+      "EntityTotalOut": {
+        "description": "One entity's own tonnage and the tonnage of its whole subtree.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "own_tco2e": {
+            "title": "Own Tco2E",
+            "type": "number"
+          },
+          "subtree_tco2e": {
+            "title": "Subtree Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "own_tco2e",
+          "subtree_tco2e"
+        ],
+        "title": "EntityTotalOut",
         "type": "object"
       },
       "Excluded": {
@@ -1880,6 +2397,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by": {
+            "default": "",
+            "title": "Created By",
+            "type": "string"
+          },
           "error_count": {
             "title": "Error Count",
             "type": "integer"
@@ -1940,6 +2462,11 @@
           "created_at": {
             "format": "date-time",
             "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "default": "",
+            "title": "Created By",
             "type": "string"
           },
           "error_count": {
@@ -2274,6 +2801,20 @@
           "description": {
             "title": "Description",
             "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
           },
           "factor_id": {
             "title": "Factor Id",
@@ -2807,6 +3348,79 @@
         "title": "PathwayOut",
         "type": "object"
       },
+      "PeriodLockIn": {
+        "description": "Input for closing one reporting year.",
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "PeriodLockIn",
+        "type": "object"
+      },
+      "PeriodLockOut": {
+        "description": "A closed reporting year and the operator who closed it.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "actor",
+          "note",
+          "methodology_version",
+          "created_at"
+        ],
+        "title": "PeriodLockOut",
+        "type": "object"
+      },
+      "PeriodsOut": {
+        "description": "Every closure and restatement the tenant has on record.",
+        "properties": {
+          "locks": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodLockOut"
+            },
+            "title": "Locks",
+            "type": "array"
+          },
+          "restatements": {
+            "items": {
+              "$ref": "#/components/schemas/RestatementOut"
+            },
+            "title": "Restatements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "locks",
+          "restatements"
+        ],
+        "title": "PeriodsOut",
+        "type": "object"
+      },
       "Physical": {
         "additionalProperties": false,
         "properties": {
@@ -2912,6 +3526,63 @@
           "lines"
         ],
         "title": "QualityBucket",
+        "type": "object"
+      },
+      "RecalculationIn": {
+        "description": "Input for re-running one stored inventory under the current factor registry.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RecalculationIn",
+        "type": "object"
+      },
+      "RecalculationOut": {
+        "description": "The re-run inventory and what moved against the inventory it replaces.",
+        "properties": {
+          "changed_lines": {
+            "title": "Changed Lines",
+            "type": "integer"
+          },
+          "delta_tco2e": {
+            "title": "Delta Tco2E",
+            "type": "number"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/InventoryDetail"
+          },
+          "previous_inventory_id": {
+            "title": "Previous Inventory Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inventory",
+          "previous_inventory_id",
+          "delta_tco2e",
+          "changed_lines"
+        ],
+        "title": "RecalculationOut",
         "type": "object"
       },
       "Register": {
@@ -3041,6 +3712,63 @@
           "new_password"
         ],
         "title": "ResetIn",
+        "type": "object"
+      },
+      "RestatementOut": {
+        "description": "A recorded replacement of an inventory inside a closed year.",
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "methodology_version": {
+            "title": "Methodology Version",
+            "type": "string"
+          },
+          "original_inventory_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Inventory Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "replacement_inventory_id": {
+            "title": "Replacement Inventory Id",
+            "type": "integer"
+          },
+          "trigger": {
+            "title": "Trigger",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "original_inventory_id",
+          "replacement_inventory_id",
+          "reason",
+          "actor",
+          "trigger",
+          "methodology_version",
+          "created_at"
+        ],
+        "title": "RestatementOut",
         "type": "object"
       },
       "Reverse": {
@@ -3501,6 +4229,35 @@
           "source"
         ],
         "title": "Scope3",
+        "type": "object"
+      },
+      "SiteTotalOut": {
+        "description": "One site's contribution to a consolidated year.",
+        "properties": {
+          "entity_code": {
+            "title": "Entity Code",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "site": {
+            "title": "Site",
+            "type": "string"
+          },
+          "tco2e": {
+            "title": "Tco2E",
+            "type": "number"
+          }
+        },
+        "required": [
+          "site",
+          "entity_code",
+          "tco2e",
+          "lines"
+        ],
+        "title": "SiteTotalOut",
         "type": "object"
       },
       "Sovereign": {
@@ -5687,6 +6444,48 @@
         ]
       }
     },
+    "/api/consolidation/{year}": {
+      "get": {
+        "operationId": "consolidated_year_api_consolidation__year__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsolidationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consolidated Year",
+        "tags": [
+          "consolidation"
+        ]
+      }
+    },
     "/api/demo": {
       "post": {
         "operationId": "load_demo_api_demo_post",
@@ -5705,6 +6504,70 @@
         "summary": "Load Demo",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/api/entities": {
+      "get": {
+        "operationId": "list_entities_api_entities_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EntityOut"
+                  },
+                  "title": "Response List Entities Api Entities Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Entities",
+        "tags": [
+          "consolidation"
+        ]
+      },
+      "post": {
+        "operationId": "create_entity_api_entities_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Entity",
+        "tags": [
+          "consolidation"
         ]
       }
     },
@@ -7199,6 +8062,58 @@
         ]
       }
     },
+    "/api/inventories/{inventory_id}/recalculations": {
+      "post": {
+        "operationId": "recalculate_inventory_api_inventories__inventory_id__recalculations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inventory_id",
+            "required": true,
+            "schema": {
+              "title": "Inventory Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecalculationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecalculationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recalculate Inventory",
+        "tags": [
+          "inventories"
+        ]
+      }
+    },
     "/api/meta": {
       "get": {
         "operationId": "meta_api_meta_get",
@@ -7454,6 +8369,128 @@
         "summary": "Pcaf Templates",
         "tags": [
           "PCAF"
+        ]
+      }
+    },
+    "/api/periods": {
+      "get": {
+        "operationId": "list_periods_api_periods_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Periods",
+        "tags": [
+          "assurance"
+        ]
+      }
+    },
+    "/api/periods/{year}/assurance": {
+      "get": {
+        "operationId": "assurance_bundle_api_periods__year__assurance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssuranceBundleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assurance Bundle",
+        "tags": [
+          "assurance"
+        ]
+      }
+    },
+    "/api/periods/{year}/lock": {
+      "post": {
+        "operationId": "lock_period_api_periods__year__lock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PeriodLockIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodLockOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lock Period",
+        "tags": [
+          "assurance"
         ]
       }
     },

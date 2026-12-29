@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session, with_loader_criteria
 
 from openscope.infrastructure.persistence.sqlalchemy.models import (
     PcafValuationLock,
+    PeriodLock,
+    Restatement,
     SupplierEvent,
     SupplierInventoryLink,
     TenantOwned,
@@ -42,6 +44,8 @@ def _tenant_write(session: Session, *_: Any) -> None:  # noqa: ANN401 - Preserve
             raise ValueError("Supplier history and lineage are immutable")
         if isinstance(obj, PcafValuationLock) and obj not in session.new:
             raise ValueError("Frozen PCAF valuations cannot be mutated or deleted")
+        if isinstance(obj, (PeriodLock, Restatement)) and obj not in session.new:
+            raise ValueError("Period locks and restatements are immutable")
         if isinstance(obj, TenantOwned):
             if obj in session.new and obj.tenant_id is None:
                 obj.tenant_id = tenant

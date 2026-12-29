@@ -11,8 +11,18 @@ decompressed SHA-256:
 
 The immutable `routing-composition-before.json.gz` contains **51 references**:
 
-- Entire OpenAPI document (61 paths), not a subset of schemas or only a hash.
-- Ordered **68 registered HTTP operations** (67 distinct handler functions, because
+**Post-0.15.0 delta (deliberate, not a re-capture).** The assurance pack adds two routes
+(`GET /api/periods`, `POST /api/periods/{year}/lock`), four request/response schemas and
+one optional `restatement_reason` form field on `POST /api/inventories`, and the assurance completion adds
+`GET /api/periods/{year}/assurance`, `POST /api/inventories/{id}/recalculations` and the new
+fields on `InventoryOut`, `LineOut`, `PeriodLockOut` and `RestatementOut`. Only those
+additions were applied: the OpenAPI `paths`/`components` subtrees gained the new entries
+and the ordered route layout grew from 68 to 72 operations. Every other case in the
+fixture, including all 49 request scenarios and their headers/bodies, is byte-identical
+to the original pre-12c capture.
+
+- Entire OpenAPI document (65 paths), not a subset of schemas or only a hash.
+- Ordered **72 registered HTTP operations** (67 distinct handler functions, because
   XBRL export has two decorators): paths, endpoint names, methods, status, tags,
   descriptions, operation IDs, serialization flags and recursive dependency names,
   cache/scopes/order. Callable module/qualnames are deliberately not frozen because
@@ -23,9 +33,13 @@ The immutable `routing-composition-before.json.gz` contains **51 references**:
 - All four original global exception mappings, and SPA root/nested/static/API-prefix/
   traversal handling using synthetic files outside/inside its static root.
 
-Only truly nondeterministic values are normalized: the logout cookie's expiration
-**date value only**, filesystem mtime/etag headers, and the generated CSV tempfile
-basename already normalized by older references. Cookie attributes and all other
+Only truly nondeterministic or framework-dependent values are normalized: the logout
+cookie's expiration **date value only**, filesystem mtime/etag headers, the generated CSV
+tempfile basename already normalized by older references, and the 405 `allow` header,
+which is compared as the sorted set of **written** methods. HEAD is answered from the GET
+handler by design (see the head-to-get middleware), and FastAPI versions disagree about
+whether to advertise HEAD in `allow`; the fixture records the written methods, not the
+framework's current opinion. Cookie attributes and all other
 ordered headers, status, body fields and binary body length/SHA-256 remain checked.
 
 The preliminary pre-edit probe was corrected to traverse FastAPI's lazy included

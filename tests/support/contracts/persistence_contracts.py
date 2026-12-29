@@ -1,4 +1,10 @@
-"""Pre-11a schema, additive initialization, tenant/session and RLS statement references."""
+"""Pre-11a schema, additive initialization, tenant/session and RLS statement references.
+
+The captured expectations are additive-safe only in one direction: the assurance pack
+appended `period_locks` and `restatements` to the mapped schema, to `TENANT_TABLES` and to
+the RLS statements. Those entries were added to the fixture deliberately; no pre-existing
+entry was re-captured from migrated code.
+"""
 
 from __future__ import annotations
 

@@ -116,7 +116,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
                     {"detail": "MFA enrollment or sign-in is required"}, status_code=403
                 )
             if (
-                request.state.user["role"] == "viewer"
+                request.state.user["role"] in {"viewer", "auditor"}
                 and path not in SELF_SERVICE
                 and request.method not in ("GET", "HEAD", "OPTIONS")
             ):

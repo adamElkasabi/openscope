@@ -62,10 +62,11 @@ migration is off by default. Never serve requests as the migration owner.
 
 ### RLS threat boundary
 
-RLS now covers fifteen tenant-data tables (including the PCAF valuation ledger and the five
+RLS now covers eighteen tenant-data tables (including the PCAF valuation ledger, the
+assurance period-lock and restatement tables, the entity registry and the five
 supplier evidence/history/inventory-lineage tables; see [supplier operations](SUPPLIER_ENGAGEMENT.md)): inventories, results, classification runs/lines/audits,
-supplier memory, portfolios, frozen PCAF valuation baselines, supplier requests and security
-events. Tenant identity is set transaction-locally after authenticated user or supplier-capability resolution. Pool reuse
+supplier memory, portfolios, frozen PCAF valuation baselines, supplier requests, security
+events, the assurance period locks and restatements and the consolidation entity registry. Tenant identity is set transaction-locally after authenticated user or supplier-capability resolution. Pool reuse
 cannot inherit the prior transaction's tenant. An extra permissive policy cannot override
 the restrictive tenant boundary. Composite parent constraints reject cross-tenant links.
 
@@ -142,7 +143,9 @@ sessions and issues a new MFA-authenticated session.
 Admins invite members from `/account` using email + role, not a shared initial password.
 The member receives a single-use activation link, sets a password, verifies email and
 then enrolls MFA. Viewers can secure/recover their own accounts without gaining workspace
-write access. The compatibility admin member-creation API also requires activation under
+write access. `auditor` is read-only exactly like `viewer`, and is the role to invite for an
+assurance provider; only `admin` can close a reporting period
+([assurance pack](ASSURANCE_PACK.md)). The compatibility admin member-creation API also requires activation under
 the default verification policy.
 
 Optional public sign-up (`OPENSCOPE_REGISTRATION_ENABLED=1`) creates an unverified account,
